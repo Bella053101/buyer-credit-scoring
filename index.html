@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>跨國買家信用評分系統</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 授信審查員的工作台——冷靜、精確、可解釋，每一分都說得出來源。
+   IDEA: 一張徵信評分報告（credit report）：左邊填資料，右邊即時印出報告。
+   PICTURE: 大號總分 + 三色燈號 + 四構面得分條，扣分主因與 ERP 動作緊跟其下。
+   COLOUR and TYPE: 淡粉底、墨黑字、青綠為主色、酒紅為警示；燈號用綠/橙/紅。Libre Franklin 數字 + Noto Sans TC。
+   LAYOUT: 頁首標題與分頁；試算頁為兩欄（輸入｜報告），窄螢幕依序堆疊。 */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffe3dc,#1c1512);--paper:light-dark(#fff7f4,#261d19);--ink:light-dark(#1a1817,#f3e9e4);--mute:light-dark(#6b5f5a,#b3a39c);
+--line:light-dark(#e9c6bc,#4a3a33);--teal:light-dark(#0d7680,#4fb7bf);--claret:light-dark(#990f3d,#ef6f95);
+--g:light-dark(#1a7f4b,#4cc185);--o:light-dark(#c8701a,#f0a256);--r:light-dark(#c0262d,#ff6b6b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin","Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+.num{font-family:"Libre Franklin",sans-serif;font-variant-numeric:tabular-nums}
+header{padding:28px max(5vw,16px) 0;max-width:1320px;margin:auto}
+h1{font:900 clamp(28px,4vw,42px)/1.08 "Noto Sans TC",sans-serif;margin:0 0 6px;text-wrap:balance}
+.sub{color:var(--mute);margin:0;font-size:15px}
+nav{display:flex;gap:4px;flex-wrap:wrap;margin-top:18px;border-bottom:2px solid var(--ink)}
+nav button{font:600 16px "Noto Sans TC";background:none;border:0;color:var(--mute);padding:10px 16px;min-height:44px;cursor:pointer;border-bottom:4px solid transparent;margin-bottom:-2px}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--teal)}
+main{max-width:1320px;margin:auto;padding:22px max(5vw,16px) 60px}
+.view{display:none}.view.on{display:block}
+.presets{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+.presets span{font-weight:600;margin-right:4px}
+.chip{font:500 14px "Noto Sans TC";border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer}
+.chip:hover,.chip:focus-visible{border-color:var(--teal);outline:none}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:24px;align-items:start}
+@media(max-width:960px){.grid{grid-template-columns:minmax(0,1fr)}}
+fieldset{border:0;border-top:2px solid var(--ink);margin:0 0 18px;padding:12px 0 0}
+legend{font:700 17px "Noto Sans TC";padding:0 8px 0 0;display:flex;gap:10px;align-items:center}
+legend small{font:400 13px "Noto Sans TC";color:var(--mute)}
+.fs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px 14px}
+label{display:flex;flex-direction:column;font-size:14px;color:var(--mute);gap:4px}
+input,select{font:16px "Libre Franklin","Noto Sans TC";color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:9px 10px;min-height:44px;width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--teal);outline-offset:1px}
+.ck{flex-direction:row;align-items:center;gap:8px;color:var(--ink);min-height:44px}
+.ck input{width:20px;height:20px;min-height:0;accent-color:var(--teal)}
+.hint{font-size:13px;color:var(--mute);margin:8px 0 0}
+.report{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:22px;position:sticky;top:12px}
+@media(max-width:960px){.report{position:static}}
+.rhead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--mute);border-bottom:1px solid var(--line);padding-bottom:10px}
+.hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:center;padding:18px 0}
+@media(max-width:520px){.hero{grid-template-columns:minmax(0,1fr)}}
+.lamp{width:150px;height:150px;border-radius:50%;display:grid;place-items:center;color:#fff;text-align:center;box-shadow:inset 0 -10px 24px rgba(0,0,0,.22),0 6px 18px rgba(0,0,0,.15);transition:background .4s}
+@media(prefers-reduced-motion:reduce){.lamp{transition:none}}
+.lamp b{font:800 clamp(44px,6vw,56px)/1 "Libre Franklin";display:block}
+.lamp i{font-style:normal;font-size:13px;opacity:.9}
+.L-g{background:var(--g)}.L-o{background:var(--o)}.L-r{background:var(--r)}
+.verdict{font:900 26px/1.2 "Noto Sans TC";margin:0}
+.tcri{color:var(--mute);margin:4px 0 0;font-size:15px}
+.tag{display:inline-block;font-size:13px;border-radius:4px;padding:2px 8px;margin:6px 6px 0 0;border:1px solid var(--line)}
+.tag.warn{border-color:var(--claret);color:var(--claret)}
+h3{font:700 16px "Noto Sans TC";margin:18px 0 8px;border-top:1px solid var(--line);padding-top:14px}
+.dim{display:grid;grid-template-columns:7.5em minmax(0,1fr) 6.2em;gap:10px;align-items:center;font-size:14px;margin:7px 0}
+.bar{height:12px;background:light-dark(#f3d6ce,#3a2d28);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--teal);border-radius:3px}
+.dim .num{text-align:right;white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;border-bottom:2px solid var(--ink)}
+td.r,th.r{text-align:right;white-space:nowrap}
+.ko{border:2px solid var(--r);border-radius:8px;padding:10px 14px;margin-top:10px;color:var(--r);font-weight:600}
+.ko ul{margin:4px 0 0;padding-left:20px;font-weight:400;color:var(--ink)}
+ul.act{margin:0;padding-left:20px}ul.act li{margin:3px 0}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.btn{font:600 15px "Noto Sans TC";background:var(--ink);color:var(--bg);border:0;border-radius:6px;padding:10px 16px;min-height:44px;cursor:pointer}
+.btn.ghost{background:none;color:var(--ink);border:1px solid var(--ink)}
+.pass{color:var(--g);font-weight:700}.fail{color:var(--r);font-weight:700}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:6px}
+.scroll{overflow-x:auto}
+.rules h2{font:900 24px/1.2 "Noto Sans TC";margin:28px 0 10px}
+.rules p{max-width:72ch}
+.note{font-size:13px;color:var(--mute);margin-top:14px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+<h1>跨國買家信用評分系統</h1>
+<p class="sub">100 分制規則式評分｜對齊 D&amp;B PAYDEX、TEJ TCRI、B2B 授信 5C 與 AR Aging 實務｜含一票否決紅線與非上市替代權重｜<span class="num" id="ver">v1.0.0</span>（2026-12-07）</p>
+<nav role="tablist">
+<button role="tab" data-v="calc" aria-selected="true">評分試算</button>
+<button role="tab" data-v="test" aria-selected="false">測試集與驗證</button>
+<button role="tab" data-v="rules" aria-selected="false">評分細則</button>
+</nav>
+</header>
+<main>
+<section class="view on" id="v-calc">
+<div class="presets"><span>載入測試情境：</span><span id="presetBtns"></span></div>
+<div class="grid">
+<form id="f" autocomplete="off">
+<fieldset><legend>買家基本資料</legend><div class="fs">
+<label>買家 ID<input name="id"></label>
+<label>國別<input name="country"></label>
+<label>產業別<input name="industry"></label>
+<label>資料基準日<input name="asof" type="date"></label>
+</div></fieldset>
+<fieldset><legend>一、付款紀錄 <small>30 分｜PAYDEX</small></legend><div class="fs">
+<label>平均逾期天數 DBT（天）<input name="dbt" type="number" min="0" step="0.1"></label>
+<label>近 12 月總交易筆數<input name="invTotal" type="number" min="0"></label>
+<label>近 12 月逾期筆數<input name="invLate" type="number" min="0"></label>
+<label>資料來源<select name="srcPay"></select></label>
+</div></fieldset>
+<fieldset><legend>二、應收帳款狀況 <small>25 分｜AR Aging</small></legend><div class="fs">
+<label>總應收帳款（USD）<input name="arTotal" type="number" min="0"></label>
+<label>逾期金額（USD）<input name="arOverdue" type="number" min="0"></label>
+<label>最長逾期帳齡（天）<input name="maxAging" type="number" min="0"></label>
+<label>其中逾期 &gt;90 天金額（USD）<input name="ar90" type="number" min="0"></label>
+<label>資料來源<select name="srcAr"></select></label>
+</div></fieldset>
+<fieldset><legend>三、財務體質指標 <small>25 分｜TCRI</small></legend>
+<label class="ck"><input type="checkbox" name="finAvail">可取得財報（取消勾選＝非上市缺財報，啟動替代權重）</label>
+<div class="fs" id="finBox">
+<label>流動比率（%）<input name="cr" type="number" step="0.1"></label>
+<label>負債比率（%）<input name="dr" type="number" step="0.1"></label>
+<label>營業利益率（%）<input name="om" type="number" step="0.1"></label>
+<label>上期營業利益率（%）<input name="omPrev" type="number" step="0.1"></label>
+<label>資料來源<select name="srcFin"></select></label>
+</div></fieldset>
+<fieldset><legend>四、交易與額度控管 <small>20 分｜ERP 信用管理</small></legend><div class="fs">
+<label>合作年資（年）<input name="tenure" type="number" min="0" step="0.5"></label>
+<label>核准額度（USD）<input name="limit" type="number" min="0"></label>
+<label>已用額度（USD）<input name="used" type="number" min="0"></label>
+<label>資料來源<select name="srcCr"></select></label>
+</div>
+<label class="ck"><input type="checkbox" name="guarantee">超額部分已提供銀行保證或額外擔保品</label>
+</fieldset>
+<fieldset><legend>外部票信／法律紀錄 <small>一票否決檢核</small></legend>
+<label class="ck"><input type="checkbox" name="bounce">退票紀錄（跳票）</label>
+<label class="ck"><input type="checkbox" name="reject">遭金融機構列為拒絕往來戶</label>
+<label class="ck"><input type="checkbox" name="lawsuit">重大債務訴訟</label>
+<label class="ck"><input type="checkbox" name="bankrupt">重整／破產聲請</label>
+<div class="fs"><label>紅線①金額門檻：逾期 &gt;90 天金額達（USD）<input name="koThr" type="number" min="0"></label></div>
+<p class="hint">門檻設 0 表示只要有任何款項逾期超過 90 天即觸發紅線。</p>
+</fieldset>
+<div class="btns"><button type="button" class="btn ghost" id="clear">清空表單</button></div>
+</form>
+<aside class="report" id="report" aria-live="polite"></aside>
+</div>
+</section>
+
+<section class="view" id="v-test">
+<h2 style="font:900 24px 'Noto Sans TC';margin:0 0 6px">多情境測試集</h2>
+<p class="sub">依文件第十章設計的六類買家，每列皆為模擬資料。點「載入」可在試算頁查看完整報告。</p>
+<div class="scroll"><table class="stack" id="scenTbl"></table></div>
+<h2 style="font:900 24px 'Noto Sans TC';margin:28px 0 6px">邊界值與機制驗證</h2>
+<p class="sub" id="testSum"></p>
+<div class="scroll"><table class="stack" id="bTbl"></table></div>
+</section>
+
+<section class="view rules" id="v-rules"></section>
+</main>
+
+<script>
+{
+const SRC=['模擬資料','公開資料','企業內部資料'];
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const f1=n=>(Math.round(n*10)/10).toLocaleString('zh-TW',{maximumFractionDigits:1});
+const blank=v=>v===''||v==null||Number.isNaN(v);
+
+/* ---------- 評分規則（文件第五章） ---------- */
+const R={
+ dbt:d=>d<=0?[15,'準時或提前付款，對應 PAYDEX ≥ 80']:d<=15?[11,'輕微延遲，對應 PAYDEX 70–79']:d<=30?[6,'習慣性延遲，對應 PAYDEX 50–69']:d<=60?[2,'嚴重延遲，對應 PAYDEX 41–49']:[0,'高度違約風險，對應 PAYDEX ≤ 40'],
+ freq:p=>p<=0?[15,'近 12 月無逾期']:p<=10?[11,'偶發性延遲']:p<=25?[5,'常態性延遲，現金流趨緊']:[0,'頻繁逾期，履約紀律不良'],
+ aging:d=>d<=0?[15,'無逾期未清款項']:d<=30?[11,'第一階段：帳務提醒']:d<=60?[6,'第二階段：正式催收、限制出貨觀察']:d<=90?[2,'第三階段：主管協商、凍結新訂單']:[0,'超過 90 天，呆帳高風險'],
+ odr:p=>p<=0?[10,'全數帳款在信用期間內']:p<=5?[8,'極低比例逾期']:p<=15?[4,'中度逾期佔比']:[0,'高比例逾期，付款能力惡化'],
+ cr:p=>p>=150?[9,'達 1.5 倍安全標準線']:p>=120?[6,'短期償債尚可']:p>=100?[3,'警戒區間']:[0,'流動資產不足償還流動負債'],
+ dr:p=>p<=50?[8,'財務結構穩健']:p<=65?[5,'合理槓桿區間']:p<=80?[2,'高槓桿警戒區']:[0,'資本結構極度脆弱'],
+ om:p=>p>=5?[8,'本業穩定獲利']:p>=0?[4,'微利或損益兩平']:[0,'本業虧損'],
+ ten:y=>y>=5?[10,'長期穩定合作夥伴']:y>=3?[7,'成熟往來客戶']:y>=1?[4,'建立初步信任']:[1,'新客戶觀察期'],
+ use:p=>p<=70?[10,'健康安全水位']:p<=85?[7,'警戒水位，ERP 額度預警']:p<=100?[3,'接近滿額，新單需主管放行']:[0,'超額動用，觸發 ERP 鎖單']
+};
+const lightOf=t=>t>=80?'g':t>=60?'o':'r';
+const LIGHT={
+ g:{name:'綠燈｜低風險',tcri:'相當於 TCRI 1–4 等（投資級／低風險）',act:['系統自動放行（Auto-Release）：訂單不需人工攔截即可出貨','維持現有核准信用額度與 O/A（月結 30–60 天）放帳條件','列入例行追蹤名單，每半年至一年定期覆審一次']},
+ o:{name:'黃／橙燈｜中度風險',tcri:'相當於 TCRI 5–6 等（中度風險／觀察級）',act:['條件式放行／降額觀察：單筆超額或異常訂單需主管覆核','縮短放帳天數（如月結 60 天縮短為 30 天），信用額度調降 20%–30%','提高對帳與財務追蹤頻率，改為每季檢視']},
+ r:{name:'紅燈｜高風險',tcri:'相當於 TCRI 7–9 等或 D 級（高風險／違約）',act:['系統自動鎖單（Credit Hold）：全面凍結現有 O/A 賒銷授信額度','改採 100% 預付款（T/T in Advance）或不可撤銷信用狀（Irrevocable L/C）後方可出貨','啟動逾期帳款專案催收或信用保險理賠評估']}
+};
+
+function score(x){
+ const n=k=>blank(x[k])?NaN:+x[k];
+ const subs=[],miss=[];
+ const add=(dim,key,name,val,max,fn,fmt)=>{
+  if(blank(val)){miss.push(name);subs.push({dim,key,name,max,pts:0,raw:'缺失',desc:'資料缺失，保守以 0 分計'});return}
+  const [p,d]=fn(val);subs.push({dim,key,name,max,pts:p,raw:fmt(val),desc:d});
+ };
+ const freq=n('invTotal')>0&&!blank(n('invLate'))?n('invLate')/n('invTotal')*100:NaN;
+ const odr=n('arTotal')>0&&!blank(n('arOverdue'))?n('arOverdue')/n('arTotal')*100:(n('arTotal')===0?0:NaN);
+ const use=n('limit')>0&&!blank(n('used'))?n('used')/n('limit')*100:NaN;
+ add(0,'dbt','平均逾期天數',n('dbt'),15,R.dbt,v=>f1(v)+' 天');
+ add(0,'freq','近 12 月逾期頻率',freq,15,R.freq,v=>f1(v)+'%');
+ add(1,'aging','最長逾期帳齡',n('maxAging'),15,R.aging,v=>f1(v)+' 天');
+ add(1,'odr','逾期帳款佔比',odr,10,R.odr,v=>f1(v)+'%');
+ const fin=!!x.finAvail;
+ if(fin){add(2,'cr','流動比率',n('cr'),9,R.cr,v=>f1(v)+'%');add(2,'dr','負債比率',n('dr'),8,R.dr,v=>f1(v)+'%');add(2,'om','營業利益率',n('om'),8,R.om,v=>f1(v)+'%')}
+ add(3,'ten','合作年資',n('tenure'),10,R.ten,v=>f1(v)+' 年');
+ add(3,'use','授信額度使用率',use,10,R.use,v=>f1(v)+'%');
+ // 替代權重：財務 25 分依 30:25 比例分配至付款與應收帳款 → 兩構面 ×80/55
+ const k=fin?1:80/55;
+ subs.forEach(s=>{const m=s.dim<2?k:1;s.w=s.pts*m;s.wmax=s.max*m});
+ const DN=['付款紀錄','應收帳款','財務體質','交易與額度'];
+ const dims=DN.map((name,i)=>{const ss=subs.filter(s=>s.dim===i);return{name,pts:ss.reduce((a,s)=>a+s.w,0),max:fin||i!==2?ss.reduce((a,s)=>a+s.wmax,0):0,na:!fin&&i===2}});
+ const total=Math.round(dims.reduce((a,d)=>a+d.pts,0)*10)/10;
+ const ko=[];
+ const thr=n('koThr')||0, a90=blank(n('ar90'))?n('arOverdue'):n('ar90');
+ if(n('maxAging')>90&&(thr<=0||a90>=thr))ko.push('① 重大帳齡逾期：應收帳款逾期超過 90 天'+(thr>0?`，金額達門檻 ${thr.toLocaleString()}`:''));
+ const ext=[['bounce','退票紀錄'],['reject','拒絕往來戶'],['lawsuit','重大債務訴訟'],['bankrupt','重整／破產聲請']].filter(([k])=>x[k]).map(([,t])=>t);
+ if(ext.length)ko.push('② 外部票信或法律異常：'+ext.join('、'));
+ if(use>110&&!x.guarantee)ko.push(`③ 未經核准重大超額：額度使用率 ${f1(use)}%（>110%）且無擔保`);
+ if(fin&&n('om')<0&&n('omPrev')<0&&n('cr')<80)ko.push(`④ 重大財務惡化：連續兩期營業虧損且流動比率 ${f1(n('cr'))}%（<80%）`);
+ const base=lightOf(total), light=ko.length?'r':base;
+ const lost=subs.map(s=>({...s,loss:s.wmax-s.w})).filter(s=>s.loss>0).sort((a,b)=>b.loss-a.loss);
+ const req=fin?13:9;
+ const srcs=[['付款紀錄',x.srcPay],['應收帳款',x.srcAr],['交易與額度',x.srcCr]].concat(fin?[['財務體質',x.srcFin]]:[]);
+ const sim=srcs.filter(s=>s[1]==='模擬資料').length;
+ return{subs,dims,total,ko,light,base,lost,fin,miss,complete:Math.round((req-miss.length)/req*100),srcs,simPct:Math.round(sim/srcs.length*100),use,freq,odr};
+}
+
+/* ---------- 測試情境（文件第十章） ---------- */
+const S0={id:'',country:'',industry:'',asof:'',dbt:'',invTotal:'',invLate:'',arTotal:'',arOverdue:'',maxAging:'',ar90:'',finAvail:true,cr:'',dr:'',om:'',omPrev:'',tenure:'',limit:'',used:'',guarantee:false,bounce:false,reject:false,lawsuit:false,bankrupt:false,koThr:0,srcPay:'模擬資料',srcAr:'模擬資料',srcFin:'公開資料',srcCr:'模擬資料'};
+const SC=[
+ {t:'準時付款優質客戶',exp:'g',d:{id:'BUY-JP-001',country:'日本',industry:'汽車電子',dbt:0,invTotal:120,invLate:0,arTotal:5000000,arOverdue:0,maxAging:0,ar90:0,cr:180,dr:45,om:8,omPrev:7.2,tenure:6,limit:8000000,used:4500000}},
+ {t:'偶發逾期客戶（綠／橙邊界）',exp:'g',d:{id:'BUY-DE-014',country:'德國',industry:'工業控制',dbt:8,invTotal:100,invLate:9,arTotal:2400000,arOverdue:72000,maxAging:25,ar90:0,cr:160,dr:48,om:6,omPrev:5.5,tenure:3,limit:3000000,used:2340000}},
+ {t:'財務槓桿偏高但付款正常',exp:'o',d:{id:'BUY-VN-203',country:'越南',industry:'EMS 代工',dbt:0,invTotal:85,invLate:0,arTotal:1800000,arOverdue:0,maxAging:0,ar90:0,cr:105,dr:82,om:2,omPrev:1.6,tenure:2,limit:2000000,used:1760000}},
+ {t:'長期逾期 90 天以上（一票否決）',exp:'r',d:{id:'BUY-IN-077',country:'印度',industry:'消費電子',dbt:0,invTotal:140,invLate:0,arTotal:3200000,arOverdue:96000,maxAging:95,ar90:96000,cr:170,dr:40,om:7,omPrev:6.8,tenure:8,limit:5000000,used:3000000}},
+ {t:'超額動用客戶',exp:'r',d:{id:'BUY-MX-032',country:'墨西哥',industry:'家電組裝',dbt:12,invTotal:60,invLate:5,arTotal:1150000,arOverdue:0,maxAging:0,ar90:0,cr:125,dr:60,om:3,omPrev:3.4,tenure:4,limit:1000000,used:1150000}},
+ {t:'非上市公司缺財報（替代權重）',exp:'o',d:{id:'BUY-MY-118',country:'馬來西亞',industry:'電源模組',dbt:10,invTotal:80,invLate:4,arTotal:900000,arOverdue:18000,maxAging:20,ar90:0,finAvail:false,srcFin:'模擬資料',tenure:3,limit:1200000,used:780000}}
+].map(s=>({...s,d:{...S0,asof:'2026-11-30',...s.d}}));
+
+/* ---------- 表單 ---------- */
+const F=$('#f');
+F.querySelectorAll('select').forEach(s=>s.innerHTML=SRC.map(v=>`<option>${v}</option>`).join(''));
+const read=()=>{const o={};for(const el of F.elements){if(!el.name)continue;o[el.name]=el.type==='checkbox'?el.checked:el.value}return o};
+const fill=o=>{for(const el of F.elements){if(!el.name)continue;const v=o[el.name];if(el.type==='checkbox')el.checked=!!v;else el.value=v??''}update()};
+
+function update(){
+ const x=read();$('#finBox').style.opacity=x.finAvail?1:.4;
+ F.querySelectorAll('#finBox input').forEach(i=>i.disabled=!x.finAvail);
+ const r=score(x),L=LIGHT[r.light];
+ const today=new Date();const td=`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+ $('#report').innerHTML=`
+ <div class="rhead"><span>買家 <b>${esc(x.id)||'未命名'}</b>｜${esc(x.country)||'—'}｜${esc(x.industry)||'—'}｜合作 ${blank(x.tenure)?'—':esc(x.tenure)+' 年'}</span><span>基準日 ${esc(x.asof)||td}</span></div>
+ <div class="hero"><div class="lamp L-${r.light}"><div><b class="num">${f1(r.total)}</b><i>/ 100 分</i></div></div>
+ <div><p class="verdict" style="color:var(--${r.light})">${L.name}</p><p class="tcri">${L.tcri}</p>
+ ${r.ko.length&&r.base!=='r'?`<span class="tag warn">原分數屬${LIGHT[r.base].name.split('｜')[0]}，因紅線強制轉紅燈</span>`:''}
+ ${r.fin?'':'<span class="tag warn">已啟動非上市替代權重</span>'}
+ <span class="tag">資料完整度 ${r.complete}%</span><span class="tag">模擬資料佔 ${r.simPct}%</span></div></div>
+ ${r.ko.length?`<div class="ko">一票否決紅線觸發（Credit Hold）<ul>${r.ko.map(k=>`<li>${k}</li>`).join('')}</ul></div>`:''}
+ <h3>四大構面得分</h3>
+ ${r.dims.map(d=>`<div class="dim"><span>${d.name}</span><div class="bar"><i style="width:${d.na?0:d.pts/d.max*100}%"></i></div><span class="num">${d.na?'改分配':f1(d.pts)+' / '+f1(d.max)}</span></div>`).join('')}
+ <h3>子指標明細</h3>
+ <table class="stack"><thead><tr><th>指標</th><th>實際值</th><th>判定</th><th class="r">得分</th></tr></thead><tbody>
+ ${r.subs.map(s=>`<tr><td>${s.name}</td><td class="num">${s.raw}</td><td>${s.desc}</td><td class="r num">${f1(s.w)} / ${f1(s.wmax)}</td></tr>`).join('')}
+ </tbody></table>
+ <h3>主要扣分原因</h3>
+ ${r.lost.length?`<ul class="act">${r.lost.slice(0,3).map(s=>`<li>${s.name} ${s.raw}：${s.desc}（−${f1(s.loss)} 分）</li>`).join('')}</ul>`:'<p class="hint">各項指標皆為滿分。</p>'}
+ <h3>ERP 授信管理建議</h3><ul class="act">${L.act.map(a=>`<li>${a}</li>`).join('')}</ul>
+ <h3>資料來源與完整度</h3>
+ <p class="hint" style="margin:0">${r.srcs.map(s=>`${s[0]}：${esc(s[1])}`).join('｜')}${r.fin?'':'｜財務體質：無財報（25 分依 30:25 分配至付款與應收帳款，兩構面 ×80/55）'}${r.miss.length?`<br>缺失欄位：${r.miss.join('、')}（以 0 分計）`:''}</p>
+ <div class="btns"><button class="btn" id="copy" type="button">複製評分結果</button></div>
+ <p class="note">${r.simPct>0?'本報告含模擬資料，僅供專題展示，不代表任何真實企業之付款或逾期紀錄。':'依使用者輸入資料計算。'}</p>`;
+ $('#copy').onclick=async e=>{
+  const t=[`買家 ${x.id}｜${x.country}｜${x.industry}｜基準日 ${x.asof}`,`總分 ${f1(r.total)}｜${L.name}｜${L.tcri}`,...r.dims.map(d=>`${d.name}：${d.na?'改分配':f1(d.pts)+'/'+f1(d.max)}`),...r.ko.map(k=>'紅線 '+k),'建議：'+L.act.join('；')].join('\n');
+  try{await navigator.clipboard.writeText(t);e.target.textContent='已複製'}catch{e.target.textContent='無法存取剪貼簿'}
+  setTimeout(()=>e.target.textContent='複製評分結果',1600)};
+ try{localStorage.setItem('cs-input',JSON.stringify(x))}catch{}
+}
+F.addEventListener('input',update);
+$('#clear').onclick=()=>fill({...S0});
+$('#presetBtns').innerHTML=SC.map((s,i)=>`<button class="chip" type="button" data-i="${i}">${s.t}</button>`).join(' ');
+document.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b){fill(SC[+b.dataset.i].d);show('calc');scrollTo({top:0})}});
+
+/* ---------- 分頁 ---------- */
+function show(v){document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));if(location.hash.slice(1)!==v)history.replaceState(null,'','#'+v)}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(['calc','test','rules'].includes(h))show(h)});
+
+/* ---------- 測試集與驗證 ---------- */
+const dot=l=>`<span class="dot L-${l}"></span>`;
+$('#scenTbl').innerHTML=`<thead><tr><th>情境</th><th>買家</th><th class="r">總分</th><th>燈號</th><th>預期</th><th>結果</th><th></th></tr></thead><tbody>${SC.map((s,i)=>{const r=score(s.d);return`<tr><td>${s.t}</td><td>${s.d.id}</td><td class="r num">${f1(r.total)}</td><td>${dot(r.light)}${LIGHT[r.light].name.split('｜')[0]}${r.ko.length?'（紅線）':''}</td><td>${dot(s.exp)}${LIGHT[s.exp].name.split('｜')[0]}</td><td class="${r.light===s.exp?'pass':'fail'}">${r.light===s.exp?'通過':'不符'}</td><td><button class="chip" data-i="${i}">載入</button></td></tr>`}).join('')}</tbody>`;
+const B=[];
+const chk=(grp,cond,exp,got)=>B.push({grp,cond,exp:String(exp),got:String(got),ok:String(exp)===String(got)});
+[[0,15],[1,11],[15,11],[16,6],[30,6],[31,2],[60,2],[61,0]].forEach(([d,e])=>chk('平均逾期天數',`${d} 天`,e,R.dbt(d)[0]));
+[[30,11],[31,6],[60,6],[61,2],[90,2],[91,0]].forEach(([d,e])=>chk('最長逾期帳齡',`${d} 天`,e,R.aging(d)[0]));
+const LN={g:'綠燈',o:'橙燈',r:'紅燈'};
+[[59,'r'],[60,'o'],[79,'o'],[80,'g']].forEach(([t,e])=>chk('燈號切換',`總分 ${t}`,LN[e],LN[lightOf(t)]));
+{const r=score(SC[3].d);chk('一票否決',`總分 ${f1(r.total)}（≥80）且帳齡 95 天`,'紅燈＋Credit Hold',r.total>=80&&r.light==='r'&&r.ko.length?'紅燈＋Credit Hold':LN[r.light])}
+{const d={...SC[0].d,used:8800001};const r=score(d);chk('一票否決',`額度使用率 ${f1(r.use)}%、無擔保`,'紅燈',LN[r.light])}
+{const d={...SC[0].d,used:8800001,guarantee:true};const r=score(d);chk('一票否決',`額度使用率 ${f1(r.use)}%、有擔保`,'不觸發紅線③',r.ko.length?'觸發':'不觸發紅線③')}
+{const d={...SC[0].d,lawsuit:true};chk('一票否決','滿分買家＋重大債務訴訟','紅燈',LN[score(d).light])}
+{const d={...SC[0].d,om:-2,omPrev:-1,cr:75};chk('一票否決','連續兩期虧損＋流動比率 75%','紅燈',LN[score(d).light])}
+{const r=score(SC[5].d);const raw=r.subs.reduce((a,s)=>a+s.pts,0);
+ chk('替代權重','缺財報買家：原始 58 分（財務記 0）→（41×80/55）＋17','58 → 76.6',`${f1(raw)} → ${f1(r.total)}`);
+ chk('替代權重','滿分買家去除財報後仍為 100 分','100',f1(score({...SC[0].d,finAvail:false}).total))}
+const pass=B.filter(b=>b.ok).length;
+$('#testSum').innerHTML=`共 ${B.length} 項自動檢核，<span class="${pass===B.length?'pass':'fail'}">${pass} 項通過</span>。頁面每次開啟都會重新執行。`;
+$('#bTbl').innerHTML=`<thead><tr><th>類別</th><th>測試條件</th><th>預期</th><th>系統結果</th><th>判定</th></tr></thead><tbody>${B.map(b=>`<tr><td>${b.grp}</td><td>${b.cond}</td><td>${b.exp}</td><td>${b.got}</td><td class="${b.ok?'pass':'fail'}">${b.ok?'通過':'失敗'}</td></tr>`).join('')}</tbody>`;
+
+/* ---------- 評分細則 ---------- */
+const RT=[
+ ['一、付款紀錄（30 分｜品格 Character｜D&B PAYDEX）',[['平均逾期天數 DBT','15','0 天 15｜1–15 天 11｜16–30 天 6｜31–60 天 2｜>60 天 0'],['近 12 月逾期頻率（逾期筆數÷總筆數）','15','0% 15｜≤10% 11｜10.1–25% 5｜>25% 0']]],
+ ['二、應收帳款狀況（25 分｜能力 Capacity｜AR Aging 30/60/90）',[['最長逾期帳齡','15','0 天 15｜1–30 天 11｜31–60 天 6｜61–90 天 2｜>90 天 0'],['逾期帳款佔比（逾期金額÷總應收）','10','0% 10｜0.1–5% 8｜5.1–15% 4｜>15% 0']]],
+ ['三、財務體質指標（25 分｜資本 Capital｜TEJ TCRI）',[['流動比率','9','≥150% 9｜120–149% 6｜100–119% 3｜<100% 0'],['負債比率','8','≤50% 8｜50.1–65% 5｜65.1–80% 2｜>80% 0'],['營業利益率','8','≥5% 8｜0–4.9% 4｜<0% 0']]],
+ ['四、交易與額度控管（20 分｜條件 Condition｜ERP 信用管理）',[['合作年資','10','≥5 年 10｜3–4 年 7｜1–2 年 4｜未滿 1 年 1'],['授信額度使用率（已用÷核准）','10','≤70% 10｜70.1–85% 7｜85.1–100% 3｜>100% 0']]]
+];
+$('#v-rules').innerHTML=`<h2 style="margin-top:0">整合後評分細則</h2>
+<p>四大構面、9 項子指標，合計 100 分。付款紀錄與應收帳款合佔 55%，財務體質 25%，往來穩定度與額度控管 20%。</p>
+${RT.map(([h,rows])=>`<h3>${h}</h3><table class="stack"><thead><tr><th>子指標</th><th class="r">滿分</th><th>切點與給分</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r[0]}</td><td class="r num">${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody></table>`).join('')}
+<h2>燈號判定</h2>
+<table class="stack"><thead><tr><th>燈號</th><th>條件</th><th>TCRI 對照</th><th>ERP 動作</th></tr></thead><tbody>
+<tr><td>${dot('g')}綠燈</td><td>80–100 分且未觸發紅線</td><td>TCRI 1–4 等</td><td>自動放行，維持額度與 O/A 月結 30–60 天</td></tr>
+<tr><td>${dot('o')}橙燈</td><td>60–79 分且未觸發紅線</td><td>TCRI 5–6 等</td><td>主管覆核、帳期縮短、額度調降 20–30%、每季檢視</td></tr>
+<tr><td>${dot('r')}紅燈</td><td>0–59 分，或觸發任一紅線</td><td>TCRI 7–9 等／D 級</td><td>Credit Hold 鎖單，改 100% T/T 預付或不可撤銷 L/C</td></tr></tbody></table>
+<h2>一票否決紅線（任一項即強制紅燈）</h2>
+<ol><li>應收帳款逾期超過 90 天（單筆或累計達金額門檻）</li><li>退票、拒絕往來戶、重大債務訴訟、重整／破產聲請</li><li>額度使用率超過 110% 且未提供銀行保證或擔保品</li><li>連續兩期營業虧損且流動比率低於 80%</li></ol>
+<h2>非上市替代權重</h2>
+<p>無財報時，財務體質的 25 分依付款紀錄與應收帳款原權重（30:25）分配：付款紀錄滿分變為 43.6 分、應收帳款變為 36.4 分（兩構面得分皆 ×80/55），交易與額度控管維持 20 分。</p>
+<h2>本系統的實作補充</h2>
+<p class="note" style="font-size:14px">文件未明定之處，系統採以下處理：切點以「上限含」連續判定（例如平均逾期 15.4 天屬 16–30 天級距）；總分四捨五入至小數一位後判定燈號；一般欄位缺失時保守以 0 分計並列入缺失清單；紅線①的金額門檻可自行設定，預設 0（任何金額皆觸發）。</p>`;
+
+/* ---------- 初始化 ---------- */
+let saved=null;try{saved=JSON.parse(localStorage.getItem('cs-input'))}catch{}
+fill(saved&&typeof saved==='object'?{...S0,...saved}:SC[1].d);
+const h=location.hash.slice(1);if(['calc','test','rules'].includes(h))show(h);
+}
+</script>
+</body>
+</html>
