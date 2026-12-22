@@ -140,6 +140,13 @@ tr.me td{background:var(--sunk)}tr.me td:first-child{border-radius:10px 0 0 10px
  .cmpb{grid-template-columns:auto 120px}
 }
 
+.auton{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--sunk);border-radius:12px;padding:10px 12px;margin-top:12px;font-size:13px;line-height:1.55}.auton[hidden]{display:none}.auton .chip{flex:none}
+#f .auto{border-style:dashed;border-color:var(--acc)}
+.gsum{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:16px}
+.gsum div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;font-size:13px;color:var(--mute)}
+.gsum b{display:block;font-size:24px;line-height:1.3;color:var(--ink)}.gsum span{white-space:nowrap}
+#simCnt{margin:0 0 10px}#v-sim .btns{justify-content:center}
+@media(max-width:600px){.gsum{gap:6px}.gsum div{padding:9px 8px;text-align:center}.gsum small{display:none}}
 /* ===== 信用報告式版面 ===== */
 header,main{max-width:1360px}
 .steps{display:none}
@@ -215,10 +222,11 @@ header,main{max-width:1360px}
 </head>
 <body>
 <header>
-<h1>跨國買家信用評分系統</h1><p class="ver">新舊客戶分流評分，十國風險比較　<span class="num" id="ver">v2.1.2</span></p>
+<h1>跨國買家信用評分系統</h1><p class="ver">新舊客戶分流評分，十國風險比較　<span class="num" id="ver">v2.2.0</span></p>
 <nav role="tablist">
 <button role="tab" data-v="calc" aria-selected="true">評分試算</button>
 <button role="tab" data-v="cmp" aria-selected="false">跨國比較</button>
+<button role="tab" data-v="sim" aria-selected="false">模擬買家</button>
 <button role="tab" data-v="cap" aria-selected="false">各國資本額</button>
 <button role="tab" data-v="test" aria-selected="false">測試集與驗證</button>
 <button role="tab" data-v="rules" aria-selected="false">評分細則</button>
@@ -234,6 +242,7 @@ header,main{max-width:1360px}
 <div class="steps"><button type="button" data-m="form" aria-pressed="true">填寫資料</button><button type="button" data-m="report" aria-pressed="false">信用報告</button></div>
 <form id="f" autocomplete="off">
 <fieldset><legend>買家基本資料</legend><div class="fs">
+<label class="w">選擇舊客戶，自動帶入全部資料<select id="oldPick"></select></label>
 <label>買家 ID（自動產生）<input name="id" readonly></label>
 <label>公司名稱（選填）<input name="name"></label>
 <label>國別<select name="country"></select></label>
@@ -242,7 +251,7 @@ header,main{max-width:1360px}
 <label>本次訂單金額（USD）<input name="orderAmt" type="number" min="0"></label>
 <label data-for="old">歷史平均單筆金額（USD）<input name="avgOrder" type="number" min="0"></label>
 <label>資料基準日<input name="asof" type="date"></label>
-</div><p class="ctype" id="ctype" role="status"></p></fieldset>
+</div><p class="ctype" id="ctype" role="status"></p><div class="auton" id="autoNote" role="status" hidden><span></span><button type="button" class="chip" id="autoClr">清除，自己填</button></div></fieldset>
 
 <fieldset data-for="old"><legend><i>1</i>歷史交易 <small><span class="wt num"></span> 分</small></legend>
 <label class="ck"><input type="checkbox" name="payAvail"><span>有歷史交易資料<small>關閉時，權重自動分給其他構面</small></span></label>
@@ -328,6 +337,16 @@ header,main{max-width:1360px}
 <p class="hint" id="cmpNote"></p>
 <div class="panel scroll"><table class="stack" id="cmpTbl"></table></div>
 <p class="note" id="cmpSrc"></p>
+</section>
+
+<section class="view" id="v-sim">
+<h2 class="h">模擬買家</h2>
+<p class="sub">真實買家的付款與財務資料不公開，這裡用電腦產生的模擬資料補足，每國 12 位。公司與數字都是虛構的，不代表任何真實企業。</p>
+<div class="gsum" id="simSum"></div>
+<div class="fs" style="margin:16px 0"><label>國家<select id="simF"></select></label><label>客戶類型<select id="simT"><option value="">全部</option><option value="old">舊客戶</option><option value="new">新客戶</option></select></label><label>等級<select id="simG"><option value="">全部</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option></select></label></div>
+<p class="hint" id="simCnt" role="status"></p>
+<div class="panel scroll"><table class="stack" id="simTbl"></table></div>
+<div class="btns"><button type="button" class="btn ghost" id="simMore">顯示更多</button></div>
 </section>
 
 <section class="view" id="v-cap">
@@ -562,11 +581,11 @@ function score(x,cfg=DEF,capUsd){
 /* ---------- 測試情境 ---------- */
 const S0={id:'',name:'',country:'TW',industry:IND[0],asof:'',txCount:0,orderAmt:'',avgOrder:'',payAvail:true,memAvail:true,stabAvail:true,capAvail:true,finAvail:true,dbt:'',invTotal:'',invLate:'',arTotal:'',arOverdue:'',dispute:'',member:'',founded:'',tenure:'',capital:'',consist:'',cr:'',dr:'',om:'',omPrev:'',trend:'',gaps:'',dbtDelta:'',prepay:'',guar:'',bounce:false,reject:false,lawsuit:false,bankrupt:false,maxAging:'',ar90:'',koThr:0,limit:'',used:''};
 const SC=[
- {t:'準時付款優質客戶',why:'確認好客戶能拿到綠燈、直接放行',exp:'g',d:{id:'BUY-JP-901',country:'JP',industry:'汽車電子',txCount:120,orderAmt:45000,avgOrder:42000,dbt:0,invTotal:120,invLate:0,arTotal:5e6,arOverdue:0,dispute:'none',founded:28,tenure:6,cr:180,dr:45,om:8,omPrev:7.2,guar:'ins',maxAging:0,ar90:0,limit:8e6,used:4.5e6}},
- {t:'偶發逾期客戶',why:'偶爾晚付不該直接封鎖，應落在主管覆核',exp:'o',d:{id:'BUY-DE-901',country:'DE',industry:'工業控制',txCount:100,orderAmt:26000,avgOrder:24000,dbt:8,invTotal:100,invLate:9,arTotal:2.4e6,arOverdue:72000,dispute:'none',founded:15,tenure:3,cr:160,dr:48,om:6,omPrev:5.5,guar:'none',maxAging:25,ar90:0,limit:3e6,used:2.34e6}},
- {t:'付款正常但財務槓桿偏高',why:'付款紀錄漂亮，但財務與國家風險要能拉低分數',exp:'o',d:{id:'BUY-VN-901',country:'VN',industry:'電子代工（EMS）',txCount:85,orderAmt:22000,avgOrder:21000,dbt:0,invTotal:85,invLate:0,arTotal:1.8e6,arOverdue:0,dispute:'none',founded:8,tenure:2,cr:105,dr:82,om:2,omPrev:1.6,guar:'ins',maxAging:0,ar90:0,limit:2e6,used:1.76e6}},
- {t:'逾期超過 90 天',why:'其他項目分數再高，紅線也必須擋下來',exp:'r',d:{id:'BUY-IN-901',country:'IN',industry:'消費電子',txCount:140,orderAmt:23000,avgOrder:23000,dbt:0,invTotal:140,invLate:0,arTotal:3.2e6,arOverdue:96000,dispute:'none',founded:20,tenure:8,cr:170,dr:40,om:7,omPrev:6.8,guar:'lc',maxAging:95,ar90:96000,limit:5e6,used:3e6}},
- {t:'訂單暴增且超額動用',why:'檢查訂單金額調節與額度紅線同時生效',exp:'r',d:{id:'BUY-TR-901',country:'TR',industry:'家電組裝',txCount:60,orderAmt:80000,avgOrder:20000,dbt:12,invTotal:60,invLate:5,arTotal:1.15e6,arOverdue:0,dispute:'none',founded:12,tenure:4,cr:125,dr:60,om:3,omPrev:3.4,guar:'none',maxAging:0,ar90:0,limit:1e6,used:1.15e6}},
+ {t:'準時付款優質客戶',why:'確認好客戶能拿到綠燈、直接放行',exp:'g',d:{id:'BUY-JP-901',country:'JP',industry:'汽車電子',txCount:620,orderAmt:45000,avgOrder:42000,dbt:0,invTotal:120,invLate:0,arTotal:5e6,arOverdue:0,dispute:'none',founded:28,tenure:6,cr:180,dr:45,om:8,omPrev:7.2,guar:'ins',maxAging:0,ar90:0,limit:8e6,used:4.5e6}},
+ {t:'偶發逾期客戶',why:'偶爾晚付不該直接封鎖，應落在主管覆核',exp:'o',d:{id:'BUY-DE-901',country:'DE',industry:'工業控制',txCount:260,orderAmt:26000,avgOrder:24000,dbt:8,invTotal:100,invLate:9,arTotal:2.4e6,arOverdue:72000,dispute:'none',founded:15,tenure:3,cr:160,dr:48,om:6,omPrev:5.5,guar:'none',maxAging:25,ar90:0,limit:3e6,used:2.34e6}},
+ {t:'付款正常但財務槓桿偏高',why:'付款紀錄漂亮，但財務與國家風險要能拉低分數',exp:'o',d:{id:'BUY-VN-901',country:'VN',industry:'電子代工（EMS）',txCount:160,orderAmt:22000,avgOrder:21000,dbt:0,invTotal:85,invLate:0,arTotal:1.8e6,arOverdue:0,dispute:'none',founded:8,tenure:2,cr:105,dr:82,om:2,omPrev:1.6,guar:'ins',maxAging:0,ar90:0,limit:2e6,used:1.76e6}},
+ {t:'逾期超過 90 天',why:'其他項目分數再高，紅線也必須擋下來',exp:'r',d:{id:'BUY-IN-901',country:'IN',industry:'消費電子',txCount:980,orderAmt:23000,avgOrder:23000,dbt:0,invTotal:140,invLate:0,arTotal:3.2e6,arOverdue:96000,dispute:'none',founded:20,tenure:8,cr:170,dr:40,om:7,omPrev:6.8,guar:'lc',maxAging:95,ar90:96000,limit:5e6,used:3e6}},
+ {t:'訂單暴增且超額動用',why:'檢查訂單金額調節與額度紅線同時生效',exp:'r',d:{id:'BUY-TR-901',country:'TR',industry:'家電組裝',txCount:210,orderAmt:80000,avgOrder:20000,dbt:12,invTotal:60,invLate:5,arTotal:1.15e6,arOverdue:0,dispute:'none',founded:12,tenure:4,cr:125,dr:60,om:3,omPrev:3.4,guar:'none',maxAging:0,ar90:0,limit:1e6,used:1.15e6}},
  {t:'首次交易且無財報的新客戶',why:'沒有交易紀錄也能評分：改看資本額、預收款與擔保',exp:'o',d:{id:'BUY-TH-901',country:'TH',industry:'電源模組',txCount:1,orderAmt:50000,member:'1y',founded:7,capital:60e6,finAvail:false,prepay:50,guar:'ins'}}
 ].map(s=>({...s,d:{...S0,asof:'2026-11-30',...s.d}}));
 
@@ -588,10 +607,11 @@ $('#cfgReset').onclick=()=>{CFG=fresh();save('cs-cfg2',CFG);fillCfg();update()};
 
 /* ---------- 表單 ---------- */
 const F=$('#f'),E=F.elements;
+const auto=new Set();let autoOff=false;
 E.country.innerHTML='<option value="">請選擇國別</option>'+Object.entries(C0).map(([k,c])=>`<option value="${k}">${c.n}</option>`).join('');
 E.industry.innerHTML='<option value="">請選擇產業別</option>'+IND.map(v=>`<option>${v}</option>`).join('');
 const read=()=>{const o={};for(const el of E)if(el.name)o[el.name]=el.type==='checkbox'?el.checked:el.value;return o};
-const fill=o=>{for(const el of E){if(!el.name)continue;const v=o[el.name];if(el.type==='checkbox')el.checked=!!v;else el.value=v??''}capOpts();update()};
+const fill=o=>{for(const el of E){if(!el.name)continue;const v=o[el.name];if(el.type==='checkbox')el.checked=!!v;else el.value=v??''}auto.clear();autoOff=false;capOpts();oldOpts(o.id);update()};
 // 買家 ID：BUY-國碼-流水號，各國各自編號，評完分的買家才占用號碼
 const seq=load('cs-seq')||{};
 const mkId=k=>k?`BUY-${k}-${String((seq[k]||0)+1).padStart(3,'0')}`:'';
@@ -622,6 +642,8 @@ function update(){
  $('#ctype').innerHTML=old?`<b class="pill">舊客戶</b>第 3 次交易起，使用舊客戶評分表`:`<b class="pill">新客戶</b>第 1、2 次交易，使用新客戶評分表，不需要歷史付款資料`;
  if(blank(x.txCount))$('#ctype').innerHTML='請先填本次是第幾次交易，系統會自動判斷新舊客戶。未填時先顯示新客戶表單。';
  $('#capCur').textContent=c.cur;
+ for(const k of AK)E[k].classList.toggle('auto',auto.has(k));
+ $('#autoNote').hidden=!auto.size;$('#autoNote span').textContent=`已自動帶入 ${autoN()} 欄模擬資料（虛線框），不是真實紀錄，有真實資料請直接改。`;
  const rg=REG[x.country];
  $('#capNote').innerHTML=!has?'選擇國別後，會列出該國的資本額查詢網站。':(x.capAvail&&r.capUsd>0?`約 ${money(r.capUsd,'美元')}${r.capx>0?`，為訂單的 ${f1(r.capx)} 倍`:'，請填訂單金額才能計算倍數'}。`:'')+`${c.n}公司可查：<a href="${rg[1]}" target="_blank" rel="noopener">${rg[0]}</a>`;
  $('#ctryBox').innerHTML=!has?'<p class="hint">選擇國別後自動帶入。</p>':`<p class="ctype"><b class="pill T-${r.tier}">${TIER[r.tier]}</b>${c.n}得 ${f1(r.dims[4].pts)}／${f1(r.dims[4].max)} 分</p>`+r.subs.filter(s=>s.dim===4).map(s=>`<div class="kv"><span>${s.name}</span><span>${s.raw}，${s.desc}</span></div>`).join('');
@@ -640,7 +662,7 @@ function update(){
  <div class="btns"><button class="btn ghost" id="copy" type="button">複製評分結果</button></div></div>
  ${r.ko.length?`<div class="ko" style="margin:0 0 16px">觸發一票否決紅線<ul>${r.ko.map(k=>`<li>${k}</li>`).join('')}</ul></div>`:''}
  <div class="sheet sum">
- <div><p class="cap">信用分數</p>${gauge(r.total,r.light)}<div class="tags">${r.adjNote?`<span class="tag warn">${r.adjNote}</span>`:''}${r.missDims.length?`<span class="tag">缺${r.missDims.map(d=>d.name).join('、')}，已調整權重</span>`:''}</div></div>
+ <div><p class="cap">信用分數</p>${gauge(r.total,r.light)}<div class="tags">${simTag(x)?`<span class="tag">${simTag(x)}</span>`:''}${r.adjNote?`<span class="tag warn">${r.adjNote}</span>`:''}${r.missDims.length?`<span class="tag">缺${r.missDims.map(d=>d.name).join('、')}，已調整權重</span>`:''}</div></div>
  <div><p class="cap">信用等級</p><ul class="lad">${Object.entries({A:'90–100',B:'80–89',C:'70–79',D:'60–69',E:'0–59'}).map(([g,t])=>`<li class="${g===r.grade?'on B-'+r.light:''}"><b>${g}</b><span>${GR[g]}</span><span class="num">${t}</span></li>`).join('')}</ul>${r.ko.length&&r.base!=='E'?`<p class="hint">分數屬 ${r.base} 級，因紅線降為 E 級。</p>`:''}</div>
  <div><p class="cap">建議付款條件</p><p class="pay">${r.terms}</p><div class="kv"><span>風險燈號</span><span class="pill B-${r.light}" style="margin:0">${LN[r.light]}</span></div><div class="kv"><span>國家風險</span><span class="pill T-${r.tier}" style="margin:0">${TIER[r.tier]}</span></div><div class="kv"><span>資料完整度</span><span class="num">${r.complete}%</span></div></div>
  </div>
@@ -652,7 +674,7 @@ function update(){
  $('#mini').innerHTML=`<b class="num">${f1(r.total)}</b><span class="pill B-${r.light}" style="margin:0">${lampName(r)}</span><span>看報告</span>`;
  $('#toCmp').onclick=()=>{show('cmp');scrollTo({top:0})};
  $('#copy').onclick=async e=>{
-  const b=e.target,t=[`買家 ${x.id}｜${c.n}｜${x.industry}｜${old?'舊客戶':'新客戶'}｜基準日 ${x.asof}`,`總分 ${f1(r.total)}｜${lampName(r)}｜${GR[r.grade]}`,`建議付款條件：${r.terms}`,...r.dims.map(d=>`${d.name}：${d.na?'未提供，權重改分配':f1(d.pts)+'/'+f1(d.max)}`),...(r.adjNote?[r.adjNote]:[]),...r.ko.map(k=>'紅線 '+k)].join('\n');
+  const b=e.target,t=[`買家 ${x.id}｜${c.n}｜${x.industry}｜${old?'舊客戶':'新客戶'}｜基準日 ${x.asof}`,`總分 ${f1(r.total)}｜${lampName(r)}｜${GR[r.grade]}`,`建議付款條件：${r.terms}`,...(simTag(x)?['注意：'+simTag(x)]:[]),...r.dims.map(d=>`${d.name}：${d.na?'未提供，權重改分配':f1(d.pts)+'/'+f1(d.max)}`),...(r.adjNote?[r.adjNote]:[]),...r.ko.map(k=>'紅線 '+k)].join('\n');
   try{await navigator.clipboard.writeText(t);b.textContent='已複製'}catch{b.textContent='無法存取剪貼簿'}
   setTimeout(()=>b.textContent='複製評分結果',1600)};
 
@@ -666,7 +688,7 @@ function update(){
 }
 const dot=l=>`<span class="dot L-${l}"></span>`;
 F.addEventListener('input',e=>{
- if(e.target.name==='country'){E.id.value=mkId(E.country.value);E.capital.value='';capOpts()}
+ if(e.target.name==='country'){if(/^SIM-/.test(E.id.value))fill({...blankBuyer(),country:E.country.value,txCount:E.txCount.value});E.id.value=mkId(E.country.value);E.capital.value='';capOpts();oldOpts()}
  if(e.target.id==='capPick'){const c=CAP.find(c=>c.c===E.country.value&&c.n===e.target.value);if(c){E.capital.value=c.amt;E.name.value=c.n;if(c.y)E.founded.value=new Date().getFullYear()-c.y}}
  if(e.target.name==='capital')$('#capPick').value='';
  update()});
@@ -679,9 +701,85 @@ $('#preset').innerHTML='<option value="">選擇情境</option>'+SC.map((s,i)=>`<
 $('#preset').oninput=e=>e.target.value!==''&&loadSc(+e.target.value);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b){loadSc(+b.dataset.i);show('calc');scrollTo({top:0})}});
 
+/* ---------- 模擬買家 ----------
+   固定亂數種子，每次開啟都是同一批；每國 10 位舊客戶（交易次數上百至上千）＋2 位新客戶 */
+const SIM=(()=>{
+ let z=20261222;const u=()=>{z=(z+0x6D2B79F5)|0;let t=Math.imul(z^z>>>15,1|z);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+ const ri=(a,b)=>Math.floor(a+u()*(b-a+1)),r1=(a,b)=>Math.round((a+u()*(b-a))*10)/10,pick=a=>a[ri(0,a.length-1)],to=(v,k)=>Math.round(v/k)*k;
+ // 付款表現：逾期天數、逾期筆數比例、逾期帳款占比；財務：流動、負債、營益率；額度使用率
+ const Q={
+  a:{late:0,dbt:[0,0],od:0,cr:[155,240],dr:[28,48],om:[5.5,14],g:['ins','ins','lc'],use:[45,80],ten:[4,12],fd:[12,40]},
+  b:{late:.05,dbt:[2,9],od:.03,cr:[130,190],dr:[40,62],om:[3,9],g:['ins','ins','none'],use:[55,90],ten:[3,8],fd:[8,30]},
+  c:{late:.14,dbt:[10,24],od:.09,cr:[108,145],dr:[55,76],om:[.5,5],g:['ins','none'],use:[70,100],ten:[2,6],fd:[4,18]},
+  d:{late:.3,dbt:[28,58],od:.22,cr:[70,115],dr:[72,90],om:[-6,2],g:['none'],use:[95,128],ten:[1,4],fd:[2,12]}};
+ const out=[];
+ for(const k in C0){
+  ['a','a','a','b','b','b','c','c','d','d'].forEach((p,i)=>{
+   const q=Q[p],inv=ri(72,300),ten=ri(...q.ten),late=q.late?Math.max(1,Math.round(inv*q.late*(.6+u()*.8))):0,avg=to(ri(6000,60000),500);
+   const ar=to(inv*avg/12*(1.2+u()),1000),od=q.od?to(ar*q.od*(.6+u()*.8),100):0,big=p==='d'&&i===8,ord=to(avg*(big?r1(1.7,3.6):.75+u()*.65),500);
+   const age=od?Math.round(+q.dbt[1]*(1.1+u()*.9)):0,use=ri(...q.use),fin=i!==2&&i!==5,used=ar+ord;
+   out.push({...S0,country:k,industry:pick(IND.slice(0,-1)),txCount:Math.round(inv*(1+(ten-1)*(.6+u()*.35))),orderAmt:ord,avgOrder:avg,dbt:q.late?r1(...q.dbt):0,invTotal:inv,invLate:late,arTotal:ar,arOverdue:od,
+    dispute:p==='d'?pick(['none','refuse','bad']):p==='c'?pick(['none','none','refuse']):'none',founded:Math.max(ten+1,ri(...q.fd)),tenure:ten,guar:pick(q.g),
+    ...(fin?{cr:r1(...q.cr),dr:r1(...q.dr),om:r1(...q.om),omPrev:r1(...q.om)}:{finAvail:false,trend:r1(-12,25),gaps:String(pick([0,0,1])),dbtDelta:r1(-3,5)}),
+    maxAging:age,ar90:age>90?to(od*(.2+u()*.4),100):0,limit:to(used/use*100,1000),used});
+  });
+  [1,2].forEach(t=>{const ord=to(ri(8000,60000),500),fin=t===2;
+   out.push({...S0,country:k,industry:pick(IND.slice(0,-1)),txCount:t,orderAmt:ord,member:pick(['3y','1y','1y','none']),founded:ri(2,20),capital:to(ord*C0[k].fx*pick([12,45,80,150,300]),1000),guar:pick(['lc','ins','ins','none']),
+    ...(fin?{cr:r1(95,210),dr:r1(35,80),om:r1(-1,10),omPrev:r1(0,9)}:{finAvail:false,prepay:pick([0,5,20,30,40,50,60])})})});
+ }
+ const c={};
+ return out.map(d=>{const n=String(c[d.country]=(c[d.country]||0)+1).padStart(2,'0');return{...d,id:`SIM-${d.country}-${n}`,name:`${C0[d.country].n}模擬買家 ${n}`,asof:'2026-12-22'}});
+})();
+let simN=30;
+$('#simF').innerHTML='<option value="">全部</option>'+Object.entries(C0).map(([k,c])=>`<option value="${k}">${c.n}</option>`).join('');
+function simList(){
+ const k=$('#simF').value,t=$('#simT').value,g=$('#simG').value;
+ const base=SIM.map((d,i)=>({d,i,r:score(d,CFG)})).filter(({d,r})=>(!k||d.country===k)&&(!t||r.type===t)),m=base.filter(({r})=>!g||r.grade===g),l=m.slice(0,simN);
+ $('#simSum').innerHTML='ABCDE'.split('').map(v=>`<div>${v} 級<b class="num">${base.filter(({r})=>r.grade===v).length}</b><span>${dot(GL[v])}${LN[GL[v]]}<small>，${GR[v]}</small></span></div>`).join('');
+ $('#simCnt').textContent=`符合 ${m.length} 位，顯示 ${l.length} 位。`;$('#simMore').hidden=l.length>=m.length;
+ $('#simTbl').innerHTML=`<thead><tr><th>買家 ID</th><th>國家</th><th>產業</th><th>客戶</th><th class="r">第幾次交易</th><th class="r">近 12 月筆數</th><th class="r">逾期筆數</th><th class="r">總分</th><th>等級</th><th></th></tr></thead><tbody>${l.map(({d,i,r})=>`<tr><td>${d.id}</td><td>${r.c.n}</td><td>${d.industry}</td><td>${r.type==='old'?'舊客戶':'新客戶'}</td><td class="r num">${d.txCount.toLocaleString()}</td><td class="r num">${r.type==='old'?d.invTotal:'—'}</td><td class="r num">${r.type==='old'?d.invLate:'—'}</td><td class="r num">${f1(r.total)}</td><td><span class="pill B-${r.light}" style="margin:0">${r.grade} 級${r.ko.length?'（紅線）':''}</span></td><td><button class="chip" data-s="${i}">載入</button></td></tr>`).join('')}</tbody>`}
+$('#simF').oninput=$('#simT').oninput=$('#simG').oninput=()=>{simN=30;simList()};
+$('#simMore').onclick=()=>{simN+=30;simList()};
+$('#simTbl').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;fill(SIM[+b.dataset.s]);$('#preset').value='';$('#f').scrollTop=0;mode('report');show('calc');scrollTo({top:0})};
+
+/* ---------- 舊客戶自動帶入 ----------
+   清單選取：帶入整筆模擬買家。自行輸入第 3 次以上：只補空白欄位，已填的一律保留，並依已填的金額與筆數換算 */
+function oldOpts(id){
+ const k=E.country.value,g=c=>SIM.map((d,i)=>[d,i]).filter(([d])=>d.country===c&&typeOf(d)==='old').map(([d,i])=>`<option value="${i}">${d.name}（${d.txCount.toLocaleString()} 次）</option>`).join('');
+ $('#oldPick').innerHTML='<option value="">不選，自己輸入</option>'+(k?g(k):Object.entries(C0).map(([c,v])=>`<optgroup label="${v.n}">${g(c)}</optgroup>`).join(''));
+ const i=SIM.findIndex(d=>d.id===id);if(i>=0&&typeOf(SIM[i])==='old')$('#oldPick').value=i}
+$('#oldPick').oninput=e=>{e.stopPropagation();const v=e.target.value,k=E.country.value;$('#preset').value='';
+ if(v!=='')fill(SIM[+v]);else{fill({...blankBuyer(),country:k,id:mkId(k)})}};
+const AK=['industry','orderAmt','avgOrder','dbt','invTotal','invLate','arTotal','arOverdue','dispute','founded','tenure','cr','dr','om','omPrev','trend','gaps','dbtDelta','guar','maxAging','ar90','limit','used'];
+const autoSet=(k,v)=>{E[k].value=v;auto.add(k)};
+const autoDrop=()=>{for(const k of auto)E[k].value='';auto.clear()};
+function autoOld(){
+ const x=read(),own=/^BUY-\w\w-(\d+)$/.exec(x.id);
+ if(!own||+own[1]>900||autoOff)return;
+ if(!x.country||typeOf(x)!=='old'){autoDrop();return update()}
+ const pool=SIM.filter(d=>d.country===x.country&&typeOf(d)==='old'),fin=pool.filter(d=>d.finAvail),alt=pool.find(d=>!d.finAvail),b=fin[(+own[1]*3)%fin.length];
+ const mine=k=>!blank(x[k])&&!auto.has(k),put=(k,v)=>{if(mine(k))return+x[k];autoSet(k,v);return v},rd=v=>v>=1000?Math.round(v/100)*100:Math.round(v);
+ const tx=+x.txCount;
+ const ord=put('orderAmt',mine('avgOrder')?rd(x.avgOrder*b.orderAmt/b.avgOrder):b.orderAmt),avg=put('avgOrder',rd(ord*b.avgOrder/b.orderAmt));
+ const inv=put('invTotal',Math.min(b.invTotal,Math.max(1,tx-1))),late=put('invLate',Math.min(inv,Math.round(inv*b.invLate/b.invTotal)));
+ put('dbt',late?b.dbt||5:0);
+ const ar=put('arTotal',rd(inv*avg*b.arTotal/(b.invTotal*b.avgOrder))),od=put('arOverdue',late?rd(ar*b.arOverdue/b.arTotal):0),age=put('maxAging',od?b.maxAging||10:0);
+ put('ar90',age>90?rd(od*.3):0);
+ const used=put('used',rd(ar+ord));put('limit',rd(used*b.limit/b.used));
+ const ten=put('tenure',Math.min(b.tenure,Math.ceil(tx/12)));put('founded',Math.max(b.founded,ten+1));
+ for(const k of ['industry','dispute','guar'])if(!mine(k))autoSet(k,b[k]);
+ for(const k of ['cr','dr','om','omPrev'])put(k,b[k]);
+ for(const k of ['trend','dbtDelta'])put(k,alt[k]);if(!mine('gaps'))autoSet('gaps',alt.gaps);
+ update()}
+F.addEventListener('input',e=>{if(auto.delete(e.target.name))update()});
+F.addEventListener('change',e=>{if(['country','txCount','orderAmt','avgOrder','invTotal','arTotal'].includes(e.target.name))autoOld()});
+$('#autoClr').onclick=()=>{autoDrop();autoOff=true;update()};
+const autoN=()=>{const h=E.finAvail.checked?['trend','gaps','dbtDelta']:['cr','dr','om','omPrev'];return[...auto].filter(k=>!h.includes(k)).length};
+const simTag=x=>/^SIM-|^BUY-\w\w-9\d\d$/.test(x.id)?'模擬資料':auto.size&&typeOf(x)==='old'?`${autoN()} 欄為模擬資料`:'';
+
 /* ---------- 分頁 ---------- */
-const VS=['calc','cmp','cap','test','rules','admin'];
-function show(v){$('#mini').hidden=v!=='calc'||$('.grid').dataset.m==='report';$$('nav button').forEach(b=>{const on=b.dataset.v===v;b.setAttribute('aria-selected',on);if(on)b.parentElement.scrollLeft=b.offsetLeft-b.parentElement.offsetLeft-60});$$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));if(location.hash.slice(1)!==v)history.replaceState(null,'','#'+v)}
+const VS=['calc','cmp','sim','cap','test','rules','admin'];
+function show(v){if(v==='sim')simList();$('#mini').hidden=v!=='calc'||$('.grid').dataset.m==='report';$$('nav button').forEach(b=>{const on=b.dataset.v===v;b.setAttribute('aria-selected',on);if(on)b.parentElement.scrollLeft=b.offsetLeft-b.parentElement.offsetLeft-60});$$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));if(location.hash.slice(1)!==v)history.replaceState(null,'','#'+v)}
 $$('nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(VS.includes(h))show(h)});
 
@@ -725,6 +823,11 @@ chk('跨國差異','同一新客戶：日本 → 土耳其','100 → 83.6',f1(sc
 chk('跨國差異','同為綠燈，日本與土耳其付款條件不同','不同',score(NP).terms===score({...NP,country:'TR'},DEF,1e6).terms?'相同':'不同');
 chk('缺漏構面','缺歷史交易：財務體質 25 → 38.5 分','38.5',f1(score({...P,payAvail:false}).dims[2].max));
 chk('空白欄位','負債比率空白（排除）／（以 0 分計）','25／17',[DEF,{...DEF,blank:'zero'}].map(c=>f1(score({...P,dr:''},c).dims[2].pts)).join('／'));
+const so=SIM.filter(d=>typeOf(d)==='old');
+chk('模擬買家','總數／每國人數','120／12',`${SIM.length}／${[...new Set(Object.keys(C0).map(k=>SIM.filter(d=>d.country===k).length))].join()}`);
+chk('模擬買家','舊客戶交易次數皆 ≥ 近 12 月筆數，且近 12 月 ≥ 72 筆','是',so.every(d=>d.txCount>=d.invTotal&&d.invTotal>=72)?'是':'否');
+chk('模擬買家','逾期筆數、逾期金額都不超過總數','是',so.every(d=>d.invLate<=d.invTotal&&d.arOverdue<=d.arTotal&&d.ar90<=d.arOverdue)?'是':'否');
+chk('模擬買家','資料完整度皆為 100%','是',SIM.every(d=>score(d).complete===100)?'是':'否');
 chk('資料不足','全部空白的舊客戶','資料不足',score({...S0,txCount:5,guar:'none'}).thin?'資料不足':'可評分');
 chk('一票否決','帳齡 95 天','紅燈',LN[score({...P,maxAging:95}).light]);
 chk('一票否決','額度使用率 115%，無擔保','紅燈',LN[score({...J,used:9.2e6}).light]);
@@ -763,7 +866,7 @@ ${Object.entries(RT).map(([t,g])=>`<h2>${t}評分表</h2>${g.map(([h,rows])=>`<h
 <h2>一票否決紅線</h2>
 <ol><li>應收帳款逾期超過 90 天（舊客戶）</li><li>退票、拒絕往來戶、重大債務訴訟、重整／破產聲請</li><li>額度使用率超過 110% 且無銀行擔保（舊客戶）</li><li>連續兩期營業虧損且流動比率低於 80%</li></ol>
 <h2>缺漏資料</h2>
-<p>關閉構面的開關，或整個構面空白時，該構面的權重依比例分給其他構面，總分維持 100 分制。個別欄位空白時，預設排除該指標並調整權重。資料完整度低於 60% 時不給分數，先請使用者補件；但已觸發紅線者仍直接列為紅燈。</p>`;
+<p>舊客戶的空白欄位會自動帶入模擬資料，並在表單與報告標示，正式評分前請換成真實紀錄；按「清除，自己填」可關閉。關閉構面的開關，或整個構面空白時，該構面的權重依比例分給其他構面，總分維持 100 分制。個別欄位空白時，預設排除該指標並調整權重。資料完整度低於 60% 時不給分數，先請使用者補件；但已觸發紅線者仍直接列為紅燈。</p>`;
 
 /* ---------- 初始化 ---------- */
 fillCfg();
