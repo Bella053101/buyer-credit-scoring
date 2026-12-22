@@ -222,7 +222,7 @@ header,main{max-width:1360px}
 </head>
 <body>
 <header>
-<h1>跨國買家信用評分系統</h1><p class="ver">新舊客戶分流評分，十國風險比較　<span class="num" id="ver">v2.3.0</span></p>
+<h1>跨國買家信用評分系統</h1><p class="ver">新舊客戶分流評分，十國風險比較　<span class="num" id="ver">v2.3.1</span></p>
 <nav role="tablist">
 <button role="tab" data-v="calc" aria-selected="true">評分試算</button>
 <button role="tab" data-v="cmp" aria-selected="false">跨國比較</button>
@@ -341,7 +341,7 @@ header,main{max-width:1360px}
 
 <section class="view" id="v-sim">
 <h2 class="h">模擬買家</h2>
-<p class="sub">真實買家的付款與財務資料不公開，這裡用電腦產生的模擬資料補足，每國 12 位。公司與數字都是虛構的，不代表任何真實企業。</p>
+<p class="sub">真實買家的付款與財務資料不公開，這裡用電腦產生的模擬資料補足，每國 12 位，舊客戶的交易次數平均分布在 5 到 100 次。公司與數字都是虛構的，不代表任何真實企業。</p>
 <div class="gsum" id="simSum"></div>
 <div class="fs" style="margin:16px 0"><label>國家<select id="simF"></select></label><label>客戶類型<select id="simT"><option value="">全部</option><option value="old">舊客戶</option><option value="new">新客戶</option></select></label><label>產業別<select id="simI"></select></label><label>等級<select id="simG"><option value="">全部</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option></select></label></div>
 <p class="hint" id="simCnt" role="status"></p>
@@ -585,11 +585,11 @@ function score(x,cfg=DEF,capUsd){
 /* ---------- 測試情境 ---------- */
 const S0={id:'',name:'',country:'TW',industry:IND[0],asof:'',txCount:0,orderAmt:'',avgOrder:'',payAvail:true,memAvail:true,stabAvail:true,capAvail:true,finAvail:true,dbt:'',invTotal:'',invLate:'',arTotal:'',arOverdue:'',dispute:'',member:'',founded:'',tenure:'',capital:'',consist:'',cr:'',dr:'',om:'',omPrev:'',trend:'',gaps:'',dbtDelta:'',prepay:'',guar:'',bounce:false,reject:false,lawsuit:false,bankrupt:false,maxAging:'',ar90:'',koThr:0,limit:'',used:''};
 const SC=[
- {t:'準時付款優質客戶',why:'確認好客戶能拿到綠燈、直接放行',exp:'g',d:{country:'JP',industry:'汽車電子',txCount:620,orderAmt:45000,avgOrder:42000,dbt:0,invTotal:120,invLate:0,arTotal:5e6,arOverdue:0,dispute:'none',founded:28,tenure:6,cr:180,dr:45,om:8,omPrev:7.2,guar:'ins',maxAging:0,ar90:0,limit:8e6,used:4.5e6}},
- {t:'偶發逾期客戶',why:'偶爾晚付不該直接封鎖，應落在主管覆核',exp:'o',d:{country:'DE',industry:'工業控制',txCount:260,orderAmt:26000,avgOrder:24000,dbt:8,invTotal:100,invLate:9,arTotal:2.4e6,arOverdue:72000,dispute:'none',founded:15,tenure:3,cr:160,dr:48,om:6,omPrev:5.5,guar:'none',maxAging:25,ar90:0,limit:3e6,used:2.34e6}},
- {t:'付款正常但財務槓桿偏高',why:'付款紀錄漂亮，但財務與國家風險要能拉低分數',exp:'o',d:{country:'VN',industry:'電子代工（EMS）',txCount:160,orderAmt:22000,avgOrder:21000,dbt:0,invTotal:85,invLate:0,arTotal:1.8e6,arOverdue:0,dispute:'none',founded:8,tenure:2,cr:105,dr:82,om:2,omPrev:1.6,guar:'ins',maxAging:0,ar90:0,limit:2e6,used:1.76e6}},
- {t:'逾期超過 90 天',why:'其他項目分數再高，紅線也必須擋下來',exp:'r',d:{country:'IN',industry:'消費電子',txCount:980,orderAmt:23000,avgOrder:23000,dbt:0,invTotal:140,invLate:0,arTotal:3.2e6,arOverdue:96000,dispute:'none',founded:20,tenure:8,cr:170,dr:40,om:7,omPrev:6.8,guar:'lc',maxAging:95,ar90:96000,limit:5e6,used:3e6}},
- {t:'訂單暴增且超額動用',why:'檢查訂單金額調節與額度紅線同時生效',exp:'r',d:{country:'TR',industry:'家電組裝',txCount:210,orderAmt:80000,avgOrder:20000,dbt:12,invTotal:60,invLate:5,arTotal:1.15e6,arOverdue:0,dispute:'none',founded:12,tenure:4,cr:125,dr:60,om:3,omPrev:3.4,guar:'none',maxAging:0,ar90:0,limit:1e6,used:1.15e6}},
+ {t:'準時付款優質客戶',why:'確認好客戶能拿到綠燈、直接放行',exp:'g',d:{country:'JP',industry:'汽車電子',txCount:100,orderAmt:45000,avgOrder:42000,dbt:0,invTotal:24,invLate:0,arTotal:170000,arOverdue:0,dispute:'none',founded:28,tenure:6,cr:180,dr:45,om:8,omPrev:7.2,guar:'ins',maxAging:0,ar90:0,limit:382000,used:215000}},
+ {t:'偶發逾期客戶',why:'偶爾晚付不該直接封鎖，應落在主管覆核',exp:'o',d:{country:'DE',industry:'工業控制',txCount:80,orderAmt:26000,avgOrder:24000,dbt:8,invTotal:20,invLate:2,arTotal:80000,arOverdue:2400,dispute:'none',founded:15,tenure:3,cr:160,dr:48,om:6,omPrev:5.5,guar:'none',maxAging:25,ar90:0,limit:136000,used:106000}},
+ {t:'付款正常但財務槓桿偏高',why:'付款紀錄漂亮，但財務與國家風險要能拉低分數',exp:'o',d:{country:'VN',industry:'電子代工（EMS）',txCount:60,orderAmt:22000,avgOrder:21000,dbt:0,invTotal:30,invLate:0,arTotal:105000,arOverdue:0,dispute:'none',founded:8,tenure:2,cr:105,dr:82,om:2,omPrev:1.6,guar:'ins',maxAging:0,ar90:0,limit:144000,used:127000}},
+ {t:'逾期超過 90 天',why:'其他項目分數再高，紅線也必須擋下來',exp:'r',d:{country:'IN',industry:'消費電子',txCount:90,orderAmt:23000,avgOrder:23000,dbt:0,invTotal:15,invLate:0,arTotal:60000,arOverdue:1800,dispute:'none',founded:20,tenure:8,cr:170,dr:40,om:7,omPrev:6.8,guar:'lc',maxAging:95,ar90:1800,limit:138000,used:83000}},
+ {t:'訂單暴增且超額動用',why:'檢查訂單金額調節與額度紅線同時生效',exp:'r',d:{country:'TR',industry:'家電組裝',txCount:40,orderAmt:80000,avgOrder:20000,dbt:12,invTotal:12,invLate:1,arTotal:40000,arOverdue:0,dispute:'none',founded:12,tenure:4,cr:125,dr:60,om:3,omPrev:3.4,guar:'none',maxAging:0,ar90:0,limit:104000,used:120000}},
  {t:'首次交易且無財報的新客戶',why:'沒有交易紀錄也能評分：改看資本額、預收款與擔保',exp:'o',d:{country:'TH',industry:'電源模組',txCount:1,orderAmt:50000,member:'1y',founded:7,capital:60e6,finAvail:false,prepay:50,guar:'ins'}}
 ].map(s=>({...s,d:{...S0,asof:'2026-11-30',...s.d}}));
 
@@ -711,7 +711,11 @@ $('#preset').oninput=e=>e.target.value!==''&&loadSc(+e.target.value);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b){loadSc(+b.dataset.i);show('calc');scrollTo({top:0})}});
 
 /* ---------- 模擬買家 ----------
-   固定亂數種子，每次開啟都是同一批；每國 10 位舊客戶（交易次數上百至上千）＋2 位新客戶 */
+   固定亂數種子，每次開啟都是同一批；每國 10 位舊客戶＋2 位新客戶。
+   舊客戶的交易次數平均取 5–100 之間十個數，各國輪流對應，好壞客戶都會分到每一個數 */
+const TX=[5,15,25,35,45,55,65,75,85,100];
+// 近 12 月筆數：先前的交易依合作年資攤開，最近一年略多
+const inv12=(tx,ten)=>Math.max(1,Math.round((tx-1)/(1+(ten-1)*.75)));
 const SIM=(()=>{
  let z=20261222;const u=()=>{z=(z+0x6D2B79F5)|0;let t=Math.imul(z^z>>>15,1|z);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
  const ri=(a,b)=>Math.floor(a+u()*(b-a+1)),r1=(a,b)=>Math.round((a+u()*(b-a))*10)/10,pick=a=>a[ri(0,a.length-1)],to=(v,k)=>Math.round(v/k)*k;
@@ -723,11 +727,11 @@ const SIM=(()=>{
   d:{late:.3,dbt:[28,58],od:.22,cr:[70,115],dr:[72,90],om:[-6,2],g:['none'],use:[95,128],ten:[1,4],fd:[2,12]}};
  const out=[];
  for(const k in C0){
-  ['a','a','a','b','b','b','c','c','d','d'].forEach((p,i)=>{
-   const q=Q[p],inv=ri(72,300),ten=ri(...q.ten),late=q.late?Math.max(1,Math.round(inv*q.late*(.6+u()*.8))):0,avg=to(ri(6000,60000),500);
-   const ar=to(inv*avg/12*(1.2+u()),1000),od=q.od?to(ar*q.od*(.6+u()*.8),100):0,big=p==='d'&&i===8,ord=to(avg*(big?r1(1.7,3.6):.75+u()*.65),500);
+  ['a','a','a','b','b','b','b','c','c','d'].forEach((p,i)=>{
+   const q=Q[p],tx=TX[(i*3+Object.keys(C0).indexOf(k))%10],ten=Math.min(ri(...q.ten),Math.ceil(tx/8)),inv=inv12(tx,ten),late=q.late?Math.max(p==='b'?0:1,Math.round(inv*q.late*(.6+u()*.8))):0,avg=to(ri(6000,60000),500);
+   const ar=to(Math.max(avg,inv*avg/12*(1.2+u())),1000),od=late?to(ar*q.od*(.6+u()*.8),100):0,big=p==='d'&&Object.keys(C0).indexOf(k)%2===0,ord=to(avg*(big?r1(1.7,3.6):.75+u()*.65),500);
    const age=od?Math.round(+q.dbt[1]*(1.1+u()*.9)):0,use=ri(...q.use),fin=i!==2&&i!==5,used=ar+ord;
-   out.push({...S0,country:k,industry:pick(IND),txCount:Math.round(inv*(1+(ten-1)*(.6+u()*.35))),orderAmt:ord,avgOrder:avg,dbt:q.late?r1(...q.dbt):0,invTotal:inv,invLate:late,arTotal:ar,arOverdue:od,
+   out.push({...S0,country:k,industry:pick(IND),txCount:tx,orderAmt:ord,avgOrder:avg,dbt:late?r1(...q.dbt):0,invTotal:inv,invLate:late,arTotal:ar,arOverdue:od,
     dispute:p==='d'?pick(['none','refuse','bad']):p==='c'?pick(['none','none','refuse']):'none',founded:Math.max(ten+1,ri(...q.fd)),tenure:ten,guar:pick(q.g),
     ...(fin?{cr:r1(...q.cr),dr:r1(...q.dr),om:r1(...q.om),omPrev:r1(...q.om)}:{finAvail:false,trend:r1(-12,25),gaps:String(pick([0,0,1])),dbtDelta:r1(-3,5)}),
     maxAging:age,ar90:age>90?to(od*(.2+u()*.4),100):0,limit:to(used/use*100,1000),used});
@@ -776,12 +780,12 @@ function autoOld(){
  const mine=k=>!blank(x[k])&&!auto.has(k),put=(k,v)=>{if(mine(k))return+x[k];autoSet(k,v);return v},rd=v=>v>=1000?Math.round(v/100)*100:Math.round(v);
  const tx=+x.txCount;
  const ord=put('orderAmt',mine('avgOrder')?rd(x.avgOrder*b.orderAmt/b.avgOrder):b.orderAmt),avg=put('avgOrder',rd(ord*b.avgOrder/b.orderAmt));
- const inv=put('invTotal',Math.min(b.invTotal,Math.max(1,tx-1))),late=put('invLate',Math.min(inv,Math.round(inv*b.invLate/b.invTotal)));
+ const ten=put('tenure',Math.min(10,Math.ceil(tx/12))),inv=put('invTotal',inv12(tx,ten)),late=put('invLate',Math.min(inv,Math.round(inv*b.invLate/b.invTotal)));
  put('dbt',late?b.dbt||5:0);
  const ar=put('arTotal',rd(inv*avg*b.arTotal/(b.invTotal*b.avgOrder))),od=put('arOverdue',late?rd(ar*b.arOverdue/b.arTotal):0),age=put('maxAging',od?b.maxAging||10:0);
  put('ar90',age>90?rd(od*.3):0);
  const used=put('used',rd(ar+ord));put('limit',rd(used*b.limit/b.used));
- const ten=put('tenure',Math.min(b.tenure,Math.ceil(tx/12)));put('founded',Math.max(b.founded,ten+1));
+ put('founded',Math.max(b.founded,ten+1));
  for(const k of ['industry','dispute','guar'])if(!mine(k))autoSet(k,b[k]);
  for(const k of ['cr','dr','om','omPrev'])put(k,b[k]);
  for(const k of ['trend','dbtDelta'])put(k,alt[k]);if(!mine('gaps'))autoSet('gaps',alt.gaps);
@@ -842,7 +846,8 @@ chk('買家 ID 編碼','新客戶半導體第 1 位／舊客戶家電第 2 位�
 chk('買家 ID 編碼','模擬買家與測試情境的 ID 不重複','126',MOCK.size);
 const so=SIM.filter(d=>typeOf(d)==='old');
 chk('模擬買家','總數／每國人數','120／12',`${SIM.length}／${[...new Set(Object.keys(C0).map(k=>SIM.filter(d=>d.country===k).length))].join()}`);
-chk('模擬買家','舊客戶交易次數皆 ≥ 近 12 月筆數，且近 12 月 ≥ 72 筆','是',so.every(d=>d.txCount>=d.invTotal&&d.invTotal>=72)?'是':'否');
+chk('模擬買家','舊客戶交易次數 5–100，十個數各 10 位','是',TX.every(t=>so.filter(d=>d.txCount===t).length===10)&&so.length===100?'是':'否');
+chk('模擬買家','近 12 月筆數不超過先前交易次數','是',[...so,...SC.map(v=>v.d).filter(d=>typeOf(d)==='old')].every(d=>d.invTotal<d.txCount)?'是':'否');
 chk('模擬買家','逾期筆數、逾期金額都不超過總數','是',so.every(d=>d.invLate<=d.invTotal&&d.arOverdue<=d.arTotal&&d.ar90<=d.arOverdue)?'是':'否');
 chk('模擬買家','資料完整度皆為 100%','是',SIM.every(d=>score(d).complete===100)?'是':'否');
 chk('資料不足','全部空白的舊客戶','資料不足',score({...S0,txCount:5,guar:'none'}).thin?'資料不足':'可評分');
