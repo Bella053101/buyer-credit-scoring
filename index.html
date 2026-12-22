@@ -5,91 +5,152 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>跨國買家信用評分系統</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: 授信審查員的工作台——冷靜、精確、可解釋，每一分都說得出來源。
-   IDEA: 一張徵信評分報告（credit report）：左邊填資料，右邊即時印出報告。
-   PICTURE: 大號總分 + 三色燈號 + 四構面得分條，扣分主因與 ERP 動作緊跟其下。
-   COLOUR and TYPE: 淺奶油黃底、深咖啡字、淺棕為主色、酒紅為警示；燈號用綠/橙/紅。Libre Franklin 數字 + Noto Sans TC。
-   LAYOUT: 頁首標題與分頁；試算頁為兩欄（輸入｜報告），窄螢幕依序堆疊。 */
 :root{color-scheme:light dark;
---bg:light-dark(#f7efdc,#1d1913);--paper:light-dark(#fffaf0,#28221a);--ink:light-dark(#2b2118,#f1e8d8);--mute:light-dark(#6e5f4e,#b8a78f);
---line:light-dark(#e2d2b0,#4b4031);--acc:light-dark(#8a5a2b,#d6a66b);--claret:light-dark(#990f3d,#ef6f95);
---g:light-dark(#1a7f4b,#4cc185);--o:light-dark(#c8701a,#f0a256);--r:light-dark(#c0262d,#ff6b6b)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+--bg:light-dark(#f8f2e4,#1b1712);--card:light-dark(#fffdf8,#26211a);--sunk:light-dark(#f4ecd9,#312a21);
+--ink:light-dark(#33281c,#f0e7d8);--mute:light-dark(#76664f,#b6a58d);--line:light-dark(#e8dcc3,#41372b);--edge:light-dark(#d6c5a3,#5a4d3c);
+--acc:light-dark(#8c5f34,#d9ac74);--on:light-dark(#fffdf8,#1b1712);
+--g:light-dark(#3a7a55,#6fbd8c);--o:light-dark(#b8741a,#e3a94f);--r:light-dark(#b0402f,#ec8472);--n:light-dark(#b3a58c,#6d604d);
+--gs:light-dark(#dcebdf,#2a3d30);--os:light-dark(#f7e4bf,#45371f);--rs:light-dark(#f5d9d1,#47291f);
+--sh:0 1px 2px rgba(80,55,20,.05),0 8px 24px -12px rgba(80,55,20,.18)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin","Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
-.num{font-family:"Libre Franklin",sans-serif;font-variant-numeric:tabular-nums}
-header{padding:28px max(5vw,16px) 0;max-width:1320px;margin:auto}
-h1{font:900 clamp(28px,4vw,42px)/1.08 "Noto Sans TC",sans-serif;margin:0 0 6px;text-wrap:balance}
-.sub{color:var(--mute);margin:0;font-size:15px}
-nav{display:flex;gap:4px;flex-wrap:wrap;margin-top:18px;border-bottom:2px solid var(--ink)}
-nav button{font:600 16px "Noto Sans TC";background:none;border:0;color:var(--mute);padding:10px 16px;min-height:44px;cursor:pointer;border-bottom:4px solid transparent;margin-bottom:-2px}
-nav button[aria-selected=true]{color:var(--ink);border-color:var(--acc)}
-main{max-width:1320px;margin:auto;padding:22px max(5vw,16px) 60px}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Libre Franklin","Noto Sans TC",system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+.num{font-variant-numeric:tabular-nums}
+a{color:var(--acc);text-underline-offset:3px}
+header,main{max-width:1240px;margin:auto;padding-inline:max(4vw,16px)}
+header{padding-top:28px}
+h1{font-size:clamp(22px,2.6vw,28px);line-height:1.3;font-weight:700;margin:0}
+.ver{font-size:13px;color:var(--mute);margin:2px 0 0}
+nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-top:18px;padding:5px;background:var(--sunk);border-radius:14px}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:none;font:500 15px "Noto Sans TC",sans-serif;background:none;border:0;border-radius:10px;color:var(--mute);padding:0 16px;min-height:44px;cursor:pointer;white-space:nowrap}
+nav button[aria-selected=true]{background:var(--card);color:var(--ink);font-weight:700;box-shadow:var(--sh)}
+main{padding-block:24px 110px}
 .view{display:none}.view.on{display:block}
-.presets{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
-.presets span{font-weight:600;margin-right:4px}
-.chip{font:500 14px "Noto Sans TC";border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer}
-.chip:hover,.chip:focus-visible{border-color:var(--acc);outline:none}
-.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:24px;align-items:start}
-@media(max-width:960px){.grid{grid-template-columns:minmax(0,1fr)}}
-fieldset{border:0;border-top:2px solid var(--ink);margin:0 0 18px;padding:12px 0 0}
-legend{font:700 17px "Noto Sans TC";padding:0 8px 0 0;display:flex;gap:10px;align-items:center}
-legend small{font:400 13px "Noto Sans TC";color:var(--mute)}
-.fs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px 14px}
-label{display:flex;flex-direction:column;font-size:14px;color:var(--mute);gap:4px}
-input,select{font:16px "Libre Franklin","Noto Sans TC";color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:9px 10px;min-height:44px;width:100%}
-input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
-.ck{flex-direction:row;align-items:center;gap:8px;color:var(--ink);min-height:44px}
-.ck+.fs{margin-top:6px}
-.ck input{width:20px;height:20px;min-height:0;accent-color:var(--acc)}
-.hint{font-size:13px;color:var(--mute);margin:8px 0 0}
-.report{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:22px;position:sticky;top:12px}
-@media(max-width:960px){.report{position:static}}
-.rhead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--mute);border-bottom:1px solid var(--line);padding-bottom:10px}
-.hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:center;padding:18px 0}
-@media(max-width:520px){.hero{grid-template-columns:minmax(0,1fr)}}
-.lamp{width:150px;height:150px;border-radius:50%;display:grid;place-items:center;color:#fff;text-align:center;box-shadow:inset 0 -10px 24px rgba(0,0,0,.22),0 6px 18px rgba(0,0,0,.15);transition:background .4s}
-@media(prefers-reduced-motion:reduce){.lamp{transition:none}}
-.lamp b{font:800 clamp(44px,6vw,56px)/1 "Libre Franklin";display:block}
-.lamp i{font-style:normal;font-size:13px;opacity:.9}
-.L-g{background:var(--g)}.L-o{background:var(--o)}.L-r{background:var(--r)}
-.verdict{font:900 26px/1.2 "Noto Sans TC";margin:0}
-.tcri{color:var(--mute);margin:4px 0 0;font-size:15px}
-.tag{display:inline-block;font-size:13px;border-radius:4px;padding:2px 8px;margin:6px 6px 0 0;border:1px solid var(--line)}
-.tag.warn{border-color:var(--claret);color:var(--claret)}
-h3{font:700 16px "Noto Sans TC";margin:18px 0 8px;border-top:1px solid var(--line);padding-top:14px}
-.dim{display:grid;grid-template-columns:7.5em minmax(0,1fr) 6.2em;gap:10px;align-items:center;font-size:14px;margin:7px 0}
-.bar{height:12px;background:light-dark(#efe1c3,#3b3226);border-radius:3px;overflow:hidden}
-.bar i{display:block;height:100%;background:var(--acc);border-radius:3px}
+.h{font-size:22px;line-height:1.4;font-weight:700;margin:8px 0 4px}
+.sub{color:var(--mute);margin:0 0 14px;font-size:15px;max-width:44em}
+.bar0{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin-bottom:20px}
+.bar0 label{flex:1 1 240px;max-width:380px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+/* 卡片：表單各區、報告、表格共用 */
+fieldset,.report,.panel{border:1px solid var(--line);background:var(--card);border-radius:18px;padding:22px;margin:0 0 16px;box-shadow:var(--sh)}
+legend{float:left;width:100%;padding:0;margin-bottom:14px;font-size:17px;font-weight:700;display:flex;gap:10px;align-items:center}
+legend+*{clear:both}
+legend i{flex:none;width:28px;height:28px;border-radius:9px;background:var(--sunk);color:var(--acc);display:grid;place-items:center;font:600 14px "Libre Franklin",sans-serif}
+legend small{margin-left:auto;font-size:13px;font-weight:400;color:var(--mute);text-align:right}
+.fs{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+label{display:flex;flex-direction:column;justify-content:flex-end;font-size:14px;color:var(--mute);gap:5px}
+input,select{font:16px "Libre Franklin","Noto Sans TC",sans-serif;color:var(--ink);background-color:var(--bg);border:1px solid var(--line);border-radius:11px;padding:9px 12px;min-height:46px;width:100%;transition:border-color .15s}
+input:hover,select:hover{border-color:var(--edge)}
+input::placeholder{color:var(--mute);opacity:.75}
+input[readonly]{background:var(--sunk);border-color:transparent;font-weight:600}
+select{appearance:none;padding-right:36px;text-overflow:ellipsis;background-image:linear-gradient(45deg,transparent 50%,var(--mute) 50%),linear-gradient(135deg,var(--mute) 50%,transparent 50%);background-size:6px 6px;background-position:right 19px center,right 13px center;background-repeat:no-repeat}
+:is(input,select,button,a):focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+/* 開關 */
+.ck{flex-direction:row;justify-content:flex-start;align-items:center;gap:12px;color:var(--ink);font-size:15px;min-height:46px;cursor:pointer;margin-bottom:10px}
+.ck small{display:block;font-size:13px;color:var(--mute);line-height:1.45}
+.ck input{appearance:none;margin:0;flex:none;width:44px;height:26px;min-height:0;padding:0;border:0;border-radius:99px;background:var(--n);position:relative;cursor:pointer;transition:background .18s}
+.ck input::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .18s}
+.ck input:checked{background:var(--acc)}.ck input:checked::after{transform:translateX(18px)}
+.ko4{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:0 14px}
+.ko4 input:checked{background:var(--r)}
+.hint{font-size:13px;line-height:1.55;color:var(--mute);margin:10px 0 0}
+#cmpNote{margin:0 0 12px;font-size:14px}
+.sep{border-top:1px solid var(--line);margin:18px 0 8px}
+.ctype{margin:14px 0 0;font-size:14px;color:var(--mute)}
+.pill{display:inline-block;margin-right:8px;padding:2px 11px;border-radius:99px;font-size:13px;font-weight:600;background:var(--sunk);color:var(--acc)}
+.T-low,.B-g{background:var(--gs);color:var(--g)}.T-mid,.B-o{background:var(--os);color:var(--o)}.T-high,.B-r{background:var(--rs);color:var(--r)}
+:is(.T-low,.T-mid,.T-high,.B-g,.B-o,.B-r){color:color-mix(in oklab,currentColor 78%,var(--ink))}
+.kv{display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:9px 0;border-top:1px solid var(--line)}
+.kv span:first-child{color:var(--mute)}.kv span:last-child{text-align:right}
+/* 報告 */
+.report{position:sticky;top:16px;padding:26px;margin:0}
+.rhead{display:flex;justify-content:space-between;gap:4px 14px;flex-wrap:wrap;font-size:14px;color:var(--mute)}
+.rhead b{color:var(--ink)}
+.hero{text-align:center;padding:14px 0 4px}
+.gauge{display:block;width:min(300px,100%);margin:auto;overflow:visible}
+.gauge path{fill:none;stroke-width:15}
+.gauge .z{opacity:1}.gauge text{font:500 11px "Libre Franklin",sans-serif;fill:var(--mute);text-anchor:middle}
+.gauge .big{font-size:52px;font-weight:700;fill:var(--ink);font-variant-numeric:tabular-nums}
+.verdict{font-size:22px;font-weight:700;line-height:1.35;margin:6px 0 2px}
+.tcri{color:var(--mute);margin:0;font-size:14px}
+.tags{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:12px}
+.tag{font-size:13px;border-radius:99px;padding:3px 12px;background:var(--sunk);color:var(--mute);line-height:1.5}
+.tag.warn{background:var(--rs);color:color-mix(in oklab,var(--r) 78%,var(--ink));border-radius:12px}
+.terms{background:var(--sunk);border-radius:14px;padding:14px 18px;margin-top:18px}
+.terms span{display:block;font-size:13px;color:var(--mute)}.terms b{font-size:19px;line-height:1.4}
+.ko{background:var(--rs);border-radius:14px;padding:14px 18px;margin-top:18px;font-weight:700}
+.ko ul{margin:4px 0 0;padding-left:20px;font-weight:400;font-size:15px}
+h3{font-size:15px;font-weight:700;margin:26px 0 10px}
+.dim{display:grid;grid-template-columns:5.6em minmax(0,1fr) 5.8em;gap:12px;align-items:center;font-size:14px;margin:11px 0}
 .dim .num{text-align:right;white-space:nowrap}
+.bar{height:8px;background:var(--sunk);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:99px;transition:width .35s}
+.bar i.L-g,.cmpb i.L-g{background:var(--g)}
+.it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.it b{font-weight:500}.it b+span{color:var(--mute);margin-left:8px}
+.it small{font-size:13px;color:var(--mute);grid-column:1}.it .num{grid-row:1;grid-column:2;white-space:nowrap}
+ul.act{margin:0;padding-left:20px;font-size:15px}ul.act li{margin:5px 0}
+details summary{cursor:pointer;font-size:15px;font-weight:700;margin-top:24px;min-height:44px;display:flex;align-items:center;gap:8px;list-style:none}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:"";width:7px;height:7px;border:solid var(--mute);border-width:0 2px 2px 0;transform:rotate(45deg) translateY(-2px);transition:transform .2s}
+details[open] summary::after{transform:rotate(225deg)}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.btn,.chip{font:600 15px "Noto Sans TC",sans-serif;background:var(--acc);color:var(--on);border:1px solid var(--acc);border-radius:11px;padding:0 20px;min-height:46px;cursor:pointer;white-space:nowrap;transition:filter .15s,transform .1s}
+.btn:hover{filter:brightness(1.08)}.btn:active{transform:scale(.98)}
+.btn.ghost,.chip{background:var(--card);color:var(--ink);border-color:var(--edge)}
+.chip{font-size:14px;min-height:40px;padding:0 16px}
+/* 表格 */
 table{width:100%;border-collapse:collapse;font-size:14px}
-th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-weight:700;border-bottom:2px solid var(--ink)}
+th,td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:13px;font-weight:500;color:var(--mute);white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
 td.r,th.r{text-align:right;white-space:nowrap}
-.ko{border:2px solid var(--r);border-radius:8px;padding:10px 14px;margin-top:10px;color:var(--r);font-weight:600}
-.ko ul{margin:4px 0 0;padding-left:20px;font-weight:400;color:var(--ink)}
-ul.act{margin:0;padding-left:20px}ul.act li{margin:3px 0}
-.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
-.btn{font:600 15px "Noto Sans TC";background:var(--ink);color:var(--bg);border:0;border-radius:6px;padding:10px 16px;min-height:44px;cursor:pointer}
-.btn.ghost{background:none;color:var(--ink);border:1px solid var(--ink)}
+.panel{padding:8px 14px;margin-bottom:22px}.scroll{overflow-x:auto}
+tr.me td{background:var(--sunk)}tr.me td:first-child{border-radius:10px 0 0 10px;font-weight:700}tr.me td:last-child{border-radius:0 10px 10px 0}
+.cmpb{display:grid;grid-template-columns:3em minmax(90px,1fr);gap:10px;align-items:center}
 .pass{color:var(--g);font-weight:700}.fail{color:var(--r);font-weight:700}
-.dot{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:6px}
-.scroll{overflow-x:auto}
-.rules h2{font:900 24px/1.2 "Noto Sans TC";margin:28px 0 10px}
-.rules p{max-width:72ch}
-.note{font-size:13px;color:var(--mute);margin-top:14px}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px}
+.L-g{background:var(--g)}.L-o{background:var(--o)}.L-r{background:var(--r)}
+.note{font-size:13px;line-height:1.65;color:var(--mute);max-width:60em}
+.rules h2{font-size:22px;font-weight:700;margin:36px 0 8px}.rules p,.rules ol{max-width:44em}
+.regs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-bottom:32px}
+.reg{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;font-size:14px;box-shadow:var(--sh)}
+.reg b{display:block;font-size:16px}.reg a{display:inline-block;margin:4px 0 6px;font-weight:500}.reg span{display:block;font-size:13px;color:var(--mute)}
+.ctry input{min-width:84px}
+/* 手機底部即時分數 */
+#mini{display:none}
+@media(max-width:900px){
+ .grid{grid-template-columns:minmax(0,1fr)}.report{position:static;padding:22px 18px}
+ #mini{position:fixed;inset:auto 12px 12px;z-index:5;display:flex;align-items:center;gap:12px;font:600 15px "Libre Franklin","Noto Sans TC",sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--edge);border-radius:16px;padding:10px 16px;min-height:56px;box-shadow:0 10px 30px -8px rgba(60,40,10,.35);cursor:pointer;text-align:left}
+ #mini b{font-size:24px}#mini span:last-child{margin-left:auto;font-weight:500;font-size:14px;color:var(--acc)}
+}
+@media(max-width:600px){
+ fieldset{padding:18px}.fs{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 12px}.fs .w,.fs>:only-child{grid-column:1/-1}
+ .panel{background:none;border:0;box-shadow:none;padding:0}
+ .stack thead{display:none}.stack,.stack tbody{display:block}
+ .stack tr{display:block;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 16px;margin-bottom:10px}
+ .stack td{display:flex;justify-content:space-between;gap:16px;border:0;padding:5px 0;text-align:right;white-space:normal}
+ .stack td::before{content:attr(data-l);flex:none;color:var(--mute);text-align:left}
+ .stack td:first-child{font-weight:700;font-size:16px;text-align:left}.stack td:first-child::before{display:none}
+ .stack td:empty,.stack td.x{display:none}.stack tr.me{background:var(--sunk);border-color:var(--edge)}tr.me td{background:none}
+ .stack td .dot{margin:0 -9px 0 auto;align-self:center}
+ .cmpb{grid-template-columns:auto 120px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
-<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])'))c.dataset.l=c.closest('table').rows[0].cells[c.cellIndex]?.textContent||''}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 <header>
 <h1>跨國買家信用評分系統</h1>
-<p class="sub">100 分制規則式評分｜對齊 D&amp;B PAYDEX、TEJ TCRI、B2B 授信 5C 與 AR Aging 實務｜含一票否決紅線、缺漏構面自動調整權重與後台設定｜<span class="num" id="ver">v1.1.0</span>（2026-12-14）</p>
+<p class="ver">新舊客戶分流評分，十國風險比較　<span class="num" id="ver">v2.0.0</span></p>
 <nav role="tablist">
 <button role="tab" data-v="calc" aria-selected="true">評分試算</button>
+<button role="tab" data-v="cmp" aria-selected="false">跨國比較</button>
+<button role="tab" data-v="cap" aria-selected="false">各國資本額</button>
 <button role="tab" data-v="test" aria-selected="false">測試集與驗證</button>
 <button role="tab" data-v="rules" aria-selected="false">評分細則</button>
 <button role="tab" data-v="admin" aria-selected="false">後台設定</button>
@@ -97,325 +158,541 @@ ul.act{margin:0;padding-left:20px}ul.act li{margin:3px 0}
 </header>
 <main>
 <section class="view on" id="v-calc">
-<div class="presets"><span>載入測試情境：</span><span id="presetBtns"></span></div>
+<div class="bar0"><button type="button" class="btn" id="clear">清空表單</button>
+<label>載入測試情境（模擬買家）<select id="preset"></select></label></div>
 <div class="grid">
 <form id="f" autocomplete="off">
 <fieldset><legend>買家基本資料</legend><div class="fs">
-<label>買家 ID<input name="id"></label>
-<label>國別<input name="country"></label>
-<label>產業別<input name="industry"></label>
+<label>買家 ID（自動產生）<input name="id" readonly></label>
+<label>公司名稱（選填）<input name="name"></label>
+<label>國別<select name="country"></select></label>
+<label>產業別（不計分）<select name="industry"></select></label>
+<label>累計交易次數<input name="txCount" type="number" min="0" step="1"></label>
+<label>本次訂單金額（USD）<input name="orderAmt" type="number" min="0"></label>
+<label data-for="old">歷史平均單筆金額（USD）<input name="avgOrder" type="number" min="0"></label>
 <label>資料基準日<input name="asof" type="date"></label>
-</div></fieldset>
-<fieldset><legend>一、付款紀錄 <small><span class="wt num">30</span> 分｜PAYDEX</small></legend>
-<label class="ck"><input type="checkbox" name="payAvail">可取得付款紀錄（取消勾選＝缺此構面，權重自動分配給其他構面）</label>
-<div class="fs" id="payBox">
-<label>平均逾期天數 DBT（天）<input name="dbt" type="number" min="0" step="0.1"></label>
+</div><p class="ctype" id="ctype" role="status"></p></fieldset>
+
+<fieldset data-for="old"><legend><i>1</i>歷史交易 <small><span class="wt num"></span> 分</small></legend>
+<label class="ck"><input type="checkbox" name="payAvail"><span>有歷史交易資料<small>關閉時，權重自動分給其他構面</small></span></label>
+<div class="fs" data-box="payAvail">
+<label>平均逾期天數（天）<input name="dbt" type="number" min="0" step="0.1"></label>
 <label>近 12 月總交易筆數<input name="invTotal" type="number" min="0"></label>
 <label>近 12 月逾期筆數<input name="invLate" type="number" min="0"></label>
-<label>資料來源<select name="srcPay"></select></label>
+<label>目前總應收帳款（USD）<input name="arTotal" type="number" min="0"></label>
+<label>目前逾期未付金額（USD）<input name="arOverdue" type="number" min="0"></label>
+<label class="w">交易糾紛<select name="dispute"><option value="">未填</option><option value="none">無不良紀錄</option><option value="refuse">曾有單據瑕疵惡意拒付</option><option value="bad">曾有無理退件或壞帳</option></select></label>
 </div></fieldset>
-<fieldset><legend>二、應收帳款狀況 <small><span class="wt num">25</span> 分｜AR Aging</small></legend>
-<label class="ck"><input type="checkbox" name="arAvail">可取得應收帳款資料（取消勾選＝缺此構面，權重自動分配給其他構面）</label>
-<div class="fs" id="arBox">
-<label>總應收帳款（USD）<input name="arTotal" type="number" min="0"></label>
-<label>逾期金額（USD）<input name="arOverdue" type="number" min="0"></label>
-<label>最長逾期帳齡（天）<input name="maxAging" type="number" min="0"></label>
-<label>其中逾期 &gt;90 天金額（USD）<input name="ar90" type="number" min="0"></label>
-<label>資料來源<select name="srcAr"></select></label>
+
+<fieldset data-for="new"><legend><i>1</i>信用佐證 <small><span class="wt num"></span> 分</small></legend>
+<label class="ck"><input type="checkbox" name="memAvail"><span>有平台會員資料<small>關閉時，權重自動分給其他構面</small></span></label>
+<div class="fs" data-box="memAvail">
+<label class="w">平台會員資歷認證<select name="member"><option value="">未填</option><option value="3y">會員 3 年以上，且通過平台認證</option><option value="1y">會員 1–3 年，或僅通過認證</option><option value="none">會員未滿 1 年且無認證</option></select></label>
 </div></fieldset>
-<fieldset><legend>三、財務體質指標 <small><span class="wt num">25</span> 分｜TCRI</small></legend>
-<label class="ck"><input type="checkbox" name="finAvail">可取得財報（取消勾選＝非上市缺財報，啟動替代權重）</label>
-<div class="fs" id="finBox">
+
+<fieldset><legend><i>2</i>經營穩定度 <small><span class="wt num"></span> 分</small></legend>
+<label class="ck"><input type="checkbox" name="stabAvail"><span>有公司經營資料<small>關閉時，權重自動分給其他構面</small></span></label>
+<div class="fs" data-box="stabAvail">
+<label>公司成立年數（年）<input name="founded" type="number" min="0" step="0.5"></label>
+<label data-for="old">與本公司合作年資（年）<input name="tenure" type="number" min="0" step="0.5"></label>
+</div>
+<div data-for="new"><div class="sep"></div>
+<label class="ck"><input type="checkbox" name="capAvail"><span>查得到資本額<small>關閉時改看基本資料一致性，最高得一半分數</small></span></label>
+<div class="fs" data-box="capAvail">
+<label class="w"><span id="capPickL">搜尋公司，從公開資料帶入</span><input id="capPick" list="capList" placeholder="輸入公司名稱或代號"></label><datalist id="capList"></datalist>
+<label><span>實收資本額（<b id="capCur">TWD</b>）</span><input name="capital" type="number" min="0"></label>
+</div>
+<p class="hint" id="capNote"></p>
+<div class="fs" id="consBox"><label class="w">基本資料完整度與一致性<select name="consist"><option value="">未填</option><option value="multi">資料完整，平台、官網、信箱網域等多處一致</option><option value="few">資料完整，僅一至兩處可對照</option><option value="bad">資料缺漏或前後不一致</option></select></label></div>
+</div></fieldset>
+
+<fieldset><legend><i>3</i>財務體質 <small><span class="wt num"></span> 分</small></legend>
+<label class="ck"><input type="checkbox" name="finAvail"><span>有財報<small>關閉時改用無財報的替代指標</small></span></label>
+<div class="fs" id="finYes">
 <label>流動比率（%）<input name="cr" type="number" step="0.1"></label>
 <label>負債比率（%）<input name="dr" type="number" step="0.1"></label>
 <label>營業利益率（%）<input name="om" type="number" step="0.1"></label>
 <label>上期營業利益率（%）<input name="omPrev" type="number" step="0.1"></label>
-<label>資料來源<select name="srcFin"></select></label>
-</div></fieldset>
-<fieldset><legend>四、交易與額度控管 <small><span class="wt num">20</span> 分｜ERP 信用管理</small></legend>
-<label class="ck"><input type="checkbox" name="crAvail">可取得交易與額度資料（取消勾選＝缺此構面，權重自動分配給其他構面）</label>
-<div class="fs" id="crBox">
-<label>合作年資（年）<input name="tenure" type="number" min="0" step="0.5"></label>
-<label>核准額度（USD）<input name="limit" type="number" min="0"></label>
-<label>已用額度（USD）<input name="used" type="number" min="0"></label>
-<label>資料來源<select name="srcCr"></select></label>
 </div>
-<label class="ck"><input type="checkbox" name="guarantee">超額部分已提供銀行保證或額外擔保品</label>
-</fieldset>
-<fieldset><legend>外部票信／法律紀錄 <small>一票否決檢核</small></legend>
+<div class="fs" id="finNoOld">
+<label>近 12 月交易金額變化（%，下滑填負數）<input name="trend" type="number" step="0.1"></label>
+<label>近 12 月訂單中斷季數<select name="gaps"><option value="">未填</option><option value="0">每一季都有訂單</option><option value="1">有 1 季中斷</option><option value="2">2 季以上中斷</option></select></label>
+<label class="w">近 6 月平均逾期天數較前 6 月增加（天）<input name="dbtDelta" type="number" step="0.1"></label>
+</div>
+<div class="fs" id="finNoNew">
+<label>本次訂單預收比例（%）<input name="prepay" type="number" min="0" max="100"></label>
+</div></fieldset>
+
+<fieldset><legend><i>4</i>擔保 <small><span class="wt num"></span> 分</small></legend><div class="fs">
+<label class="w">有無信用擔保<select name="guar"><option value="">未填</option><option value="none">無任何擔保或保險機制</option><option value="ins">符合我方輸出信用保險投保標準</option><option value="lc">擔保信用狀（Standby L/C）或銀行保證函</option></select></label>
+</div></fieldset>
+
+<fieldset><legend><i>5</i>國家風險 <small>依國別自動帶入，<span class="wt num"></span> 分</small></legend>
+<div id="ctryBox"></div></fieldset>
+
+<fieldset><legend>一票否決檢核 <small>任一項成立即紅燈</small></legend>
+<div class="ko4">
 <label class="ck"><input type="checkbox" name="bounce">退票紀錄（跳票）</label>
 <label class="ck"><input type="checkbox" name="reject">遭金融機構列為拒絕往來戶</label>
 <label class="ck"><input type="checkbox" name="lawsuit">重大債務訴訟</label>
 <label class="ck"><input type="checkbox" name="bankrupt">重整／破產聲請</label>
-<div class="fs"><label>紅線①金額門檻：逾期 &gt;90 天金額達（USD）<input name="koThr" type="number" min="0"></label></div>
-<p class="hint">門檻設 0 表示只要有任何款項逾期超過 90 天即觸發紅線。</p>
+</div>
+<div class="fs" data-for="old">
+<label>最長逾期帳齡（天）<input name="maxAging" type="number" min="0"></label>
+<label>其中逾期 &gt;90 天金額（USD）<input name="ar90" type="number" min="0"></label>
+<label class="w">逾期 &gt;90 天的紅線金額門檻（USD，0＝有就觸發）<input name="koThr" type="number" min="0"></label>
+<label>核准額度（USD）<input name="limit" type="number" min="0"></label>
+<label>已用額度，含本次訂單（USD）<input name="used" type="number" min="0"></label>
+</div>
 </fieldset>
-<div class="btns"><button type="button" class="btn ghost" id="clear">清空表單</button></div>
 </form>
 <aside class="report" id="report" aria-live="polite"></aside>
 </div>
 </section>
 
+<section class="view" id="v-cmp">
+<h2 class="h">同一個買家，換個國家會差多少？</h2>
+<p class="sub">其他條件完全不變，只換國別。買家資料取自「評分試算」目前填的內容。</p>
+<p class="hint" id="cmpNote"></p>
+<div class="panel scroll"><table class="stack" id="cmpTbl"></table></div>
+<p class="note" id="cmpSrc"></p>
+</section>
+
+<section class="view" id="v-cap">
+<h2 class="h">各國資本額：公開資料在哪裡查</h2>
+<p class="sub">十個國家都以政府或主管機關的公開來源優先。</p>
+<div class="regs" id="regTbl"></div>
+<h2 class="h">已收錄的公司資本額</h2>
+<p class="sub">可在「評分試算」的新客戶表單直接搜尋帶入。台灣為全部上市公司，美國為主要電子科技公司，其餘國家目前各一家示範。</p>
+<div class="fs" style="margin:14px 0"><label>國家<select id="capF"></select></label><label>搜尋公司<input id="capQ" placeholder="名稱或代號"></label></div>
+<p class="hint" id="capCnt"></p>
+<div class="panel scroll"><table class="stack" id="capTbl"></table></div>
+<p class="note"><b>使用前請注意：</b>各國「資本額」的意義不同。英國、印度、美國的面額股本通常很小，跟公司規模沒有關係；美國因此改列股本加資本公積。直接拿資本額跨國比大小會失真，建議搭配財報一起看。</p>
+</section>
+
 <section class="view" id="v-test">
-<h2 style="font:900 24px 'Noto Sans TC';margin:0 0 6px">多情境測試集</h2>
-<p class="sub">依文件第十章設計的六類買家，每列皆為模擬資料。點「載入」可在試算頁查看完整報告。</p>
-<div class="scroll"><table class="stack" id="scenTbl"></table></div>
-<h2 style="font:900 24px 'Noto Sans TC';margin:28px 0 6px">邊界值與機制驗證</h2>
+<h2 class="h">六類測試情境</h2>
+<p class="sub">六種授信實務最常遇到的買家，每列皆為模擬資料。用途有兩個：示範系統如何判斷，以及檢查改版後結果是否仍符合預期。</p>
+<div class="panel scroll"><table class="stack" id="scenTbl"></table></div>
+<h2 class="h">邊界值與機制驗證</h2>
 <p class="sub" id="testSum"></p>
-<div class="scroll"><table class="stack" id="bTbl"></table></div>
+<div class="panel scroll"><table class="stack" id="bTbl"></table></div>
 </section>
 
 <section class="view rules" id="v-rules"></section>
 
 <section class="view" id="v-admin">
-<h2 style="font:900 24px 'Noto Sans TC';margin:0 0 6px">後台設定</h2>
-<p class="sub">調整後立即套用在「評分試算」，設定只存在這台裝置的瀏覽器。「測試集與驗證」固定用預設值，確保驗證結果可重現。</p>
-<form id="cfg" autocomplete="off" style="max-width:760px;margin-top:18px">
-<fieldset><legend>構面權重 <small>預設 30／25／25／20</small></legend><div class="fs">
-<label>一、付款紀錄<input name="w0" type="number" min="0" step="1"></label>
-<label>二、應收帳款狀況<input name="w1" type="number" min="0" step="1"></label>
-<label>三、財務體質指標<input name="w2" type="number" min="0" step="1"></label>
-<label>四、交易與額度控管<input name="w3" type="number" min="0" step="1"></label>
-</div><p class="hint" id="wSum"></p>
-<p class="hint">構面內各子指標的配分會依新權重等比放大或縮小，切點不變。</p></fieldset>
-<fieldset><legend>缺漏構面的權重分配</legend>
-<label>分配方式<select name="mode">
-<option value="doc">文件規則（缺財報→付款＋應收）</option>
-<option value="prop">全部依原權重比例分配</option>
-</select></label>
-<p class="hint">文件規則：缺財報時 25 分只分給付款紀錄與應收帳款；其他構面缺漏時，依比例分給其餘構面。<br>全部依比例：任何構面缺漏，都依原權重比例分給其餘所有構面。</p>
-<p class="hint">某構面取消勾選、或該構面所有欄位都空白時，即視為缺漏，總分仍以 100 分制計算。</p></fieldset>
+<h2 class="h">後台設定</h2>
+<p class="sub">調整後立即套用在「評分試算」與「跨國比較」，只存在這台裝置的瀏覽器。「測試集與驗證」固定用預設值。</p>
+<form id="cfg" autocomplete="off" style="margin-top:18px">
+<fieldset><legend>舊客戶構面權重 <small>預設 35／10／25／15／15</small></legend><div class="fs" id="wOld"></div><p class="hint" id="sOld"></p></fieldset>
+<fieldset><legend>新客戶構面權重 <small>預設 5／20／25／30／20</small></legend><div class="fs" id="wNew"></div><p class="hint" id="sNew"></p></fieldset>
+<fieldset><legend>訂單金額調節 <small>僅舊客戶，暫定值</small></legend>
+<label class="ck"><input type="checkbox" name="adjOn">啟用訂單金額調節</label>
+<div class="fs">
+<label>第一級倍數（超過即扣分）<input name="m1" type="number" min="1" step="0.1"></label>
+<label>第二級倍數（超過即設分數上限）<input name="m2" type="number" min="1" step="0.1"></label>
+<label>扣分<input name="ded" type="number" min="0"></label>
+<label>分數上限<input name="cap" type="number" min="0" max="100"></label>
+</div></fieldset>
 <fieldset><legend>個別欄位空白時</legend>
-<label>處理方式<select name="blank">
-<option value="skip">排除該指標並調整權重</option>
-<option value="zero">保守以 0 分計</option>
-</select></label></fieldset>
+<label>處理方式<select name="blank"><option value="skip">排除該指標並調整權重</option><option value="zero">保守以 0 分計</option></select></label></fieldset>
+<fieldset><legend>各國參數 <small>數據更新時在這裡改</small></legend>
+<div class="scroll"><table class="ctry" id="cTbl"></table></div></fieldset>
 <div class="btns"><button type="button" class="btn ghost" id="cfgReset">恢復預設值</button></div>
 </form>
 </section>
 </main>
+<button type="button" id="mini"></button>
 
 <script>
 {
-const SRC=['模擬資料','公開資料','企業內部資料'];
-const $=s=>document.querySelector(s);
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const f1=n=>(Math.round(n*10)/10).toLocaleString('zh-TW',{maximumFractionDigits:1});
 const blank=v=>v===''||v==null||Number.isNaN(v);
+const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 
-/* ---------- 評分規則（文件第五章） ---------- */
+/* ---------- 國家資料 ----------
+   oecd：OECD 官方出口信貸國家風險分級 0–7（2026-10-16 版）；0＝高所得國家，不分級
+   cpi ：IMF WEO 2026 年 10 月版，2026 年平均消費者物價漲幅 %
+   fxc ：外匯管制程度 0 無／1 輕微／2 中度／3 嚴格（團隊判定，可在後台修改）
+   fx  ：1 美元兌當地貨幣，2026-12-18（台幣為 12-22） */
+const C0={
+ TW:{n:'台灣',cur:'TWD',oecd:2,cpi:2.0,fxc:1,fx:33.04,home:true},
+ JP:{n:'日本',cur:'JPY',oecd:0,cpi:2.0,fxc:0,fx:161.5},
+ US:{n:'美國',cur:'USD',oecd:0,cpi:3.6,fxc:0,fx:1},
+ DE:{n:'德國',cur:'EUR',oecd:0,cpi:2.7,fxc:0,fx:.9342},
+ GB:{n:'英國',cur:'GBP',oecd:0,cpi:3.3,fxc:0,fx:.7815},
+ KR:{n:'南韓',cur:'KRW',oecd:0,cpi:2.7,fxc:1,fx:1345},
+ TH:{n:'泰國',cur:'THB',oecd:3,cpi:2.1,fxc:1,fx:34.2},
+ VN:{n:'越南',cur:'VND',oecd:3,cpi:4.7,fxc:2,fx:25725},
+ IN:{n:'印度',cur:'INR',oecd:3,cpi:5.0,fxc:2,fx:92.31},
+ TR:{n:'土耳其',cur:'TRY',oecd:5,cpi:31.2,fxc:2,fx:51.42}
+};
+const FXC=['無管制','輕微','中度','嚴格'];
+const IND=['汽車電子','工業控制','消費電子','電子代工（EMS）','家電組裝','電源模組','半導體','通訊設備','機械設備','其他'];
+const REG={
+ TW:['經濟部 商工登記公示資料','https://findbiz.nat.gov.tw/','免費','實收資本額'],
+ JP:['經濟產業省 gBizINFO／金融廳 EDINET','https://info.gbiz.go.jp/','免費','資本金'],
+ US:['證券交易委員會 SEC EDGAR','https://www.sec.gov/edgar/search/','免費，僅申報公司','股本＋資本公積'],
+ DE:['各邦司法機關 Handelsregister','https://www.handelsregister.de/','免費','Stammkapital／Grundkapital'],
+ GB:['Companies House','https://find-and-update.company-information.service.gov.uk/','免費','Statement of capital'],
+ KR:['金融監督院 DART','https://dart.fss.or.kr/','免費，限應申報公司','자본금'],
+ TH:['商務部 DBD DataWarehouse+','https://datawarehouse.dbd.go.th/','免費','註冊資本額'],
+ VN:['國家企業登記入口網','https://dangkykinhdoanh.gov.vn/','基本資料免費','Vốn điều lệ（章程資本）'],
+ IN:['公司事務部 MCA Master Data','https://www.mca.gov.in/','免費','Paid-up capital'],
+ TR:['商業登記公報 TTSG／公開揭露平台 KAP','https://www.ticaretsicil.gov.tr/','免費，需註冊','Sermaye']
+};
+/* 真實公司資本額；amt 為當地貨幣，y 為成立年。
+   台灣：證交所 OpenAPI「上市公司基本資料」全部上市公司（2026-12-21 出表）
+   美國：SEC XBRL frames 最近一季申報之資本公積（或股本＋資本公積），電子科技業
+   其餘國家：公開揭露文件，v:0 表示尚未連到官方登記系統逐筆核對 */
+const TWL=`台泥 1101|77231817420|1950;亞泥 1102|35465628810|1957;嘉泥 1103|8328745530|1954;環泥 1104|6866818160|1960;幸福 1108|4047380490|1974;信大 1109|3411588680|1964;東泥 1110|5720007970|1956;味全 1201|5060629140|1953;味王 1203|2400000000|1959;大成 1210|8947672220|1960;大飲 1213|566226270|1965;卜蜂 1215|2947900980|1977;統一 1216|56820154210|1967;愛之味 1217|4945133360|1971;泰山 1218|4999990380|1950;福壽 1219|3412383640|1955;台榮 1220|1770779440|1969;福懋油 1225|2422683060|1986;佳格 1227|9150895910|1986;聯華 1229|18318798810|1955;聯華食 1231|3282999220|1970;大統益 1232|1599749150|1982;天仁 1233|905919480|1975;黑松 1234|4018710940|1969;興泰 1235|1980067270|1972;宏亞 1236|866740080|1976;鮮活果汁-KY 1256|357813780|2010;台塑 1301|63657407810|1954;南亞 1303|79308215890|1958;台聚 1304|11887635000|1965;華夏 1305|5810504940|1964;三芳 1307|3978181260|1973;亞聚 1308|5937439190|1977;台達化 1309|3975868480|1960;台苯 1310|5278697640|1979;國喬 1312|15266203280|1973;聯成 1313|13308461070|1976;中石化 1314|37848501300|1969;達新 1315|990990000|1966;上曜 1316|4016461500|1979;東陽 1319|5914770680|1967;大洋 1321|2272282680|1965;永裕 1323|912745540|1973;地球 1324|751218820|1964;恆大 1325|852811980|1962;台化 1326|58611862910|1965;再生-KY 1337|2689547290|2010;廣華-KY 1338|838400000|2009;昭輝 1339|741238750|1986;勝悅-KY 1340|1529228550|2012;富林-KY 1341|528506340|2016;八貫 1342|785009020|1982;遠東新 1402|53528752270|1954;新纖 1409|16184092860|1967;南染 1410|620000000|1964;宏洲 1413|1321124540|1968;東和 1414|1980000000|1959;廣豐 1416|1853421680|1968;嘉裕 1417|1899418400|1969;東華 1418|568343090|1970;新紡 1419|3000412800|1955;利華 1423|996480000|1964;大魯閣 1432|1080000000|1973;福懋 1434|16846646370|1973;中福 1435|1397800800|1971;華友聯 1436|1941517950|1967;勤益控 1437|2018712840|1961;三地開發 1438|1201022200|1955;雋揚 1439|920000000|1964;南紡 1440|16568158570|1955;大東 1441|640973290|1958;名軒 1442|3662113580|1974;立益物流 1443|1353430110|1972;力麗 1444|9955950590|1979;大宇 1445|1306660340|1969;宏和 1446|1377095130|1978;力鵬 1447|9100712420|1975;佳和 1449|1283857170|1972;年興 1451|1980000000|1986;宏益 1452|1326414000|1968;大將 1453|1166403400|1978;台富 1454|1298338480|1973;集盛 1455|5316883800|1969;怡華 1456|937200000|1968;宜進 1457|3167300220|1981;聯發 1459|2527471060|1972;宏遠 1460|6946434840|1988;強盛新 1463|1732683810|1983;得力 1464|4255757330|1982;偉全 1465|1036072670|1972;聚隆 1466|1111573200|1988;南緯 1467|2336246670|1978;昶和 1468|1604052440|1982;大統新創 1470|857670000|1986;首利 1471|1504145360|1982;三洋實業 1472|524880820|1968;台南 1473|1461535340|1961;弘裕 1474|1298969690|1970;業旺 1475|660167490|1990;儒鴻 1476|2743671110|1977;聚陽 1477|2466937130|1990;士電 1503|5209722230|1955;東元 1504|23764406840|1956;正道 1506|3003885010|1965;瑞利 1512|981834980|1970;中興電 1513|5031125150|1956;亞力 1514|2785706420|1968;力山 1515|1814735000|1973;川飛 1516|300081950|1986;利奇 1517|2200000070|1973;華城 1519|3474689290|1969;大億 1521|762300000|1976;堤維西 1522|3128978810|1986;耿鼎 1524|1653103970|1986;江申 1525|734001350|1963;日馳 1526|600000000|1972;鑽全 1527|1385706400|1983;恩德 1528|1913310000|1972;樂事綠能 1529|2028498270|1978;亞崴 1530|1031076470|1986;高林股 1531|1821080800|1965;勤美 1532|4226042710|1972;車王電 1533|985474860|1982;中宇 1535|1237425520|1993;和大 1536|2789595130|1973;廣隆 1537|823627940|1990;正峰 1538|323000000|1976;巨庭 1539|653700000|1981;喬福 1540|854736120|1984;錩泰 1541|788000000|1989;伸興 1558|665356310|1975;中砂 1560|1519849200|1964;巧新 1563|1692061050|1994;倉佑 1568|1030865590|1985;信錦 1582|1442686040|1979;程泰 1583|1192464050|1975;吉茂 1587|800556720|1984;亞德客-KY 1590|1999999980|2009;直得 1597|892618040|1998;岱宇 1598|1766540920|1990;華電 1603|1916880000|1961;聲寶 1604|3742000000|1962;華新 1605|44313329480|1966;華榮 1608|6327735060|1956;大亞 1609|7852619440|1962;中電 1611|3227357420|1955;宏泰 1612|3160800630|1968;三洋電 1614|2691134060|1963;大山 1615|1986303390|1974;億泰 1616|1941485150|1988;榮星 1617|1695147000|1971;合機 1618|1926917470|1989;大東電 1623|660000000|1962;艾美特-KY 1626|1498217210|2004;南僑 1702|2941329620|1950;葡萄王 1707|1481373730|1971;東鹼 1708|2490016510|1957;和益 1709|4770162720|1973;東聯 1710|8857030290|1975;永光 1711|5477522260|1972;興農 1712|4204925850|1963;國化 1713|1509517000|1962;和桐 1714|9918248080|1980;長興 1717|11842454830|1964;中纖 1718|16859057450|1955;生達 1720|1965656980|1967;國慶科技 1721|1848840920|1974;台肥 1722|9800000000|1946;中碳 1723|2369044800|1989;元禎 1725|1818299780|1977;永記 1726|1620000000|1957;中華化 1727|1280195590|1956;花仙子 1730|632338510|1983;美吾華 1731|1329152440|1976;毛寶 1732|424439570|1978;五鼎 1733|999501920|1997;杏輝 1734|2016085810|1977;日勝化 1735|993880000|1989;喬山 1736|3033946170|1975;臺鹽 1737|2000000000|1995;南光 1752|1009884720|1973;寶齡富錦 1760|857390130|1976;中化生 1762|769180000|1964;勝一 1773|3000000000|1979;展宇 1776|601069520|1976;和康生 1783|896981150|1998;科妍 1786|748276410|2001;神隆 1789|7907392220|1997;美時 1795|2699886590|1966;台玻 1802|29080608000|1964;寶徠 1805|1349704550|1978;冠軍 1806|3904038700|1972;潤隆 1808|7144253930|1977;中釉 1809|1670419370|1974;和成 1810|3023037190|1963;凱撒衛 1817|726000000|1988;士紙 1903|2600391210|1959;正隆 1904|11082745220|1959;華紙 1905|11028353160|1968;寶隆 1906|1510000000|1965;永豐餘 1907|16603714950|1950;榮成 1909|13276857270|1978;中鋼 2002|157731289960|1971;東和鋼鐵 2006|7302138180|1962;燁興 2007|5306516130|1978;高興昌 2008|1908522930|1966;第一銅 2009|3596221650|1969;春源 2010|6476553900|1966;春雨 2012|3021627000|1965;中鋼構 2013|2000000000|1978;中鴻 2014|14355444460|1983;豐興 2015|5815994240|1969;官田鋼 2017|4468746910|1973;美亞 2020|2670313200|1959;聚亨 2022|3371681380|1980;燁輝 2023|17971022140|1978;志聯 2024|975000000|1973;千興 2025|1726605360|1972;大成鋼 2027|25842606150|1986;威致 2028|3257148000|1982;盛餘 2029|3211800000|1973;彰源 2030|2805260270|1984;新光鋼 2031|3211463410|1967;新鋼 2032|1305215450|1971;佳大 2033|1200000000|1973;允強 2034|5289955890|1973;海光 2038|1941343030|1969;上銀 2049|3537922400|1989;川湖 2059|952970720|1986;橋椿 2062|1999941520|1984;運錩 2069|1663868360|1987;世紀能源 2072|1920000000|2017;南港 2101|7339349040|1959;泰豐 2102|4733292070|1955;台橡 2103|8257099780|1973;國際中橡 2104|9847336250|1973;正新 2105|32414155360|1969;建大 2106|9548900000|1962;厚生 2107|3035934000|1963;南帝 2108|4924166590|1979;華豐 2109|2793491340|1959;鑫永銓 2114|779917070|1969;六暉-KY 2115|1043731630|2009;裕隆 2201|10700012510|1953;中華 2204|5536203420|1969;三陽工業 2206|7736756040|1961;和泰車 2207|5571027680|1955;台船 2208|12745394490|1973;長榮鋼 2211|4170914630|1973;裕日車 2227|3000000000|2003;劍麟 2228|797796920|1977;為升 2231|1359318700|1989;宇隆 2233|602888890|1987;百達-KY 2236|635170320|2011;華德動能-創 2237|1288839010|2005;英利-KY 2239|1177125930|2015;艾姆勒 2241|1046023060|2011;宏旭-KY 2243|773735960|2015;汎德永業 2247|807109260|1979;華勝-KY 2248|476000000|2017;IKKA-KY 2250|363882260|2016;巨鎧精密-創 2254|639076800|2013;鴻華先進-創 2258|17514307000|2020;光寶科 2301|22761077630|1989;麗正 2302|1663028810|1976;聯電 2303|125966124800|1980;全友 2305|2027264620|1980;台達電 2308|25975433290|1975;金寶 2312|15065762110|1973;華通 2313|12338205890|1973;楠梓電 2316|1827405360|1978;鴻海 2317|140757464970|1974;東訊 2321|165550600|1980;中環 2323|9804134950|1978;仁寶 2324|44071466250|1984;國巨* 2327|5157821155|1987;廣宇 2328|5183462820|1971;華泰 2329|6587583330|1971;台積電 2330|259323649700|1987;精英 2331|5574029680|1987;友訊 2332|6021631730|1987;旺宏 2337|19862609750|1989;光罩 2338|3659541830|1988;台亞 2340|4386228460|1983;茂矽 2342|1573132440|1987;華邦電 2344|47204908020|1987;智邦 2345|5611178970|1988;聯強 2347|16679469680|1988;海悅 2348|1894855960|1987;錸德 2349|6936796630|1988;順德 2351|1937340610|1967;佳世達 2352|15805065050|1984;宏碁 2353|30478538280|1979;鴻準 2354|14144851920|1990;敬鵬 2355|3974954200|1979;英業達 2356|35874750660|1975;華碩 2357|7427602800|1990;所羅門 2359|1714710520|1990;致茂 2360|4252457420|1984;藍天 2362|6122630000|1983;矽統 2363|5149881610|1987;倫飛 2364|584495750|1984;昆盈 2365|2215284960|1983;燿華 2367|7062531750|1984;金像電 2368|5305949720|1981;菱生 2369|3801023440|1973;大同 2371|21508348510|1950;震旦行 2373|2362025180|1963;佳能 2374|3379631330|1965;凱美 2375|1086753340|1978;技嘉 2376|7198888860|1986;微星 2377|8448561990|1986;瑞昱 2379|5155126410|1987;虹光 2380|600000000|1991;廣達 2382|41076274320|1988;台光電 2383|3583211140|1992;群光 2385|7601211880|1983;精元 2387|1952510510|1991;威盛 2388|5364459410|1992;云辰 2390|1926194420|1980;正崴 2392|5123269400|1986;億光 2393|4433930860|1983;研華 2395|8720820150|1981;友通 2397|1144888570|1981;映泰 2399|1781000000|1990;凌陽 2401|5919949190|1990;毅嘉 2402|3075365330|1989;漢唐 2404|1905866980|1982;輔信 2405|3434273030|1983;國碩 2406|3509056890|1997;南亞科 2408|34502058940|1995;友達 2409|75470989720|1996;中華電 2412|77574465450|1996;環科 2413|1273592000|1984;精技 2414|1617358460|1979;錩新 2415|1000000000|1972;圓剛 2417|1571488640|1990;仲琦 2419|3213172290|1986;新巨 2420|1526486880|1983;建準 2421|2869436690|1980;固緯 2423|1450472890|1975;隴華 2424|595850000|1973;承啟 2425|964988310|1986;鼎元 2426|3006222520|1987;三商電 2427|1979995730|1976;興勤 2428|1281127260|1979;銘旺科 2429|861000000|1978;燦坤 2430|1168000000|1978;聯昌 2431|807144360|1968;倚天酷碁-創 2432|618600000|1986;互盛電 2433|1444960110|1984;統懋 2434|370000000|1987;偉詮電 2436|2210709950|1989;翔耀 2438|741956410|1982;美律 2439|2486014140|1975;太空梭 2440|1391172710|1985;超豐 2441|5688459210|1983;新美齊 2442|3472272620|1986;兆勁 2444|1065695730|1995;京元電子 2449|12838823180|1987;神腦 2450|2582526570|1979;創見 2451|4312946750|1989;凌群 2453|1000000000|1975;聯發科 2454|16049239070|1997;全新 2455|1869834430|1996;飛宏 2457|4247724160|1972;義隆 2458|3038803920|1994;敦吉 2459|1055956150|1980;建通 2460|1692000000|1993;光群雷 2461|1852939630|1988;良得電 2462|1507844820|1978;盟立 2464|2292618860|1989;麗臺 2465|1039460310|1986;冠西電 2466|1734586970|1981;志聖 2467|1618198260|1978;華經 2468|699612490|1977;資通 2471|472538900|1980;立隆電 2472|1647351370|1976;可成 2474|5066760680|1984;鉅祥 2476|2190704540|1975;美隆電 2477|1585732440|1973;大毅 2478|1447313390|1989;敦陽科 2480|1063602910|1993;強茂 2481|3821149270|1986;連宇 2482|778827110|1983;百容 2483|1078898070|1981;希華 2484|1594210220|1988;兆赫 2485|3176890370|1981;一詮 2486|2407684100|1977;漢平 2488|799994330|1969;瑞軒 2489|6100000000|1994;吉祥全 2491|820080000|1995;華新科 2492|4852047740|1970;揚博 2493|1267966290|1980;普安 2495|2735515380|1993;卓越 2496|200554620|1991;怡利電 2497|1308876760|1983;宏達電 2498|8360970860|1997;國建 2501|11595610590|1964;國產 2504|11800000000|1954;國揚 2505|3800000000|1972;太設 2506|3870000000|1967;全坤建 2509|2245505300|1973;太子 2511|16233261470|1973;龍邦 2514|3947292780|1988;中工 2515|16884600790|1950;新建 2516|2262784570|1967;冠德 2520|6094871100|1979;京城 2524|3661845960|1985;宏璟 2527|2703060000|1986;皇普 2528|5032949820|1985;華建 2530|8412557310|1960;宏盛 2534|4742279700|1986;達欣工 2535|2707939670|1967;宏普 2536|3108086520|1988;聯上發 2537|3005577950|1987;基泰 2538|4450254950|1979;櫻花建 2539|14555851490|1987;愛山林 2540|9448739650|1986;興富發 2542|21530835390|1980;皇昌 2543|5285419610|1981;皇翔 2545|3797348080|1991;根基 2546|1461870970|1982;日勝生 2547|10350946490|1982;華固 2548|3357046310|1989;潤弘 2597|3107160000|1975;益航 2601|6903790110|1963;長榮 2603|21650429960|1968;新興 2605|5853532970|1968;裕民 2606|8450557120|1968;榮運 2607|5335705470|1973;嘉里大榮 2608|4670004980|1959;陽明 2609|34921042700|1972;華航 2610|61449885580|1959;志信 2611|1890022720|1973;中航 2612|1974845930|1978;中櫃 2613|1484234580|1969;東森 2614|4784461420|1975;萬海 2615|28061462930|1965;山隆 2616|1372818270|1976;台航 2617|4172944870|1946;長榮航 2618|54004443350|1989;亞航 2630|2094382040|1955;台灣高鐵 2633|56282930580|1998;漢翔 2634|9418671010|1996;台驊控股 2636|1418352300|1987;慧洋-KY 2637|7464091990|2008;宅配通 2642|954670000|1999;長榮航太 2645|3745709620|1997;星宇航空 2646|30087350000|2018;萬企 2701|4499678380|1958;華園 2702|1566132490|1959;國賓 2704|3669233430|1962;六福 2705|1913128300|1968;第一店 2706|4999983460|1968;晶華 2707|1274032380|1976;遠雄來 2712|1050000000|1991;夏都 2722|1431696960|1995;美食-KY 2723|1800000000|2008;王品 2727|829401090|1993;雄獅 2731|932777390|1977;寒舍 2739|915260000|2000;雲品 2748|1057787400|2012;八方雲集 2753|699770360|2000;世界健身-KY 2762|1125000000|2013;彰銀 2801|120601974090|1950;台中銀 2812|64250748580|1953;旺旺保 2816|2236080000|1963;華票 2820|13429600000|1978;台產 2832|2535402800|1948;臺企銀 2834|103983261790|1950;高雄銀 2836|18983161530|1982;聯邦銀 2838|48078289610|1991;遠東銀 2845|49234248830|1992;安泰銀 2849|19576093490|1992;新產 2850|3159633000|1963;中再保 2851|8003887500|1968;第一保 2852|3011637840|1962;統一證 2855|16014144780|1988;華南金 2880|140561347390|2001;富邦金 2881|156073549520|2001;國泰金 2882|162025101280|2001;凱基金 2883|185567548490|2001;玉山金 2884|177235104710|2002;元大金 2885|138643959440|2002;兆豐金 2886|148333782820|2002;台新新光金 2887|296061505490|2002;國票金 2889|36659021860|2002;永豐金 2890|154321687210|2002;中信金 2891|201759228060|2002;第一金 2892|143794686500|2003;王道銀行 2897|30553578780|1999;欣欣 2901|730432830|1971;遠百 2903|14169405890|1967;匯僑 2904|778344320|1978;三商 2905|11103717030|1965;高林 2906|2091166480|1969;特力 2908|5098875580|1978;統領 2910|1754030000|1982;麗嬰房 2911|1051259990|1973;統一超 2912|10396222550|1987;農林 2913|7900000000|1950;潤泰全 2915|11043187720|1976;鼎固-KY 2923|17402969820|2007;淘帝-KY 2929|1094938380|2012;永邑-KY 2939|455486650|2015;三商家購 2945|675000000|2013;歐格 3002|1020000000|1983;健和興 3003|1556548900|1978;豐達科 3004|644209550|1997;神基 3005|6248015500|1989;晶豪科 3006|2981278410|1998;大立光 3008|1307981970|1987;華立 3010|2594368170|1968;今皓 3011|1294258510|1983;晟銘電 3013|2133444880|1976;聯陽 3014|1659541240|1996;全漢 3015|1872619500|1993;嘉晶 3016|2955418040|1998;奇鋐 3017|3944786070|1991;隆銘綠能 3018|753777150|1996;亞光 3019|2792439010|1980;鴻名 3021|946830000|1993;威強電 3022|1765977900|1997;信邦 3023|2400690140|1989;憶聲 3024|2771574960|1976;星通 3025|567364400|1991;禾伸堂 3026|1658903180|1981;盛達 3027|1291602990|1973;增你強 3028|2609651930|1982;零壹 3029|1670052120|1980;德律 3030|2362160000|1989;佰鴻 3031|1732032240|1981;偉訓 3032|1132856260|1979;威健 3033|5244576690|1977;聯詠 3034|6115114690|1997;智原 3035|2605503130|1993;文曄 3036|13465468510|1993;欣興 3037|16438732160|1990;全台 3038|1574076030|1994;遠見 3040|662245380|1986;揚智 3041|1420966470|1993;晶技 3042|3429929710|1983;科風 3043|389756340|1987;健鼎 3044|5256058980|1991;台灣大 3045|37234310150|1997;建碁 3046|784480130|1996;訊舟 3047|2247666080|1986;益登 3048|2698297940|1996;精金 3049|8020105290|1999;鈺德 3050|1549844500|1994;力特 3051|1670000000|1998;夆典 3052|2332457710|1976;立萬利 3054|806510410|1991;蔚華科 3055|1149749180|1987;富華新 3056|4805550510|1997;喬鼎 3057|678646290|1991;立德 3058|2017227790|1970;華晶科 3059|3076145250|1996;銘異 3060|1375631900|1979;建漢 3062|3300668180|1998;日電貿 3090|2875671500|1993;鴻碩 3092|1066492500|1991;聯傑 3094|831170890|1996;一零四 3130|331907000|1993;凌航 3135|1023713600|1998;耀登 3138|563911140|1990;正達 3149|2862336040|1996;鈺寶-創 3150|443770010|1998;景岳 3164|860103640|2000;大量 3167|895134910|1980;眾福科 3168|750996490|1997;景碩 3189|5269001600|2000;全科 3209|2471607480|1991;晟鈦 3229|642630000|1987;緯創 3231|34298422500|2001;虹冠電 3257|798235900|1998;昇陽 3266|3523143090|1993;勝德 3296|967244500|2000;昇貿 3305|1438100620|1978;聯德 3308|600000000|1988;閎暉 3311|1000000000|2001;弘憶股 3312|1826268150|1995;同泰 3321|861137690|1990;泰碩 3338|879081410|1994;麗清 3346|1212283520|1999;奇偶 3356|685504220|1998;新日興 3376|1957802150|1968;明泰 3380|5417184600|2003;玉晶光 3406|1182775030|1990;京鼎 3413|1109244100|2001;融程電 3416|848823020|1996;譁裕 3419|1204804170|1981;台端 3432|422300000|1988;榮創 3437|1445480000|1999;創意 3443|1340119110|1998;展達 3447|774491200|1997;聯鈞 3450|1456813820|2000;群創 3481|80243733370|2003;誠研 3494|988000000|2001;維熹 3501|1182579270|2002;揚明光 3504|1140597850|2002;華擎 3515|1235131190|2002;柏騰 3518|1022922300|1995;安馳 3528|666392160|2000;晶相光 3530|774759000|2004;台勝科 3532|3878483000|1995;嘉澤 3533|1125346910|1986;晶彩科 3535|790523560|2000;州巧 3543|1462631500|2000;敦泰 3545|2223516830|2006;聯穎 3550|1075500000|1987;嘉威 3557|843154350|2005;牧德 3563|639608580|1998;聯合再生 3576|16277953750|2005;辛耘 3583|838586440|1979;通嘉 3588|623551820|2002;艾笛森 3591|1303868350|2001;瑞鼎 3592|758552260|2003;力銘 3593|608254490|2003;智易 3596|2203543210|2003;宏致 3605|1770126570|1996;谷崧 3607|1216622390|1989;碩天 3617|947620490|1997;洋華 3622|1513276000|2002;達邁 3645|1367542070|2000;精聯 3652|750975000|2008;健策 3653|1472035580|1987;世芯-KY 3661|864096640|2003;貿聯-KY 3665|1995784050|2000;圓展 3669|929199500|2008;TPK-KY 3673|4066637590|2005;新至陞 3679|630222290|1980;達能 3686|764951180|2007;海華 3694|1548907080|2005;大眾控 3701|2505437830|2004;大聯大 3702|17513743070|2005;欣陸 3703|8232159800|2010;合勤控 3704|4154449700|2010;永信 3705|2664229830|2011;神達 3706|14599337150|2013;上緯控股 3708|898428720|2016;日月光投控 3711|44880892430|2018;永崴投控 3712|2462421460|2018;富采 3714|4000000000|2021;定穎投控 3715|2835753020|2022;中化控股 3716|1506228650|2024;聯嘉投控 3717|2203008650|2025;佳醫 4104|1883674560|1988;雃博 4106|1009115570|1990;懷特 4108|1986188790|1998;旭富 4119|1195086340|1987;亞諾法 4133|605535940|2002;麗豐-KY 4137|824923500|2012;國光生 4142|4295077500|1965;全宇生技-KY 4148|672357010|2010;訊映 4155|1251869980|2004;承業醫 4164|1956641890|2009;泰宗 4169|661406120|1998;永笙-KY 4178|2159053150|2013;佐登-KY 4190|612666470|2010;基米-創 4195|800000570|2001;炎洲 4306|6767572160|1978;如興 4414|2637957730|1977;利勤 4426|1726771980|1997;廣越 4438|1134254550|1995;冠星-KY 4439|382335330|2013;宜新實業 4440|675980000|2013;振大環球 4441|683793280|1991;東台 4526|2548264610|1969;瑞智 4532|4948951050|1989;拓凱 4536|908200000|1980;全球傳動 4540|1151867240|2010;銘鈺 4545|770000000|2001;智伸科 4551|1152224980|1987;力達-KY 4552|1160000000|2012;氣立 4555|699876530|1986;永新-KY 4557|479718400|2011;強信-KY 4560|680972400|2014;穎漢 4562|875460000|2008;元翎 4564|2327883030|1988;時碩工業 4566|1103691620|2008;六方科-KY 4569|306000000|2020;鈞興-KY 4571|530171150|2014;駐龍 4572|400186790|1990;大銀微系統 4576|1198018480|1997;光隆精密-KY 4581|338990000|2015;聚恆-創 4582|754800000|1998;台灣精銳 4583|801713510|1999;達明 4585|1057820000|2015;玖鼎電力 4588|429850000|2005;富田-創 4590|548384000|1988;德淵 4720|1145160370|1976;國精化 4722|1042226570|1978;泰博 4736|1035779150|1998;華廣 4737|774092530|2003;康普 4739|1247024140|1992;台耀 4746|1202559630|1995;三福化 4755|1007060000|2003;材料*-KY 4763|989146670|2014;雙鍵 4764|915420620|1994;南寶 4766|1205707800|1963;上品 4770|799760000|1981;望隼 4771|587457000|2012;日成-KY 4807|489960320|2014;遠傳 4904|36077053570|1997;正文 4906|4517062320|1988;聯德控股-KY 4912|669130990|2009;致伸 4915|4711628240|2006;事欣科 4916|1240825390|2001;新唐 4919|4523977670|2008;泰鼎-KY 4927|2649379880|2009;燦星網 4930|800000000|2009;太極 4934|2250000000|2007;茂林-KY 4935|1288640910|2000;和碩 4938|26754439270|2007;嘉彰 4942|1423676130|1985;康控-KY 4943|1266943530|2009;有成精密 4949|677515430|2003;凌通 4952|1088158160|2004;光鋐 4956|1004082360|2006;臻鼎-KY 4958|11355100670|2006;誠美材 4960|5717053880|2005;天鈺 4961|1212536030|1995;十銓 4967|985663940|1997;立積 4968|922098980|2004;佳凌 4976|1412180000|2002;眾達-KY 4977|909898410|2007;榮科 4989|1727765000|1997;傳奇 4994|663834000|2002;鑫禾 4999|744172000|2002;三星 5007|2949401540|1965;訊連 5203|773425500|1990;科嘉-KY 5215|643375000|2009;全訊 5222|1001024650|1998;東科-KY 5225|791364990|2011;達興材料 5234|1027159110|2006;凌陽創新 5236|600040380|2006;乙盛-KY 5243|1685289150|2008;弘凱 5244|682418990|2005;虹堡 5258|1103648940|1993;祥碩 5269|741554990|2004;禾聯碩 5283|1016165910|2002;jpp-KY 5284|551426830|2012;界霖 5285|1020409260|2000;豐祥-KY 5288|698847220|2011;華懋 5292|463188000|1989;桂盟 5306|1260007720|1989;中磊 5388|3043425420|1992;崇越 5434|1940079830|1990;瀚宇博 5469|4861660000|1989;松翰 5471|1678770620|1996;慧友 5484|668010000|1995;建國 5515|2016000840|1960;隆大 5519|2301570390|1982;工信 5521|4922801550|1947;遠雄 5522|7815962410|1978;順天 5525|3181053780|1987;鄉林 5531|10775892450|1990;皇鼎 5533|2852449440|1991;長虹 5534|3153259600|1975;東明-KY 5538|2012033330|2009;永固-KY 5546|820274020|2016;遠雄港 5607|3705529130|1991;四維航 5608|3892761380|1985;鳳凰 5706|837679200|1957;中租-KY 5871|18956495840|2009;上海商銀 5876|49102191710|1954;合庫金 5880|160729603370|2011;台南-KY 5906|375284830|1999;大洋-KY 5907|1955310000|2006;群益證 6005|24552970580|1988;群益期 6024|2666834030|1997;競國 6108|1081460180|1981;邁達特 6112|1883573360|1998;鎰勝 6115|1876621540|1986;彩晶 6116|28586548510|1998;迎廣 6117|934164850|1985;達運 6120|5989996020|1989;上福 6128|1275887400|1978;金橋 6133|1170062940|1976;富爾特 6136|1155364120|1992;亞翔 6139|2355757240|1978;柏承 6141|900000000|1990;友勁 6142|3042066950|1991;百一 6152|1677384630|1995;嘉聯益 6153|6361776940|1992;鈞寶 6155|880239880|1986;華興 6164|800000000|1977;浪凡 6165|777526230|1973;凌華 6166|2181312570|1995;宏齊 6168|2057618010|1995;瑞儀 6176|3487704470|1995;達麗 6177|4723707280|1977;關貿 6183|1500000000|1996;大豐電 6184|1582306570|1996;豐藝 6189|2639553790|1986;精成科 6191|5293922000|1973;巨路 6192|961557700|1975;帆宣 6196|2203295290|1988;佳必琪 6197|1261527850|1992;亞弘電 6201|892000000|1981;盛群 6202|2303882000|1998;詮欣 6205|822359070|1986;飛捷 6206|1430623240|1984;今國光 6209|1824061450|1980;聯茂 6213|3636172180|1997;精誠 6214|2722430660|1997;和椿 6215|834046930|1980;居易 6216|974201370|1997;聚鼎 6224|856453610|1997;天瀚 6225|600000000|1997;光鼎 6226|1155347890|1987;尼得科超眾 6230|863433960|1973;華孚 6235|1999063060|1954;力成 6239|7591466340|1997;迅杰 6243|452688410|1998;矽格 6257|4839123250|1988;台郡 6269|3237811810|1997;同欣電 6271|2090580240|1974;驊陞 6272|817639480|1990;宏正 6277|1194711660|1979;台表科 6278|2923983530|1990;全國電 6281|991729450|1986;康舒 6282|8561007050|1981;淳安 6283|1474813430|1996;啟碁 6285|4933090390|1996;悅城 6405|658000000|2004;旭隼 6409|882285660|2008;群電 6412|4007691260|2008;樺漢 6414|1571476550|1999;矽力*-KY 6415|975907322|2008;瑞祺電通 6416|733484600|2007;統新 6426|385090000|2003;光麗-KY 6431|973988350|2012;迅得 6438|822063250|1999;光聖 6442|818625520|1996;元晶 6443|5386914660|2010;藥華藥 6446|4224426360|2000;鈺邦 6449|918780140|2005;訊芯-KY 6451|1178536010|2008;GIS-KY 6456|3379398000|2011;台數科 6464|1339327930|2006;泰合 6467|599886150|2010;保瑞 6472|1280133060|2007;安集 6477|1240528940|2007;晶碩 6491|780000000|2009;南六 6504|726000000|1978;台塑化 6505|95259596520|1992;穎崴 6515|364786530|2001;捷敏-KY 6525|1290473840|1998;達發 6526|1675055540|2001;愛普* 6531|889956935|2011;晶心科 6533|574509110|2005;正瀚-創 6534|1028000000|2013;泰福-KY 6541|2652243670|2013;北極星藥業-KY 6550|4648463440|2006;易華電 6552|830000000|1973;興能高 6558|937888750|1997;虹揚-KY 6573|804993450|2009;研揚 6579|1694512210|2010;鋼聯 6581|1112708870|1995;申豐 6582|1061741410|1979;鼎基 6585|726485320|1981;台康生技 6589|3027880180|2012;動力-KY 6591|411224650|2013;和潤企業 6592|7418450080|1999;ABC-KY 6598|1028190610|2016;帝寶 6605|1658163970|1980;建德工業 6606|1103037830|1966;資拓宏宇 6614|806605210|2008;必應 6625|579724880|2014;基士德-KY 6641|365000000|2013;金萬林-創 6645|608640500|2004;科定 6655|813214880|2002;華安 6657|897490000|2012;聯策 6658|383700000|2002;羅麗芬-KY 6666|473880000|2016;中揚光 6668|1071160870|2013;緯穎 6669|5840254990|2012;復盛應用 6670|1393869730|2010;三能-KY 6671|607500000|2015;騰輝電子-KY 6672|823116330|2012;鋐寶科技 6674|682044590|2009;伊雲谷 6689|680000000|2013;洋基工程 6691|1335469300|1980;芯鼎 6695|1120176500|2009;旭暉應材 6698|713897530|2007;惠特 6706|785494330|2000;嘉基 6715|742740260|2011;力智 6719|1055209890|2005;輝創 6722|884000000|1982;澤米 6742|712679480|2003;安普新 6743|1475000000|1998;龍德造船 6753|1173003910|1976;匯僑設計 6754|660000000|2014;威鋒電子 6756|699900000|2008;台灣虎航 6757|4595300000|2014;志強-KY 6768|2000950610|2017;力積電 6770|47190671040|2008;平和環保-創 6771|311795000|2006;展碁國際 6776|915814300|1977;AES-KY 6781|854187800|2020;視陽 6782|630000000|1998;采鈺 6789|3183984190|2003;永豐實 6790|2671290210|1986;詠業 6792|478753250|1988;向榮生技 6794|636370000|2018;晉弘 6796|402339700|2010;來頡 6799|436422930|2010;富世達 6805|685538960|2001;峰源-KY 6807|540000000|2019;汎銓 6830|608165710|2005;邁科 6831|675000000|2002;天二科技 6834|984710820|1970;圓裕 6835|661722970|1980;台新藥 6838|1509771000|2010;錼創科技-KY創 6854|1176786220|2014;睿生光電 6861|415992500|2019;三集瑞-KY 6862|500000000|2021;永道-KY 6863|748880000|2021;雲豹能源 6869|1378300410|2016;泓德能源 6873|1426490990|2016;全福生技 6885|1330990000|2013;寶綠特-KY 6887|742055120|2013;來億-KY 6890|2502966500|2021;鑽石投資 6901|8539500000|2013;GOGOLOOK 6902|359614480|2012;現觀科 6906|335374000|2019;宏碁遊戲-創 6908|371800000|2020;創控 6909|674699000|2010;阜爾運通 6914|794712000|2001;華凌 6916|675000000|1998;愛派司 6918|345710000|2009;康霈* 6919|780224430|2012;嘉雨思-創 6921|322619410|2020;中台 6923|904390000|2001;榮惠-KY創 6924|206240000|2015;攸泰科技 6928|860000000|2011;青松健康 6931|661521600|2007;AMAX-KY 6933|427876010|2022;心誠鎂 6934|361303040|2014;永鴻生技 6936|728040000|2012;天虹 6937|676552630|2002;兆聯實業 6944|996942860|2004;台鎔科技 6947|1061263340|2012;沛爾*-創 6949|657800500|2017;青新-創 6951|520000000|1999;大武山 6952|683450000|2007;邦睿生技-創 6955|303809600|2016;裕慶-KY 6957|585930560|2018;日盛台駿 6958|4614538280|1981;奕力-KY 6962|4923965650|2019;中傑-KY 6965|1563360000|2018;成信實業*-創 6969|709197208|2019;威力暘-創 6988|476000000|2008;富威電力 6994|741620710|2019;聯友金屬-創 7610|588133990|2018;聚賢研發-創 7631|202783500|2018;大鵬科CLMX 7689|589694500|1984;三商餐飲 7705|660673040|1996;東擎科技 7710|699875800|2018;永擎 7711|717004450|2013;微程式 7721|553700000|1995;LINEPAY 7722|716159000|2015;暉盛-創 7730|406365680|2002;金興精密 7732|646800000|1989;虎山 7736|760000000|1983;熙特爾-創 7740|600000000|2017;意騰-KY 7749|464857280|2016;新代 7750|718430000|1995;享溫馨 7760|645480000|2008;中華資安 7765|406810000|2017;頌勝科技 7768|700650000|1986;鴻勁 7769|1799300000|2015;大研生醫* 7780|810024170|2018;東方風能 7786|1759539440|2019;松川精密 7788|797459930|1974;皇家可口 7791|800000000|1986;長廣 7795|788285000|2022;禾榮科 7799|1597385000|2017;雲象科技-創 7803|944128880|2020;稜研科技*-創 7812|1749643094|2014;溢泰實業 7818|1649460000|1981;神數 7821|1223093000|2017;倍利科 7822|455607630|2014;奧義賽博-KY創 7823|334908900|2017;漢康-KY創 7827|1409821880|2020;永悅健康-創 7835|465443670|2013;英柏得 7843|365700000|2013;和運租車 7855|2773049280|1999;貝爾威勒 7861|732000000|2007;特力屋 7867|1062000000|1995;大大寬頻 7901|600000000|2002;台通 8011|1659218910|1981;矽創 8016|1201368760|1992;尖點 8021|1513295900|1996;昇陽半導體 8028|1848411240|1997;雷虎 8033|1646297750|1979;台虹 8039|2639279940|1997;達運光電 8045|950418150|1992;南電 8046|6461654870|1997;耐特 8058|688000000|1988;長華* 8070|725648455|1989;陞泰 8072|800000000|1996;致新 8081|861720720|1996;華冠 8101|521662160|1999;瀚荃 8103|784366710|1990;錸寶 8104|1040581920|2000;凌巨 8105|4415448510|1997;華東 8110|5177398760|1995;至上 8112|5958829850|1987;振樺電 8114|1079439190|1984;福懋科 8131|4422222230|1990;南茂 8150|7045231260|1997;微矽電子-創 8162|687020000|1987;達方 8163|2800000010|1997;無敵 8201|623662750|1989;勤誠 8210|1256019460|1983;志超 8213|2712424880|1998;明基材 8215|3206745140|1998;寶一 8222|685735000|1974;菱光 8249|1378245000|1998;富鼎 8261|1188783930|1998;宇瞻 8271|1296142660|1997;日友 8341|1300000000|1994;建新國際 8367|921720310|1989;羅昇 8374|1125848280|1984;百和興業-KY 8404|4199338840|2006;福貞-KY 8411|2211391670|2009;可寧衛* 8422|1359643306|1999;金麗-KY 8429|1857471510|2010;昶昕 8438|699430000|1989;威宏-KY 8442|701770200|2009;阿瘦 8443|668000000|2003;富邦媒 8454|2649752750|2004;柏文 8462|803801160|2005;潤泰材 8463|1500000000|1992;億豐 8464|2930202000|2007;美吉吉-KY 8466|794456280|2010;波力-KY 8467|483735750|2013;山林水 8473|2083535370|2004;台境* 8476|837567645|2003;東哥遊艇 8478|939722760|1978;政伸 8481|666018660|1987;商億-KY 8482|1074440000|2014;愛爾達-創 8487|265350000|2000;吉源-KY 8488|735000000|2014;鼎炫-KY 8499|411655570|2013;欣雄 8908|3247645240|1986;台汽電 8926|8302820000|1992;新天地 8940|674910320|1993;高力 8996|936272730|1970;美德醫療-DR 9103|827042000|1997;康師傅-DR 910322|916513457|1994;泰金寶-DR 9105|9383139832|1989;神州-DR 910861|644726418|2001;越南控-DR 9110|38168000|2005;明輝-DR 911608|526896000|2004;泰聚亨-DR 911622|3714761903|1996;同方友友-DR 911868|209446542|2006;晨訊科-DR 912000|1063575000|2004;巨騰-DR 9136|440764000|2004;鈺齊-KY 9802|2009916730|2009;台火 9902|980496000|1950;寶成 9904|29467872130|1969;大華 9905|3050000000|1973;欣巴巴 9906|911433140|1967;統一實 9907|15791453420|1969;大台北 9908|5163580000|1964;豐泰 9910|9874828310|1971;櫻花 9911|2223322870|1988;偉聯 9912|537925690|1978;美利達 9914|2989838000|1972;中保科 9917|4737569480|1977;欣天然 9918|1805374530|1971;康那香 9919|1953627500|1971;巨大 9921|3920653950|1972;福興 9924|1507617360|1957;新保 9925|3874896050|1980;新海 9926|1795040750|1966;泰銘 9927|1200000000|1983;中視 9928|707245830|1968;秋雨 9929|1012800000|1976;中聯資源 9930|2485403680|1991;欣高 9931|1203693030|1983;中鼎 9933|9617962040|1979;成霖 9934|4110169620|1979;慶豐富 9935|1778389260|1977;全國 9937|3090430000|1988;百和 9938|2979639020|1985;宏全 9939|2957864750|1969;信義 9940|7368465000|1987;裕融 9941|6871490730|1990;茂順 9942|831613200|1976;好樂迪 9943|1251715100|1993;新麗 9944|1059081000|1962;潤泰新 9945|28442250860|1977;三發地產 9946|3265541500|1993;佳龍 9955|1194218290|1996;世紀鋼 9958|2668966650|1987`;
+const USL=`ADVANCED MICRO DEVICES, INC|61769000000|2026-09-26|2488;Analog Devices, Inc.|20512848000|2026-10-31|6281;ARROW ELECTRONICS, INC.|624987000|2026-10-03|7536;AVNET, INC.|1824333000|2026-10-03|8858;CTS CORPORATION|46043000|2026-09-30|26058;DIODES INC|555536000|2026-09-30|29002;HP Inc.|2403000000|2026-10-31|47217;ROGERS CORP|98700000|2026-09-30|84748;TEXAS INSTRUMENTS INCORPORATED|5202000000|2026-09-30|97476;Vishay Intertechnology, Inc.|1955384000|2026-10-03|103730;MICRON TECHNOLOGY INC|14974000000|2026-09-03|723125;VICOR CORPORATION|517669000|2026-09-30|751978;AMPHENOL CORPORATION|4618100000|2026-09-30|820313;MICROCHIP TECHNOLOGY INCORPORATED|4154800000|2026-09-30|827054;POWER INTEGRATIONS, INC.|31987000|2026-09-30|833640;Sanmina Corporation|6807623000|2026-10-03|897723;JABIL INC|3255000000|2026-08-31|898293;TTM TECHNOLOGIES, INC.|984955000|2026-09-28|1116942;GARMIN LTD|2425759000|2026-09-26|1121788;Seagate Technology Holdings plc|8194000000|2026-10-02|1137789;Tesla, Inc.|47415000000|2026-09-30|1318605;HEWLETT PACKARD ENTERPRISE COMPANY|29924000000|2026-10-31|1645590;Corsair Gaming, Inc.|730008000|2026-09-30|1743759;METHODE ELECTRONICS, INC.|204100000|2026-10-31|65270;WESTERN DIGITAL CORPORATION|66000000|2026-10-02|106040;WHIRLPOOL CORP|4572000000|2026-09-30|106640;DIGITAL TURBINE, INC.|975020000|2026-09-30|317788;BEL FUSE INC|487339000|2026-09-30|729580;PLEXUS CORP.|719529000|2026-10-03|785786;BENCHMARK ELECTRONICS, INC.|546569000|2026-09-30|863436;LITTELFUSE INC|1208485000|2026-09-26|889331;ADVANCED ENERGY INDUSTRIES, INC.|257300000|2026-09-30|927003;UNIVERSAL DISPLAY CORPORATION|757577000|2026-09-30|1005284;NVIDIA CORP|10307000000|2026-10-25|1045810;ON SEMICONDUCTOR CORP|5676500000|2026-10-02|1097864;NETGEAR, Inc.|1068880000|2026-09-27|1122904;TD SYNNEX CORPORATION|7535960000|2026-08-31|1177394;SONOS, INC.|461567000|2026-10-03|1314727;Enphase Energy, Inc.|1404986000|2026-09-30|1463101;UBIQUITI INC.|7676000|2026-09-30|1511737;Knowles Corporation|1753900000|2026-09-30|1587523;KIMBALL ELECTRONICS, INC.|323434000|2026-09-30|1606757;Lumentum Holdings Inc.|12002000000|2026-09-26|1633978;Intel Corporation|78177000000|2026-09-26|50863;Apple Inc.|104815000000|2026-09-26|320193;QUALCOMM INC/DE|2518000000|2026-09-27|804328;CISCO SYSTEMS, INC.|49929000000|2026-10-24|858877;Monolithic Power Systems, Inc.|690429000|2026-09-30|1280452;Super Micro Computer, Inc.|4671664000|2026-09-30|1375365;GOPRO, INC.|1098134000|2026-09-30|1500435;Dell Technologies Inc.|9450000000|2026-10-30|1571996`;
+const CAP=[
+ ...TWL.split(';').map(s=>{const [n,a,y]=s.split('|');return{c:'TW',n,amt:+a,y:+y,d:'2026-12-21',s:'證交所 OpenAPI',u:'https://openapi.twse.com.tw/v1/opendata/t187ap03_L',v:1}}),
+ ...USL.split(';').map(s=>{const [n,a,d,k]=s.split('|');return{c:'US',n,amt:+a,d,s:'SEC EDGAR',u:'https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK='+k,v:1}}),
+ {c:'JP',n:'豐田汽車（トヨタ自動車）',amt:635402e6,d:'2026-03-31',s:'EDINET 有價證券報告書',u:'https://disclosure2.edinet-fsa.go.jp/'},
+ {c:'DE',n:'Infineon Technologies AG',amt:2611842274,d:'2025-04',s:'公司章程 § 4',u:'https://ir-api.eqs.com//media/document/312b329a-568a-4abc-8504-25284b838595/assets/2025-ifx-satzung-april-v01-00-de.pdf'},
+ {c:'GB',n:'Arm Holdings plc',amt:1064069.69,d:'2026-03-09',s:'Companies House SH01',u:'https://find-and-update.company-information.service.gov.uk/company/11299879/filing-history'},
+ {c:'KR',n:'LG 電子（LG전자）',amt:904137e6,d:'2026-06-30',s:'半年度財報',u:'https://www.lge.co.kr/kr/upload/admin/investment/auditReport/LGE_2026_H1_Consolidated_Financial_Statements_KR_20260923143233975.pdf'},
+ {c:'TH',n:'Delta Electronics (Thailand) PCL',amt:1247381614,d:'公司現行揭露',s:'公司揭露（實收）',u:'https://deltathailand.com/en/share-capital-and-shareholding'},
+ {c:'VN',n:'FPT Corporation',amt:18858e9,d:'2026-09 底（約數）',s:'財經媒體 Vietstock',u:'https://vietstock.vn/2026/10/fpt-tam-ung-co-tuc-tien-mat-10-du-chi-gan-1900-ty-dong-738-1508686.htm'},
+ {c:'IN',n:'Dixon Technologies (India) Ltd',amt:121603786,d:'2025–26 財年',s:'NSE 申報文件',u:'https://nsearchives.nseindia.com/corporate/DIXON_03092026222505_BRSRIntimation03092026.pdf'},
+ {c:'TR',n:'Vestel Elektronik',amt:335456275,d:'KAP 現行揭露',s:'KAP 公開揭露平台',u:'https://www.kap.org.tr/en/sirket-bilgileri/genel/1122-vestel-elektronik-sanayi-ve-ticaret-a-s'}
+];
+
+/* ---------- 評分切點（評分架構與細則文件） ---------- */
 const R={
- dbt:d=>d<=0?[15,'準時或提前付款，對應 PAYDEX ≥ 80']:d<=15?[11,'輕微延遲，對應 PAYDEX 70–79']:d<=30?[6,'習慣性延遲，對應 PAYDEX 50–69']:d<=60?[2,'嚴重延遲，對應 PAYDEX 41–49']:[0,'高度違約風險，對應 PAYDEX ≤ 40'],
- freq:p=>p<=0?[15,'近 12 月無逾期']:p<=10?[11,'偶發性延遲']:p<=25?[5,'常態性延遲，現金流趨緊']:[0,'頻繁逾期，履約紀律不良'],
- aging:d=>d<=0?[15,'無逾期未清款項']:d<=30?[11,'第一階段：帳務提醒']:d<=60?[6,'第二階段：正式催收、限制出貨觀察']:d<=90?[2,'第三階段：主管協商、凍結新訂單']:[0,'超過 90 天，呆帳高風險'],
- odr:p=>p<=0?[10,'全數帳款在信用期間內']:p<=5?[8,'極低比例逾期']:p<=15?[4,'中度逾期佔比']:[0,'高比例逾期，付款能力惡化'],
- cr:p=>p>=150?[9,'達 1.5 倍安全標準線']:p>=120?[6,'短期償債尚可']:p>=100?[3,'警戒區間']:[0,'流動資產不足償還流動負債'],
- dr:p=>p<=50?[8,'財務結構穩健']:p<=65?[5,'合理槓桿區間']:p<=80?[2,'高槓桿警戒區']:[0,'資本結構極度脆弱'],
+ dbt:d=>d<=0?[12,'準時付款']:d<=15?[9,'輕微延遲']:d<=30?[5,'習慣性延遲']:d<=60?[2,'嚴重延遲']:[0,'超過 60 天，高度違約風險'],
+ freq:p=>p<=0?[10,'近 12 月無逾期']:p<=10?[7,'偶發性延遲']:p<=25?[3,'常態性延遲']:[0,'頻繁逾期'],
+ odr:p=>p<=0?[5,'目前無逾期款']:p<=5?[4,'極低比例逾期']:p<=15?[2,'中度逾期佔比']:[0,'高比例逾期'],
+ dispute:v=>({none:[8,'無不良紀錄'],refuse:[4,'曾有單據瑕疵惡意拒付'],bad:[0,'曾有無理退件或壞帳']})[v],
+ foundOld:y=>y>=10?[4,'成立 10 年以上']:y>=3?[2,'成立 3–10 年']:[0,'成立未滿 3 年'],
+ foundNew:y=>y>=10?[8,'成立 10 年以上']:y>=3?[5,'成立 3–10 年']:y>=1?[2,'成立 1–3 年']:[0,'成立未滿 1 年'],
+ ten:y=>y>=5?[6,'長期合作夥伴']:y>=3?[4,'成熟往來客戶']:y>=1?[2,'建立初步信任']:[1,'合作未滿 1 年'],
+ member:v=>({'3y':[5,'資深認證會員'],'1y':[3,'一般會員或僅通過認證'],none:[0,'資歷淺且無認證']})[v],
+ capx:x=>x>=100?[12,'資本額足以支撐訂單']:x>=20?[7,'資本額尚可支撐訂單']:[0,'資本額相對訂單偏低'],
+ cons:v=>({multi:[6,'多處資料互相一致'],few:[3,'僅少數來源可對照'],bad:[0,'資料缺漏或不一致']})[v],
+ cr:p=>p>=150?[9,'償債能力良好']:p>=120?[6,'短期償債尚可']:p>=100?[3,'警戒區間']:[0,'流動資產不足償債'],
+ dr:p=>p<=50?[8,'財務結構穩健']:p<=65?[5,'合理槓桿']:p<=80?[2,'高槓桿警戒']:[0,'資本結構脆弱'],
  om:p=>p>=5?[8,'本業穩定獲利']:p>=0?[4,'微利或損益兩平']:[0,'本業虧損'],
- ten:y=>y>=5?[10,'長期穩定合作夥伴']:y>=3?[7,'成熟往來客戶']:y>=1?[4,'建立初步信任']:[1,'新客戶觀察期'],
- use:p=>p<=70?[10,'健康安全水位']:p<=85?[7,'警戒水位，ERP 額度預警']:p<=100?[3,'接近滿額，新單需主管放行']:[0,'超額動用，觸發 ERP 鎖單']
+ trend:p=>p>=-10?[10,'交易金額成長或持平']:p>=-30?[5,'交易金額明顯下滑']:[0,'交易金額大幅下滑'],
+ gaps:g=>+g<=0?[8,'每季都有訂單']:+g<=1?[4,'有 1 季中斷']:[0,'2 季以上中斷'],
+ delta:d=>d<=0?[7,'付款天數持平或改善']:d<=7?[3,'付款略為變慢']:[0,'付款明顯變慢'],
+ pre:p=>p>=100?[25,'全額預付']:p>=50?[18,'預收 50% 以上']:p>=30?[9,'預收 30%–50%']:[0,'預收未滿 30% 或完全賒銷'],
+ // 國家風險三項以「得分比例」表示，再乘上配分
+ oecd:c=>c<=0?[1,'高所得國家，OECD 不分級']:c<=1?[.9,'極低風險']:c<=2?[.8,'低風險']:c<=3?[.55,'中度風險']:c<=4?[.4,'中高風險']:c<=5?[.2,'高風險']:c<=6?[.05,'很高風險']:[0,'極高風險'],
+ cpi:p=>p<=3?[1,'物價穩定']:p<=5?[.6,'物價略高']:p<=10?[.3,'通膨偏高']:[0,'高通膨'],
+ fxc:v=>[[1,'資金進出自由'],[.6,'輕微外匯管制'],[.3,'中度外匯管制'],[0,'嚴格資金匯出管制']][Math.min(3,Math.max(0,Math.round(v)))]
 };
-const lightOf=t=>t>=80?'g':t>=60?'o':'r';
-const LIGHT={
- g:{name:'綠燈｜低風險',tcri:'相當於 TCRI 1–4 等（投資級／低風險）',act:['系統自動放行（Auto-Release）：訂單不需人工攔截即可出貨','維持現有核准信用額度與 O/A（月結 30–60 天）放帳條件','列入例行追蹤名單，每半年至一年定期覆審一次']},
- o:{name:'黃／橙燈｜中度風險',tcri:'相當於 TCRI 5–6 等（中度風險／觀察級）',act:['條件式放行／降額觀察：單筆超額或異常訂單需主管覆核','縮短放帳天數（如月結 60 天縮短為 30 天），信用額度調降 20%–30%','提高對帳與財務追蹤頻率，改為每季檢視']},
- r:{name:'紅燈｜高風險',tcri:'相當於 TCRI 7–9 等或 D 級（高風險／違約）',act:['系統自動鎖單（Credit Hold）：全面凍結現有 O/A 賒銷授信額度','改採 100% 預付款（T/T in Advance）或不可撤銷信用狀（Irrevocable L/C）後方可出貨','啟動逾期帳款專案催收或信用保險理賠評估']}
+const GUAR={lc:['Standby L/C 或銀行保證',1],ins:['符合輸出信保標準',2/3],none:['無擔保',0]};
+const gradeOf=t=>t>=90?'A':t>=80?'B':t>=70?'C':t>=60?'D':'E';
+const GL={A:'g',B:'g',C:'o',D:'o',E:'r'},GR={A:'低風險',B:'低風險',C:'中風險',D:'高風險',E:'極高風險'},LN={g:'綠燈',o:'黃燈',r:'紅燈'};
+const ACT={
+ g:['訂單可直接放行，不需人工攔截','維持現有信用額度，每半年至一年覆審一次'],
+ o:['訂單需主管覆核後放行','調降信用額度 20%–30%，改為每季檢視'],
+ r:['暫停賒銷並鎖單（Credit Hold）','補齊資料或取得擔保後再重新評分']
+};
+const TIER={low:'低風險國家',mid:'中度風險國家',high:'高風險國家'};
+const TERMS={
+ low:{A:'O/A 月結 60 天',B:'O/A 月結 30–60 天',C:'O/A 月結 30 天',D:'預收 30%，餘款 D/P',E:'100% 預付（T/T）'},
+ mid:{A:'O/A 30 天＋輸出信用保險',B:'O/A 30 天＋輸出信用保險',C:'預收 30%，餘款即期 L/C',D:'即期 L/C',E:'100% 預付（T/T）'},
+ high:{A:'保兌信用狀（Confirmed L/C）',B:'保兌信用狀（Confirmed L/C）',C:'預收 50%，餘款保兌 L/C',D:'100% 預付（T/T）',E:'100% 預付（T/T），暫不承作'}
 };
 
-/* ---------- 權重（後台可調） ---------- */
-const DEF={w:[30,25,25,20],mode:'doc',blank:'skip'};
-const DN=['付款紀錄','應收帳款','財務體質','交易與額度'];
-const AV=['payAvail','arAvail','finAvail','crAvail'];
-// on[i]=構面 i 有資料；缺漏構面的權重依設定分配給其餘構面
-function weights(on,cfg){
- const raw=cfg.w.map(v=>Math.max(0,+v||0)),sum=raw.reduce((a,b)=>a+b,0)||1,W=raw.map(v=>v/sum*100);
- const eff=W.map((v,i)=>on[i]?v:0);
- W.forEach((wm,m)=>{
-  if(on[m])return;
-  let to=[0,1,2,3].filter(i=>on[i]);
-  if(cfg.mode==='doc'&&m===2){const t=to.filter(i=>i<2);if(t.length)to=t}
-  const ts=to.reduce((a,i)=>a+W[i],0);
-  if(ts>0)to.forEach(i=>eff[i]+=wm*W[i]/ts);
- });
- return{W,eff};
+/* ---------- 設定 ---------- */
+const DEF={old:[35,10,25,15,15],new:[5,20,25,30,20],adjOn:true,m1:1.5,m2:3,ded:15,cap:79,blank:'skip',ctry:{}};
+const DN={old:['歷史交易','經營穩定度','財務體質','擔保','國家風險'],new:['信用佐證','經營穩定度','財務體質','擔保','國家風險']};
+const ctry=(code,cfg)=>({...C0[code],...(cfg.ctry?.[code]||{})});
+// 國家風險得分比例：OECD 分級 60%、通膨 20%、外匯管制 20%；台灣為內銷，無跨國風險
+function ctryParts(c){
+ if(c.home)return[{name:'境內交易',k:1,w:1,raw:'台灣',desc:'無跨國移轉與匯兌風險'}];
+ const a=R.oecd(+c.oecd),b=R.cpi(+c.cpi),d=R.fxc(+c.fxc);
+ return[{name:'OECD 國家風險分級',k:a[0],w:.6,raw:+c.oecd<=0?'不分級':c.oecd+' 級',desc:a[1]},
+  {name:'消費者物價漲幅',k:b[0],w:.2,raw:f1(+c.cpi)+'%',desc:b[1]},
+  {name:'外匯管制',k:d[0],w:.2,raw:FXC[Math.min(3,Math.max(0,Math.round(+c.fxc)))],desc:d[1]}];
+}
+const tierOf=c=>{const k=ctryParts(c).reduce((a,p)=>a+p.k*p.w,0);return k>=.8?'low':k>=.4?'mid':'high'};
+const typeOf=x=>+x.txCount>=2?'old':'new';
+
+function weights(on,w){
+ const raw=w.map(v=>Math.max(0,+v||0)),sum=raw.reduce((a,b)=>a+b,0)||1,W=raw.map(v=>v/sum*100);
+ const live=W.reduce((a,v,i)=>a+(on[i]?v:0),0);
+ return{W,eff:W.map((v,i)=>on[i]&&live>0?v/live*100:0)};
 }
 
-function score(x,cfg=DEF){
+function score(x,cfg=DEF,capUsd){
  const n=k=>blank(x[k])?NaN:+x[k];
- const dimOn=AV.map(k=>!!x[k]);
+ const type=typeOf(x),old=type==='old',c=ctry(x.country,cfg),fin=!!x.finAvail;
+ const on0=[!!(old?x.payAvail:x.memAvail),!!x.stabAvail,true,true,true];
  const subs=[],miss=[];
- const add=(dim,key,name,val,max,fn,fmt)=>{
-  if(!dimOn[dim])return;
-  if(blank(val)){miss.push(name);const z=cfg.blank==='zero';subs.push({dim,key,name,max,pts:0,skip:!z,raw:'缺失',desc:z?'資料缺失，保守以 0 分計':'資料缺失，排除此指標並調整權重'});return}
-  const [p,d]=fn(val);subs.push({dim,key,name,max,pts:p,raw:fmt(val),desc:d});
+ const add=(dim,name,val,max,fn,fmt)=>{
+  if(!on0[dim])return;
+  if(blank(val)){miss.push(name);const z=cfg.blank==='zero';subs.push({dim,name,max,pts:0,skip:!z,raw:'未填',desc:z?'資料空白，以 0 分計':'資料空白，已排除並調整權重'});return}
+  const [p,d]=fn(val);subs.push({dim,name,max,pts:p,raw:fmt?fmt(val):'',desc:d});
  };
- const freq=n('invTotal')>0&&!blank(n('invLate'))?n('invLate')/n('invTotal')*100:NaN;
- const odr=n('arTotal')>0&&!blank(n('arOverdue'))?n('arOverdue')/n('arTotal')*100:(n('arTotal')===0?0:NaN);
- const use=n('limit')>0&&!blank(n('used'))?n('used')/n('limit')*100:NaN;
- add(0,'dbt','平均逾期天數',n('dbt'),15,R.dbt,v=>f1(v)+' 天');
- add(0,'freq','近 12 月逾期頻率',freq,15,R.freq,v=>f1(v)+'%');
- add(1,'aging','最長逾期帳齡',n('maxAging'),15,R.aging,v=>f1(v)+' 天');
- add(1,'odr','逾期帳款佔比',odr,10,R.odr,v=>f1(v)+'%');
- add(2,'cr','流動比率',n('cr'),9,R.cr,v=>f1(v)+'%');
- add(2,'dr','負債比率',n('dr'),8,R.dr,v=>f1(v)+'%');
- add(2,'om','營業利益率',n('om'),8,R.om,v=>f1(v)+'%');
- add(3,'ten','合作年資',n('tenure'),10,R.ten,v=>f1(v)+' 年');
- add(3,'use','授信額度使用率',use,10,R.use,v=>f1(v)+'%');
- const on=dimOn.map((v,i)=>v&&subs.some(s=>s.dim===i&&!s.skip));
- const {W,eff}=weights(on,cfg);
- const baseMax=i=>subs.filter(s=>s.dim===i&&!s.skip).reduce((a,s)=>a+s.max,0);
- subs.forEach(s=>{const k=on[s.dim]&&!s.skip?eff[s.dim]/baseMax(s.dim):0;s.w=s.pts*k;s.wmax=s.max*k});
- const dims=DN.map((name,i)=>({name,pts:subs.filter(s=>s.dim===i).reduce((a,s)=>a+s.w,0),max:eff[i],base:W[i],na:!on[i],why:dimOn[i]?'欄位皆空白':'未提供'}));
- const noData=!on.some(Boolean);
- const total=Math.round(dims.reduce((a,d)=>a+d.pts,0)*10)/10;
- const fin=dimOn[2];
+ const pc=v=>f1(v)+'%',yr=v=>f1(v)+' 年',dy=v=>f1(v)+' 天';
+ const freq=n('invTotal')>0?n('invLate')/n('invTotal')*100:NaN;
+ const odr=n('arTotal')>0?n('arOverdue')/n('arTotal')*100:(n('arTotal')===0?0:NaN);
+ const cu=capUsd??n('capital')/+c.fx,capx=n('orderAmt')>0?cu/n('orderAmt'):NaN;
+ if(old){
+  add(0,'平均逾期天數',n('dbt'),12,R.dbt,dy);
+  add(0,'逾期頻率',freq,10,R.freq,pc);
+  add(0,'逾期帳款佔比',odr,5,R.odr,pc);
+  add(0,'交易糾紛',x.dispute,8,R.dispute);
+  add(1,'成立年數',n('founded'),4,R.foundOld,yr);
+  add(1,'合作年資',n('tenure'),6,R.ten,yr);
+ }else{
+  add(0,'平台會員資歷認證',x.member,5,R.member);
+  add(1,'成立年數',n('founded'),8,R.foundNew,yr);
+  if(x.capAvail)add(1,'資本額對訂單倍數',capx,12,R.capx,v=>f1(v)+' 倍');
+  else add(1,'基本資料一致性',x.consist,12,R.cons);
+ }
+ if(fin){add(2,'流動比率',n('cr'),9,R.cr,pc);add(2,'負債比率',n('dr'),8,R.dr,pc);add(2,'營業利益率',n('om'),8,R.om,pc)}
+ else if(old){add(2,'交易金額趨勢',n('trend'),10,R.trend,pc);add(2,'訂單頻率穩定度',x.gaps,8,R.gaps);add(2,'付款天數趨勢',n('dbtDelta'),7,R.delta,dy)}
+ else add(2,'預收款控制',n('prepay'),25,R.pre,pc);
+ const g=GUAR[x.guar]||['未填，先以無擔保計 0 分',0];subs.push({dim:3,name:'信用擔保',max:1,pts:g[1],raw:GUAR[x.guar]?'':'未填',desc:g[0]});
+ ctryParts(c).forEach(p=>subs.push({dim:4,name:p.name,max:p.w,pts:p.k*p.w,raw:p.raw,desc:p.desc}));
+
+ const on=on0.map((v,i)=>v&&subs.some(s=>s.dim===i&&!s.skip));
+ const {W,eff}=weights(on,cfg[type]);
+ subs.forEach(s=>{const b=subs.filter(t=>t.dim===s.dim&&!t.skip).reduce((a,t)=>a+t.max,0);const k=on[s.dim]&&!s.skip?eff[s.dim]/b:0;s.w=s.pts*k;s.wmax=s.max*k});
+ const dims=DN[type].map((name,i)=>({name,pts:subs.filter(s=>s.dim===i).reduce((a,s)=>a+s.w,0),max:eff[i],base:W[i],na:!on[i]}));
+ const raw=Math.round(dims.reduce((a,d)=>a+d.pts,0)*10)/10;
+ // 第二層：訂單金額調節（僅舊客戶）
+ let total=raw,adjNote='';
+ const mult=old&&n('avgOrder')>0?n('orderAmt')/n('avgOrder'):NaN;
+ if(cfg.adjOn&&mult>+cfg.m1){
+  total=Math.max(0,raw-+cfg.ded);adjNote=`訂單為歷史平均的 ${f1(mult)} 倍，扣 ${cfg.ded} 分`;
+  if(mult>+cfg.m2){total=Math.min(total,+cfg.cap);adjNote+=`，且最高 ${cfg.cap} 分`}
+ }
+ // 資料完整度：有資料的構面，依原始權重與已填指標比例加總
+ const complete=Math.round(W.reduce((a,w,i)=>{const s=subs.filter(t=>t.dim===i),m=s.reduce((b,t)=>b+t.max,0);return a+(on0[i]&&m?w*s.filter(t=>t.raw!=='未填').reduce((b,t)=>b+t.max,0)/m:0)},0));
+ const thin=complete<60;
  const ko=[];
- const thr=n('koThr')||0, a90=blank(n('ar90'))?n('arOverdue'):n('ar90');
- if(dimOn[1]&&n('maxAging')>90&&(thr<=0||a90>=thr))ko.push('① 重大帳齡逾期：應收帳款逾期超過 90 天'+(thr>0?`，金額達門檻 ${thr.toLocaleString()}`:''));
+ if(old){
+  const thr=n('koThr')||0,a90=blank(n('ar90'))?n('arOverdue'):n('ar90');
+  if(n('maxAging')>90&&(thr<=0||a90>=thr))ko.push('① 應收帳款逾期超過 90 天'+(thr>0?`，金額達門檻 ${thr.toLocaleString()}`:''));
+ }
  const ext=[['bounce','退票紀錄'],['reject','拒絕往來戶'],['lawsuit','重大債務訴訟'],['bankrupt','重整／破產聲請']].filter(([k])=>x[k]).map(([,t])=>t);
- if(ext.length)ko.push('② 外部票信或法律異常：'+ext.join('、'));
- if(dimOn[3]&&use>110&&!x.guarantee)ko.push(`③ 未經核准重大超額：額度使用率 ${f1(use)}%（>110%）且無擔保`);
- if(fin&&n('om')<0&&n('omPrev')<0&&n('cr')<80)ko.push(`④ 重大財務惡化：連續兩期營業虧損且流動比率 ${f1(n('cr'))}%（<80%）`);
- const base=lightOf(total), light=ko.length||noData?'r':base;
- const lost=subs.map(s=>({...s,loss:s.wmax-s.w})).filter(s=>s.loss>0).sort((a,b)=>b.loss-a.loss);
- const filled=subs.filter(s=>s.raw!=='缺失').length;
- const srcs=[['付款紀錄',x.srcPay],['應收帳款',x.srcAr],['財務體質',x.srcFin],['交易與額度',x.srcCr]].filter((s,i)=>on[i]);
- const sim=srcs.filter(s=>s[1]==='模擬資料').length;
- const missDims=dims.filter(d=>d.na);
- const adj=dims.filter(d=>!d.na&&Math.abs(d.max-d.base)>.05).map(d=>`${d.name} ${f1(d.base)}→${f1(d.max)}`);
- return{subs,dims,total,ko,light,base,lost,fin,miss,noData,missDims,adj,complete:Math.round(filled/9*100),srcs,simPct:srcs.length?Math.round(sim/srcs.length*100):0,use,freq,odr};
+ if(ext.length)ko.push('② 票信或法律異常：'+ext.join('、'));
+ const use=old&&n('limit')>0?n('used')/n('limit')*100:NaN;
+ if(use>110&&x.guar!=='lc')ko.push(`③ 額度使用率 ${f1(use)}%（超過 110%）且無銀行擔保`);
+ if(fin&&n('om')<0&&n('omPrev')<0&&n('cr')<80)ko.push(`④ 連續兩期虧損且流動比率 ${f1(n('cr'))}%（低於 80%）`);
+ const base=gradeOf(total),grade=ko.length||thin?'E':base,tier=tierOf(c);
+ const lost=subs.map(s=>({...s,loss:s.wmax-s.w})).filter(s=>s.loss>.05).sort((a,b)=>b.loss-a.loss);
+ return{type,c,subs,dims,raw,total,adjNote,ko,thin,base,grade,light:GL[grade],tier,terms:TERMS[tier][grade],lost,miss,complete,missDims:dims.filter(d=>d.na),adj:dims.filter(d=>!d.na&&Math.abs(d.max-d.base)>.05).map(d=>`${d.name} ${f1(d.base)}→${f1(d.max)}`),capUsd:cu,capx,use,mult};
 }
 
-/* ---------- 測試情境（文件第十章） ---------- */
-const S0={id:'',country:'',industry:'',asof:'',payAvail:true,arAvail:true,crAvail:true,dbt:'',invTotal:'',invLate:'',arTotal:'',arOverdue:'',maxAging:'',ar90:'',finAvail:true,cr:'',dr:'',om:'',omPrev:'',tenure:'',limit:'',used:'',guarantee:false,bounce:false,reject:false,lawsuit:false,bankrupt:false,koThr:0,srcPay:'模擬資料',srcAr:'模擬資料',srcFin:'公開資料',srcCr:'模擬資料'};
+/* ---------- 測試情境 ---------- */
+const S0={id:'',name:'',country:'TW',industry:IND[0],asof:'',txCount:0,orderAmt:'',avgOrder:'',payAvail:true,memAvail:true,stabAvail:true,capAvail:true,finAvail:true,dbt:'',invTotal:'',invLate:'',arTotal:'',arOverdue:'',dispute:'',member:'',founded:'',tenure:'',capital:'',consist:'',cr:'',dr:'',om:'',omPrev:'',trend:'',gaps:'',dbtDelta:'',prepay:'',guar:'',bounce:false,reject:false,lawsuit:false,bankrupt:false,maxAging:'',ar90:'',koThr:0,limit:'',used:''};
 const SC=[
- {t:'準時付款優質客戶',exp:'g',d:{id:'BUY-JP-001',country:'日本',industry:'汽車電子',dbt:0,invTotal:120,invLate:0,arTotal:5000000,arOverdue:0,maxAging:0,ar90:0,cr:180,dr:45,om:8,omPrev:7.2,tenure:6,limit:8000000,used:4500000}},
- {t:'偶發逾期客戶（綠／橙邊界）',exp:'g',d:{id:'BUY-DE-014',country:'德國',industry:'工業控制',dbt:8,invTotal:100,invLate:9,arTotal:2400000,arOverdue:72000,maxAging:25,ar90:0,cr:160,dr:48,om:6,omPrev:5.5,tenure:3,limit:3000000,used:2340000}},
- {t:'財務槓桿偏高但付款正常',exp:'o',d:{id:'BUY-VN-203',country:'越南',industry:'EMS 代工',dbt:0,invTotal:85,invLate:0,arTotal:1800000,arOverdue:0,maxAging:0,ar90:0,cr:105,dr:82,om:2,omPrev:1.6,tenure:2,limit:2000000,used:1760000}},
- {t:'長期逾期 90 天以上（一票否決）',exp:'r',d:{id:'BUY-IN-077',country:'印度',industry:'消費電子',dbt:0,invTotal:140,invLate:0,arTotal:3200000,arOverdue:96000,maxAging:95,ar90:96000,cr:170,dr:40,om:7,omPrev:6.8,tenure:8,limit:5000000,used:3000000}},
- {t:'超額動用客戶',exp:'r',d:{id:'BUY-MX-032',country:'墨西哥',industry:'家電組裝',dbt:12,invTotal:60,invLate:5,arTotal:1150000,arOverdue:0,maxAging:0,ar90:0,cr:125,dr:60,om:3,omPrev:3.4,tenure:4,limit:1000000,used:1150000}},
- {t:'非上市公司缺財報（替代權重）',exp:'o',d:{id:'BUY-MY-118',country:'馬來西亞',industry:'電源模組',dbt:10,invTotal:80,invLate:4,arTotal:900000,arOverdue:18000,maxAging:20,ar90:0,finAvail:false,srcFin:'模擬資料',tenure:3,limit:1200000,used:780000}}
+ {t:'準時付款優質客戶',why:'確認好客戶能拿到綠燈、直接放行',exp:'g',d:{id:'BUY-JP-901',country:'JP',industry:'汽車電子',txCount:120,orderAmt:45000,avgOrder:42000,dbt:0,invTotal:120,invLate:0,arTotal:5e6,arOverdue:0,dispute:'none',founded:28,tenure:6,cr:180,dr:45,om:8,omPrev:7.2,guar:'ins',maxAging:0,ar90:0,limit:8e6,used:4.5e6}},
+ {t:'偶發逾期客戶',why:'偶爾晚付不該直接封鎖，應落在主管覆核',exp:'o',d:{id:'BUY-DE-901',country:'DE',industry:'工業控制',txCount:100,orderAmt:26000,avgOrder:24000,dbt:8,invTotal:100,invLate:9,arTotal:2.4e6,arOverdue:72000,dispute:'none',founded:15,tenure:3,cr:160,dr:48,om:6,omPrev:5.5,guar:'none',maxAging:25,ar90:0,limit:3e6,used:2.34e6}},
+ {t:'付款正常但財務槓桿偏高',why:'付款紀錄漂亮，但財務與國家風險要能拉低分數',exp:'o',d:{id:'BUY-VN-901',country:'VN',industry:'電子代工（EMS）',txCount:85,orderAmt:22000,avgOrder:21000,dbt:0,invTotal:85,invLate:0,arTotal:1.8e6,arOverdue:0,dispute:'none',founded:8,tenure:2,cr:105,dr:82,om:2,omPrev:1.6,guar:'ins',maxAging:0,ar90:0,limit:2e6,used:1.76e6}},
+ {t:'逾期超過 90 天',why:'其他項目分數再高，紅線也必須擋下來',exp:'r',d:{id:'BUY-IN-901',country:'IN',industry:'消費電子',txCount:140,orderAmt:23000,avgOrder:23000,dbt:0,invTotal:140,invLate:0,arTotal:3.2e6,arOverdue:96000,dispute:'none',founded:20,tenure:8,cr:170,dr:40,om:7,omPrev:6.8,guar:'lc',maxAging:95,ar90:96000,limit:5e6,used:3e6}},
+ {t:'訂單暴增且超額動用',why:'檢查訂單金額調節與額度紅線同時生效',exp:'r',d:{id:'BUY-TR-901',country:'TR',industry:'家電組裝',txCount:60,orderAmt:80000,avgOrder:20000,dbt:12,invTotal:60,invLate:5,arTotal:1.15e6,arOverdue:0,dispute:'none',founded:12,tenure:4,cr:125,dr:60,om:3,omPrev:3.4,guar:'none',maxAging:0,ar90:0,limit:1e6,used:1.15e6}},
+ {t:'首次交易且無財報的新客戶',why:'沒有交易紀錄也能評分：改看資本額、預收款與擔保',exp:'o',d:{id:'BUY-TH-901',country:'TH',industry:'電源模組',txCount:0,orderAmt:50000,member:'1y',founded:7,capital:60e6,finAvail:false,prepay:50,guar:'ins'}}
 ].map(s=>({...s,d:{...S0,asof:'2026-11-30',...s.d}}));
 
+/* ---------- 後台設定 ---------- */
+const CF=$('#cfg');
+const fresh=()=>JSON.parse(JSON.stringify(DEF));
+let CFG=fresh();{const v=load('cs-cfg2');if(v&&Array.isArray(v.old)&&Array.isArray(v.new))CFG={...CFG,...v}}
+for(const t of ['old','new'])$(t==='old'?'#wOld':'#wNew').innerHTML=DN[t].map((n,i)=>`<label>${n}<input name="${t}${i}" type="number" min="0"></label>`).join('');
+const CK=['oecd','cpi','fxc','fx'];
+$('#cTbl').innerHTML=`<thead><tr><th>國家</th><th>OECD 分級（0–7）</th><th>物價漲幅 %</th><th>外匯管制（0–3）</th><th>1 美元兌當地貨幣</th></tr></thead><tbody>${Object.entries(C0).map(([k,c])=>`<tr><td>${c.n}<br><small>${c.cur}</small></td>${CK.map(f=>`<td><input aria-label="${c.n} ${f}" name="${f}_${k}" type="number" step="any" min="0"></td>`).join('')}</tr>`).join('')}</tbody>`;
+const sums=()=>{for(const [t,id] of [['old','#sOld'],['new','#sNew']]){const s=CFG[t].reduce((a,b)=>a+(+b||0),0);$(id).textContent=`目前合計 ${f1(s)} 分`+(Math.abs(s-100)>.01?'（不等於 100，系統會等比換算為 100 分制）':'')}};
+const fillCfg=()=>{const e=CF.elements;['old','new'].forEach(t=>CFG[t].forEach((v,i)=>e[t+i].value=v));['m1','m2','ded','cap','blank'].forEach(k=>e[k].value=CFG[k]);e.adjOn.checked=CFG.adjOn;for(const k in C0)CK.forEach(f=>e[f+'_'+k].value=ctry(k,CFG)[f]);sums()};
+CF.addEventListener('input',()=>{
+ const e=CF.elements,num=(k,d)=>blank(e[k].value)?d:+e[k].value;
+ CFG={old:[0,1,2,3,4].map(i=>num('old'+i,0)),new:[0,1,2,3,4].map(i=>num('new'+i,0)),adjOn:e.adjOn.checked,m1:num('m1',DEF.m1),m2:num('m2',DEF.m2),ded:num('ded',DEF.ded),cap:num('cap',DEF.cap),blank:e.blank.value,ctry:{}};
+ for(const k in C0)for(const f of CK){const v=num(f+'_'+k,C0[k][f]);if(v!==C0[k][f]&&!(f==='fx'&&v<=0))(CFG.ctry[k]??={})[f]=v}
+ save('cs-cfg2',CFG);sums();update()});
+$('#cfgReset').onclick=()=>{CFG=fresh();save('cs-cfg2',CFG);fillCfg();update()};
+
 /* ---------- 表單 ---------- */
-const F=$('#f');
-F.querySelectorAll('select').forEach(s=>s.innerHTML=SRC.map(v=>`<option>${v}</option>`).join(''));
-const read=()=>{const o={};for(const el of F.elements){if(!el.name)continue;o[el.name]=el.type==='checkbox'?el.checked:el.value}return o};
-const fill=o=>{for(const el of F.elements){if(!el.name)continue;const v=o[el.name];if(el.type==='checkbox')el.checked=!!v;else el.value=v??''}update()};
+const F=$('#f'),E=F.elements;
+E.country.innerHTML='<option value="">請選擇國別</option>'+Object.entries(C0).map(([k,c])=>`<option value="${k}">${c.n}</option>`).join('');
+E.industry.innerHTML='<option value="">請選擇產業別</option>'+IND.map(v=>`<option>${v}</option>`).join('');
+const read=()=>{const o={};for(const el of E)if(el.name)o[el.name]=el.type==='checkbox'?el.checked:el.value;return o};
+const fill=o=>{for(const el of E){if(!el.name)continue;const v=o[el.name];if(el.type==='checkbox')el.checked=!!v;else el.value=v??''}capOpts();update()};
+// 買家 ID：BUY-國碼-流水號，各國各自編號，評完分的買家才占用號碼
+const seq=load('cs-seq')||{};
+const mkId=k=>k?`BUY-${k}-${String((seq[k]||0)+1).padStart(3,'0')}`:'';
+const useId=id=>{const m=/^BUY-(\w\w)-(\d+)$/.exec(id);if(m&&+m[2]<900&&+m[2]>(seq[m[1]]||0)){seq[m[1]]=+m[2];save('cs-seq',seq)}};
+const today=()=>{const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const blankBuyer=()=>({...S0,country:'',industry:'',txCount:'',asof:today()});
+const capOpts=()=>{const k=E.country.value,l=CAP.filter(c=>c.c===k);$('#capPick').value='';$('#capPick').disabled=!l.length;$('#capPickL').textContent=k?`搜尋公司，從公開資料帶入（${l.length} 家）`:'請先選擇國別';$('#capList').innerHTML=l.map(c=>`<option value="${esc(c.n)}">`).join('')};
+const money=(v,cur)=>v>=1e12?f1(v/1e12)+' 兆 '+cur:v>=1e8?f1(v/1e8)+' 億 '+cur:v>=1e4?f1(v/1e4)+' 萬 '+cur:f1(v)+' '+cur;
+const lampName=r=>`${r.grade} 級｜${LN[r.light]}`;
+
+// 半圓儀表：60、80 為燈號切點
+const pt=(v,r=92)=>{const t=Math.PI*(1-v/100);return(110+r*Math.cos(t)).toFixed(1)+' '+(108-r*Math.sin(t)).toFixed(1)};
+const arc=(p,q)=>`M${pt(p)}A92 92 0 0 1 ${pt(q)}`;
+const gauge=(v,l)=>`<svg class="gauge" viewBox="0 0 220 128" role="img" aria-label="${v==null?'待評分':'總分 '+f1(v)}"><path d="${arc(0,59.2)}" stroke="var(--rs)"/><path d="${arc(60.8,79.2)}" stroke="var(--os)"/><path d="${arc(80.8,100)}" stroke="var(--gs)"/>${v>0?`<path d="${arc(0,Math.min(100,v))}" stroke="var(--${l})"/><circle cx="${pt(v).split(' ')[0]}" cy="${pt(v).split(' ')[1]}" r="10" fill="var(--card)" stroke="var(--${l})" stroke-width="5"/>`:''}${[0,60,80,100].map(t=>{const [x,y]=pt(t,t%100?110:92).split(' ');return`<text x="${x}" y="${+y+(t%100?0:20)}">${t}</text>`}).join('')}<text class="big" x="110" y="100">${v==null?'—':f1(v)}</text></svg>`;
 
 function update(){
- const x=read();
- ['payBox','arBox','finBox','crBox'].forEach((id,i)=>{const on=!!x[AV[i]];$('#'+id).style.opacity=on?1:.4;F.querySelectorAll(`#${id} input,#${id} select`).forEach(el=>el.disabled=!on)});
- const r=score(x,CFG),L=LIGHT[r.light];
- F.querySelectorAll('.wt').forEach((el,i)=>el.textContent=f1(r.dims[i].base));
- const today=new Date();const td=`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+ const x=read(),has=!!x.country;x.country||='TW';
+ const r=score(x,CFG),old=r.type==='old',c=has?r.c:{n:'尚未選國別',cur:'當地貨幣'};
+ // 資料不足又沒踩紅線時不給分，顯示中性的「待評分」
+ if(!has)r.complete=Math.max(0,r.complete-Math.round(r.dims[4].base));
+ const wait=!has||(r.thin&&!r.ko.length);
+ if(!wait)useId(x.id);
+ $$('#f [data-for]').forEach(el=>el.hidden=el.dataset.for!==r.type);
+ $$('#f [data-box]').forEach(b=>{const on=E[b.dataset.box].checked;b.style.opacity=on?1:.4;b.querySelectorAll('input,select').forEach(i=>i.disabled=!on||(i.id==='capPick'&&!has))});
+ $('#finYes').hidden=!x.finAvail;$('#finNoOld').hidden=x.finAvail||!old;$('#finNoNew').hidden=x.finAvail||old;
+ $('#consBox').hidden=x.capAvail;
+ const vis=$$('#f fieldset .wt');let i=0;vis.forEach(el=>{const fs=el.closest('fieldset');if(!fs.hidden)el.textContent=f1(r.dims[i++].base)});
+ $('#ctype').innerHTML=old?`<b class="pill">舊客戶</b>累計交易 2 次以上，使用舊客戶評分表`:`<b class="pill">新客戶</b>累計交易未滿 2 次，使用新客戶評分表，不需要歷史付款資料`;
+ if(blank(x.txCount))$('#ctype').innerHTML='請先填累計交易次數，系統會自動判斷新舊客戶。未填時先顯示新客戶表單。';
+ $('#capCur').textContent=c.cur;
+ const rg=REG[x.country];
+ $('#capNote').innerHTML=!has?'選擇國別後，會列出該國的資本額查詢網站。':(x.capAvail&&r.capUsd>0?`約 ${money(r.capUsd,'美元')}${r.capx>0?`，為訂單的 ${f1(r.capx)} 倍`:'，請填訂單金額才能計算倍數'}。`:'')+`${c.n}公司可查：<a href="${rg[1]}" target="_blank" rel="noopener">${rg[0]}</a>`;
+ $('#ctryBox').innerHTML=!has?'<p class="hint">選擇國別後自動帶入。</p>':`<p class="ctype"><b class="pill T-${r.tier}">${TIER[r.tier]}</b>${c.n}得 ${f1(r.dims[4].pts)}／${f1(r.dims[4].max)} 分</p>`+r.subs.filter(s=>s.dim===4).map(s=>`<div class="kv"><span>${s.name}</span><span>${s.raw}，${s.desc}</span></div>`).join('');
+
+ if(wait){
+  const todo=[...(has?[]:['國別']),...(blank(x.txCount)?['累計交易次數']:[]),...(x.guar?[]:['擔保']),...r.missDims.map(d=>d.name),...r.miss.filter(m=>!r.missDims.some(d=>r.subs.some(s=>s.name===m&&DN[r.type][s.dim]===d.name)))];
+  $('#report').innerHTML=`<div class="hero">${gauge(null)}<p class="verdict">填寫資料後自動評分</p><p class="tcri">選好國別、資料完整度達 60%，就會顯示分數與等級</p><div class="tags"><span class="tag">目前完整度 ${r.complete}%</span></div></div>${todo.length?`<h3>還缺這些</h3><ul class="act">${todo.map(t=>`<li>${t}</li>`).join('')}</ul>`:''}`;
+  $('#mini').innerHTML=`<b>—</b><span>待評分，完整度 ${r.complete}%</span><span>看還缺什麼</span>`;
+  $('#cmpTbl').parentElement.hidden=true;$('#cmpNote').textContent='請先在「評分試算」填好一個買家，或載入測試情境，這裡就會列出十國比較。';$('#cmpTbl').innerHTML='';
+  return;
+ }
  $('#report').innerHTML=`
- <div class="rhead"><span>買家 <b>${esc(x.id)||'未命名'}</b>｜${esc(x.country)||'—'}｜${esc(x.industry)||'—'}｜合作 ${blank(x.tenure)?'—':esc(x.tenure)+' 年'}</span><span>基準日 ${esc(x.asof)||td}</span></div>
- <div class="hero"><div class="lamp L-${r.light}"><div><b class="num">${r.noData?'—':f1(r.total)}</b><i>/ 100 分</i></div></div>
- <div><p class="verdict" style="color:var(--${r.light})">${r.noData?'資料不足，無法評分':L.name}</p><p class="tcri">${L.tcri}</p>
- ${r.ko.length&&r.base!=='r'?`<span class="tag warn">原分數屬${LIGHT[r.base].name.split('｜')[0]}，因紅線強制轉紅燈</span>`:''}
- ${r.missDims.length?`<span class="tag warn">缺 ${r.missDims.map(d=>d.name).join('、')}，已自動調整權重</span>`:''}
- ${r.complete<60?'<span class="tag warn">資料完整度偏低，建議補件後再判定</span>':''}
- <span class="tag">資料完整度 ${r.complete}%</span><span class="tag">模擬資料佔 ${r.simPct}%</span></div></div>
- ${r.ko.length?`<div class="ko">一票否決紅線觸發（Credit Hold）<ul>${r.ko.map(k=>`<li>${k}</li>`).join('')}</ul></div>`:''}
- <h3>四大構面得分</h3>
- ${r.dims.map(d=>`<div class="dim"><span>${d.name}</span><div class="bar"><i style="width:${d.na?0:d.pts/d.max*100}%"></i></div><span class="num">${d.na?d.why:f1(d.pts)+' / '+f1(d.max)}</span></div>`).join('')}
- <h3>子指標明細</h3>
- <table class="stack"><thead><tr><th>指標</th><th>實際值</th><th>判定</th><th class="r">得分</th></tr></thead><tbody>
- ${r.subs.map(s=>`<tr><td>${s.name}</td><td class="num">${s.raw}</td><td>${s.desc}</td><td class="r num">${f1(s.w)} / ${f1(s.wmax)}</td></tr>`).join('')}
- </tbody></table>
+ <div class="rhead"><span>買家 <b>${esc(x.id)}</b>${x.name?'｜'+esc(x.name):''}｜${c.n}｜${esc(x.industry)}｜${old?'舊客戶':'新客戶'}</span><span>基準日 ${esc(x.asof)||today()}</span></div>
+ <div class="hero">${gauge(r.total,r.light)}<p class="verdict"><span class="pill B-${r.light}" style="font-size:inherit;padding:2px 16px;margin:0">${lampName(r)}</span></p><p class="tcri">${GR[r.grade]}</p>
+ <div class="tags">${r.ko.length&&r.base!=='E'?`<span class="tag warn">原為 ${r.base} 級，因紅線強制轉紅燈</span>`:''}${r.adjNote?`<span class="tag warn">${r.adjNote}</span>`:''}${r.missDims.length?`<span class="tag">缺${r.missDims.map(d=>d.name).join('、')}，已調整權重</span>`:''}<span class="tag">資料完整度 ${r.complete}%</span></div></div>
+ ${r.ko.length?`<div class="ko">觸發一票否決紅線<ul>${r.ko.map(k=>`<li>${k}</li>`).join('')}</ul></div>`:''}
+ <div class="terms"><span>建議付款條件（${r.grade} 級 × ${TIER[r.tier]}）</span><b>${r.terms}</b></div>
+ <h3>五大構面得分</h3>
+ ${r.dims.map(d=>`<div class="dim"><span>${d.name}</span><div class="bar"><i style="width:${d.na?0:d.pts/d.max*100}%"></i></div><span class="num">${d.na?'未提供':f1(d.pts)+' / '+f1(d.max)}</span></div>`).join('')}
+ ${r.adjNote?`<p class="hint">構面合計 ${f1(r.raw)} 分，經訂單金額調節後為 ${f1(r.total)} 分。</p>`:''}
+ ${r.adj.length?`<p class="hint">權重調整：${r.adj.join('、')}</p>`:''}
  <h3>主要扣分原因</h3>
- ${r.lost.length?`<ul class="act">${r.lost.slice(0,3).map(s=>`<li>${s.name} ${s.raw}：${s.desc}（−${f1(s.loss)} 分）</li>`).join('')}</ul>`:'<p class="hint">各項指標皆為滿分。</p>'}
- <h3>ERP 授信管理建議</h3><ul class="act">${L.act.map(a=>`<li>${a}</li>`).join('')}</ul>
- <h3>資料來源與完整度</h3>
- <p class="hint" style="margin:0">${r.srcs.map(s=>`${s[0]}：${esc(s[1])}`).join('｜')}${r.missDims.length?`<br>缺漏構面：${r.missDims.map(d=>`${d.name}（${d.why}）`).join('、')}`:''}${r.adj.length?`<br>權重調整：${r.adj.join('、')}`:''}${r.miss.length?`<br>空白欄位：${r.miss.join('、')}（${CFG.blank==='zero'?'以 0 分計':'已排除並調整權重'}）`:''}</p>
- <div class="btns"><button class="btn" id="copy" type="button">複製評分結果</button></div>
- <p class="note">${r.simPct>0?'本報告含模擬資料，僅供專題展示，不代表任何真實企業之付款或逾期紀錄。':'依使用者輸入資料計算。'}</p>`;
+ ${r.lost.length?`<ul class="act">${r.lost.slice(0,3).map(s=>`<li>${s.name}${s.raw?' '+s.raw:''}：${s.desc}（−${f1(s.loss)} 分）</li>`).join('')}</ul>`:'<p class="hint">各項指標皆為滿分。</p>'}
+ <h3>授信管理建議</h3><ul class="act">${ACT[r.light].map(a=>`<li>${a}</li>`).join('')}</ul>
+ <details><summary>各項指標明細</summary>${r.subs.map(s=>`<div class="it"><div><b>${s.name}</b><span class="num">${s.raw}</span></div><span class="num">${f1(s.w)} / ${f1(s.wmax)}</span><small>${s.desc}</small></div>`).join('')}</details>
+ <div class="btns"><button class="btn" id="copy" type="button">複製評分結果</button><button class="btn ghost" id="toCmp" type="button">換個國家會差多少？</button></div>`;
+ $('#mini').innerHTML=`<b class="num">${f1(r.total)}</b><span class="pill B-${r.light}" style="margin:0">${lampName(r)}</span><span>看報告</span>`;
+ $('#toCmp').onclick=()=>{show('cmp');scrollTo({top:0})};
  $('#copy').onclick=async e=>{
-  const t=[`買家 ${x.id}｜${x.country}｜${x.industry}｜基準日 ${x.asof}`,`總分 ${f1(r.total)}｜${L.name}｜${L.tcri}`,...r.dims.map(d=>`${d.name}：${d.na?d.why+'，權重改分配':f1(d.pts)+'/'+f1(d.max)}`),...r.ko.map(k=>'紅線 '+k),'建議：'+L.act.join('；')].join('\n');
-  try{await navigator.clipboard.writeText(t);e.target.textContent='已複製'}catch{e.target.textContent='無法存取剪貼簿'}
-  setTimeout(()=>e.target.textContent='複製評分結果',1600)};
- try{localStorage.setItem('cs-input',JSON.stringify(x))}catch{}
+  const b=e.target,t=[`買家 ${x.id}｜${c.n}｜${x.industry}｜${old?'舊客戶':'新客戶'}｜基準日 ${x.asof}`,`總分 ${f1(r.total)}｜${lampName(r)}｜${GR[r.grade]}`,`建議付款條件：${r.terms}`,...r.dims.map(d=>`${d.name}：${d.na?'未提供，權重改分配':f1(d.pts)+'/'+f1(d.max)}`),...(r.adjNote?[r.adjNote]:[]),...r.ko.map(k=>'紅線 '+k)].join('\n');
+  try{await navigator.clipboard.writeText(t);b.textContent='已複製'}catch{b.textContent='無法存取剪貼簿'}
+  setTimeout(()=>b.textContent='複製評分結果',1600)};
+
+ /* 跨國比較：只換國別，資本額以等值美元固定 */
+ const capUsd=r.capUsd>0?r.capUsd:undefined;
+ const rows=Object.keys(C0).map(k=>({k,r:score({...x,country:k},CFG,capUsd)})).sort((a,b)=>b.r.total-a.r.total);
+ $('#cmpTbl').parentElement.hidden=false;
+ $('#cmpNote').innerHTML=`目前買家：<b>${esc(x.id)}</b>（${old?'舊客戶':'新客戶'}，${c.n}）。最高與最低相差 <b class="num">${f1(rows[0].r.total-rows.at(-1).r.total)}</b> 分。`;
+ $('#cmpTbl').innerHTML=`<thead><tr><th>國家</th><th>總分</th><th>等級</th><th class="r">國家風險</th><th class="x">OECD 分級</th><th class="x">物價漲幅</th><th class="x">外匯管制</th><th>建議付款條件</th></tr></thead><tbody>${rows.map(({k,r:q})=>`<tr class="${k===x.country?'me':''}"><td>${q.c.n}${k===x.country?'（目前）':''}</td><td><div class="cmpb"><b class="num">${f1(q.total)}</b><div class="bar"><i class="L-${q.light}" style="width:${q.total}%;background:var(--${q.light})"></i></div></div></td><td><span class="pill B-${q.light}" style="margin:0">${q.grade} 級</span></td><td class="r num">${f1(q.dims[4].pts)} / ${f1(q.dims[4].max)}</td><td class="x">${q.c.home?'境內交易':+q.c.oecd<=0?'不分級（高所得）':q.c.oecd+' 級'}</td><td class="num x">${f1(+q.c.cpi)}%</td><td class="x">${FXC[Math.min(3,Math.round(+q.c.fxc))]}</td><td>${q.terms}</td></tr>`).join('')}</tbody>`;
 }
-F.addEventListener('input',update);
-$('#clear').onclick=()=>fill({...S0});
-$('#presetBtns').innerHTML=SC.map((s,i)=>`<button class="chip" type="button" data-i="${i}">${s.t}</button>`).join(' ');
-document.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b){fill(SC[+b.dataset.i].d);show('calc');scrollTo({top:0})}});
+const dot=l=>`<span class="dot L-${l}"></span>`;
+F.addEventListener('input',e=>{
+ if(e.target.name==='country'){E.id.value=mkId(E.country.value);E.capital.value='';capOpts()}
+ if(e.target.id==='capPick'){const c=CAP.find(c=>c.c===E.country.value&&c.n===e.target.value);if(c){E.capital.value=c.amt;E.name.value=c.n;if(c.y)E.founded.value=new Date().getFullYear()-c.y}}
+ if(e.target.name==='capital')$('#capPick').value='';
+ update()});
+$('#clear').onclick=()=>{fill(blankBuyer());$('#preset').value=''};
+$('#mini').onclick=()=>$('#report').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+const loadSc=i=>{fill(SC[i].d);$('#preset').value=i};
+$('#preset').innerHTML='<option value="">選擇情境</option>'+SC.map((s,i)=>`<option value="${i}">${i+1}. ${s.t}</option>`).join('');
+$('#preset').oninput=e=>e.target.value!==''&&loadSc(+e.target.value);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b){loadSc(+b.dataset.i);show('calc');scrollTo({top:0})}});
 
 /* ---------- 分頁 ---------- */
-function show(v){document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));if(location.hash.slice(1)!==v)history.replaceState(null,'','#'+v)}
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
-addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(['calc','test','rules','admin'].includes(h))show(h)});
+const VS=['calc','cmp','cap','test','rules','admin'];
+function show(v){$('#mini').hidden=v!=='calc';$$('nav button').forEach(b=>{const on=b.dataset.v===v;b.setAttribute('aria-selected',on);if(on)b.parentElement.scrollLeft=b.offsetLeft-b.parentElement.offsetLeft-60});$$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));if(location.hash.slice(1)!==v)history.replaceState(null,'','#'+v)}
+$$('nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(VS.includes(h))show(h)});
+
+/* ---------- 各國資本額 ---------- */
+$('#regTbl').innerHTML=Object.entries(REG).map(([k,v])=>`<div class="reg"><b>${C0[k].n}</b><a href="${v[1]}" target="_blank" rel="noopener">${v[0]}</a><span>查詢欄位：${v[3]}</span><span>${v[2]}</span></div>`).join('');
+$('#capF').innerHTML='<option value="">全部</option>'+Object.entries(C0).map(([k,c])=>`<option value="${k}">${c.n}</option>`).join('');
+const capList=()=>{
+ const k=$('#capF').value,q=$('#capQ').value.trim().toLowerCase(),m=CAP.filter(c=>(!k||c.c===k)&&(!q||c.n.toLowerCase().includes(q)));
+ // 沒有篩選時各國先列兩家，避免整頁都是台灣公司
+ const n={},l=(k||q)?m.slice(0,50):m.filter(c=>(n[c.c]=(n[c.c]||0)+1)<=2);
+ $('#capCnt').textContent=`符合 ${m.length} 家，顯示 ${l.length} 家。`;
+ $('#capTbl').innerHTML=`<thead><tr><th>國家</th><th>公司</th><th class="r">資本額</th><th class="r">約合美元</th><th>資料日期</th><th>來源</th><th>核對</th></tr></thead><tbody>${l.map(c=>`<tr><td>${C0[c.c].n}</td><td>${esc(c.n)}</td><td class="r num">${money(c.amt,C0[c.c].cur)}</td><td class="r num">${money(c.amt/C0[c.c].fx,'')}</td><td>${c.d}</td><td><a href="${c.u}" target="_blank" rel="noopener">${c.s}</a></td><td>${c.v?'官方 API 取得':'待核對'}</td></tr>`).join('')}</tbody>`};
+$('#capF').oninput=$('#capQ').oninput=capList;capList();
+$('#cmpSrc').innerHTML='資料來源：<a href="https://www.oecd.org/content/dam/oecd/en/topics/policy-sub-issues/country-risk-classification/cre-crc-current-english.pdf" target="_blank" rel="noopener">OECD 國家風險分級（2026-10-16）</a>、<a href="https://www.imf.org/external/datamapper/PCPIPCH@WEO" target="_blank" rel="noopener">IMF 世界經濟展望 2026 年 10 月版（2026 年平均物價漲幅）</a>。外匯管制程度為團隊判定，可在後台修改。台灣買家屬境內交易，不計跨國風險。';
 
 /* ---------- 測試集與驗證 ---------- */
-const dot=l=>`<span class="dot L-${l}"></span>`;
-$('#scenTbl').innerHTML=`<thead><tr><th>情境</th><th>買家</th><th class="r">總分</th><th>燈號</th><th>預期</th><th>結果</th><th></th></tr></thead><tbody>${SC.map((s,i)=>{const r=score(s.d);return`<tr><td>${s.t}</td><td>${s.d.id}</td><td class="r num">${f1(r.total)}</td><td>${dot(r.light)}${LIGHT[r.light].name.split('｜')[0]}${r.ko.length?'（紅線）':''}</td><td>${dot(s.exp)}${LIGHT[s.exp].name.split('｜')[0]}</td><td class="${r.light===s.exp?'pass':'fail'}">${r.light===s.exp?'通過':'不符'}</td><td><button class="chip" data-i="${i}">載入</button></td></tr>`}).join('')}</tbody>`;
+$('#scenTbl').innerHTML=`<thead><tr><th>情境</th><th>用來測什麼</th><th>客戶</th><th class="r">總分</th><th>結果</th><th>預期</th><th>判定</th><th></th></tr></thead><tbody>${SC.map((s,i)=>{const r=score(s.d),ok=r.light===s.exp;return`<tr><td>${s.t}</td><td>${s.why}</td><td>${r.c.n}，${r.type==='old'?'舊客戶':'新客戶'}</td><td class="r num">${f1(r.total)}</td><td>${dot(r.light)}${r.grade} 級${r.ko.length?'（紅線）':''}</td><td>${dot(s.exp)}${LN[s.exp]}</td><td class="${ok?'pass':'fail'}">${ok?'通過':'不符'}</td><td><button class="chip" data-i="${i}">載入</button></td></tr>`}).join('')}</tbody>`;
 const B=[];
 const chk=(grp,cond,exp,got)=>B.push({grp,cond,exp:String(exp),got:String(got),ok:String(exp)===String(got)});
-[[0,15],[1,11],[15,11],[16,6],[30,6],[31,2],[60,2],[61,0]].forEach(([d,e])=>chk('平均逾期天數',`${d} 天`,e,R.dbt(d)[0]));
-[[30,11],[31,6],[60,6],[61,2],[90,2],[91,0]].forEach(([d,e])=>chk('最長逾期帳齡',`${d} 天`,e,R.aging(d)[0]));
-const LN={g:'綠燈',o:'橙燈',r:'紅燈'};
-[[59,'r'],[60,'o'],[79,'o'],[80,'g']].forEach(([t,e])=>chk('燈號切換',`總分 ${t}`,LN[e],LN[lightOf(t)]));
-{const r=score(SC[3].d);chk('一票否決',`總分 ${f1(r.total)}（≥80）且帳齡 95 天`,'紅燈＋Credit Hold',r.total>=80&&r.light==='r'&&r.ko.length?'紅燈＋Credit Hold':LN[r.light])}
-{const d={...SC[0].d,used:8800001};const r=score(d);chk('一票否決',`額度使用率 ${f1(r.use)}%、無擔保`,'紅燈',LN[r.light])}
-{const d={...SC[0].d,used:8800001,guarantee:true};const r=score(d);chk('一票否決',`額度使用率 ${f1(r.use)}%、有擔保`,'不觸發紅線③',r.ko.length?'觸發':'不觸發紅線③')}
-{const d={...SC[0].d,lawsuit:true};chk('一票否決','滿分買家＋重大債務訴訟','紅燈',LN[score(d).light])}
-{const d={...SC[0].d,om:-2,omPrev:-1,cr:75};chk('一票否決','連續兩期虧損＋流動比率 75%','紅燈',LN[score(d).light])}
-{const r=score(SC[5].d);const raw=r.subs.reduce((a,s)=>a+s.pts,0);
- chk('替代權重','缺財報買家：原始 58 分（財務記 0）→（41×80/55）＋17','58 → 76.6',`${f1(raw)} → ${f1(r.total)}`);
- chk('替代權重','滿分買家去除財報後仍為 100 分','100',f1(score({...SC[0].d,finAvail:false}).total))}
-{const d={...SC[1].d,payAvail:false},r=score(d);const raw=r.subs.reduce((a,s)=>a+s.pts,0);
- chk('缺漏構面','缺付款紀錄：其餘 70 分依比例放大為 100 分',f1(raw/70*100),f1(r.total))}
-chk('缺漏構面','缺財報（文件規則）：交易與額度維持 20 分','20',f1(score(SC[5].d).dims[3].max));
-chk('缺漏構面','缺財報（比例分配）：交易與額度 20→26.7 分','26.7',f1(score(SC[5].d,{...DEF,mode:'prop'}).dims[3].max));
-{const d={...SC[1].d,dr:''};
- chk('空白欄位','負債比率空白（排除）：財務構面仍以 25 分計','25 / 25',(r=>f1(r.dims[2].pts)+' / '+f1(r.dims[2].max))(score(d)));
- chk('空白欄位','負債比率空白（以 0 分計）：財務構面','17 / 25',(r=>f1(r.dims[2].pts)+' / '+f1(r.dims[2].max))(score(d,{...DEF,blank:'zero'})))}
-chk('缺漏構面','四個構面皆取消勾選','紅燈（資料不足）',(r=>r.noData?LN[r.light]+'（資料不足）':'可評分')(score({...SC[0].d,payAvail:false,arAvail:false,finAvail:false,crAvail:false})));
+const edge=(grp,fn,u,arr)=>arr.forEach(([v,e])=>chk(grp,v+u,e,fn(v)[0]));
+edge('平均逾期天數',R.dbt,' 天',[[0,12],[1,9],[15,9],[16,5],[30,5],[31,2],[60,2],[61,0]]);
+edge('逾期頻率',R.freq,'%',[[0,10],[10,7],[25,3],[25.1,0]]);
+edge('逾期帳款佔比',R.odr,'%',[[0,5],[5,4],[15,2],[15.1,0]]);
+edge('成立年數（舊客戶）',R.foundOld,' 年',[[10,4],[3,2],[2.9,0]]);
+edge('成立年數（新客戶）',R.foundNew,' 年',[[10,8],[3,5],[1,2],[.9,0]]);
+edge('資本額對訂單倍數',R.capx,' 倍',[[100,12],[99.9,7],[20,7],[19.9,0]]);
+edge('預收款比例',R.pre,'%',[[100,25],[50,18],[30,9],[29.9,0]]);
+edge('交易金額趨勢',R.trend,'%',[[-10,10],[-10.1,5],[-30,5],[-30.1,0]]);
+[[59.9,'E'],[60,'D'],[70,'C'],[80,'B'],[90,'A']].forEach(([t,e])=>chk('等級切換',`總分 ${t}`,e,gradeOf(t)));
+const J=SC[0].d,N=SC[5].d,P={...J,guar:'lc'},NP={...S0,country:'JP',txCount:0,orderAmt:1e4,member:'3y',founded:12,capital:161.5e6,cr:180,dr:40,om:9,guar:'lc'};
+chk('客戶分流','累計交易 1 次／2 次','新客戶／舊客戶',[1,2].map(t=>typeOf({txCount:t})==='old'?'舊客戶':'新客戶').join('／'));
+chk('滿分檢查','舊客戶各項皆最佳','100',f1(score(P).total));
+chk('滿分檢查','新客戶各項皆最佳','100',f1(score(NP).total));
+chk('新客戶','沒有任何歷史交易資料仍可評分','可評分',score(N).thin?'資料不足':'可評分');
+chk('新客戶','無資本額、資料多處一致','6 / 12',(s=>f1(s.w)+' / '+f1(s.wmax))(score({...NP,capAvail:false,consist:'multi'}).subs.find(s=>s.name==='基本資料一致性')));
+chk('無財報替代','舊客戶改看交易趨勢，財務構面仍為 25 分','25',f1(score({...P,finAvail:false,trend:5,gaps:'0',dbtDelta:0}).dims[2].pts));
+chk('訂單調節','訂單為平均 1.5 倍','100',f1(score({...P,orderAmt:63000}).total));
+chk('訂單調節','訂單為平均 2 倍，扣 15 分','85',f1(score({...P,orderAmt:84000}).total));
+chk('訂單調節','訂單為平均 4 倍，最高 79 分','79',f1(score({...P,orderAmt:168000}).total));
+chk('跨國差異','同一新客戶：日本 → 土耳其','100 → 83.6',f1(score(NP).total)+' → '+f1(score({...NP,country:'TR'},DEF,1e6).total));
+chk('跨國差異','同為綠燈，日本與土耳其付款條件不同','不同',score(NP).terms===score({...NP,country:'TR'},DEF,1e6).terms?'相同':'不同');
+chk('缺漏構面','缺歷史交易：財務體質 25 → 38.5 分','38.5',f1(score({...P,payAvail:false}).dims[2].max));
+chk('空白欄位','負債比率空白（排除）／（以 0 分計）','25／17',[DEF,{...DEF,blank:'zero'}].map(c=>f1(score({...P,dr:''},c).dims[2].pts)).join('／'));
+chk('資料不足','全部空白的舊客戶','資料不足',score({...S0,txCount:5,guar:'none'}).thin?'資料不足':'可評分');
+chk('一票否決','帳齡 95 天','紅燈',LN[score({...P,maxAging:95}).light]);
+chk('一票否決','額度使用率 115%，無擔保','紅燈',LN[score({...J,used:9.2e6}).light]);
+chk('一票否決','額度使用率 115%，有銀行擔保','綠燈',LN[score({...P,used:9.2e6}).light]);
+chk('一票否決','重大債務訴訟（新客戶也適用）','紅燈',LN[score({...NP,lawsuit:true}).light]);
+chk('一票否決','連續兩期虧損且流動比率 75%','紅燈',LN[score({...P,om:-2,omPrev:-1,cr:75}).light]);
 const pass=B.filter(b=>b.ok).length;
 $('#testSum').innerHTML=`共 ${B.length} 項自動檢核，<span class="${pass===B.length?'pass':'fail'}">${pass} 項通過</span>。頁面每次開啟都會重新執行。`;
 $('#bTbl').innerHTML=`<thead><tr><th>類別</th><th>測試條件</th><th>預期</th><th>系統結果</th><th>判定</th></tr></thead><tbody>${B.map(b=>`<tr><td>${b.grp}</td><td>${b.cond}</td><td>${b.exp}</td><td>${b.got}</td><td class="${b.ok?'pass':'fail'}">${b.ok?'通過':'失敗'}</td></tr>`).join('')}</tbody>`;
 
 /* ---------- 評分細則 ---------- */
-const RT=[
- ['一、付款紀錄（30 分｜品格 Character｜D&B PAYDEX）',[['平均逾期天數 DBT','15','0 天 15｜1–15 天 11｜16–30 天 6｜31–60 天 2｜>60 天 0'],['近 12 月逾期頻率（逾期筆數÷總筆數）','15','0% 15｜≤10% 11｜10.1–25% 5｜>25% 0']]],
- ['二、應收帳款狀況（25 分｜能力 Capacity｜AR Aging 30/60/90）',[['最長逾期帳齡','15','0 天 15｜1–30 天 11｜31–60 天 6｜61–90 天 2｜>90 天 0'],['逾期帳款佔比（逾期金額÷總應收）','10','0% 10｜0.1–5% 8｜5.1–15% 4｜>15% 0']]],
- ['三、財務體質指標（25 分｜資本 Capital｜TEJ TCRI）',[['流動比率','9','≥150% 9｜120–149% 6｜100–119% 3｜<100% 0'],['負債比率','8','≤50% 8｜50.1–65% 5｜65.1–80% 2｜>80% 0'],['營業利益率','8','≥5% 8｜0–4.9% 4｜<0% 0']]],
- ['四、交易與額度控管（20 分｜條件 Condition｜ERP 信用管理）',[['合作年資','10','≥5 年 10｜3–4 年 7｜1–2 年 4｜未滿 1 年 1'],['授信額度使用率（已用÷核准）','10','≤70% 10｜70.1–85% 7｜85.1–100% 3｜>100% 0']]]
-];
-$('#v-rules').innerHTML=`<h2 style="margin-top:0">整合後評分細則</h2>
-<p>四大構面、9 項子指標，合計 100 分（以下為預設權重）。付款紀錄與應收帳款合佔 55%，財務體質 25%，往來穩定度與額度控管 20%。</p>
-${RT.map(([h,rows])=>`<h3>${h}</h3><table class="stack"><thead><tr><th>子指標</th><th class="r">滿分</th><th>切點與給分</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r[0]}</td><td class="r num">${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody></table>`).join('')}
-<h2>燈號判定</h2>
-<table class="stack"><thead><tr><th>燈號</th><th>條件</th><th>TCRI 對照</th><th>ERP 動作</th></tr></thead><tbody>
-<tr><td>${dot('g')}綠燈</td><td>80–100 分且未觸發紅線</td><td>TCRI 1–4 等</td><td>自動放行，維持額度與 O/A 月結 30–60 天</td></tr>
-<tr><td>${dot('o')}橙燈</td><td>60–79 分且未觸發紅線</td><td>TCRI 5–6 等</td><td>主管覆核、帳期縮短、額度調降 20–30%、每季檢視</td></tr>
-<tr><td>${dot('r')}紅燈</td><td>0–59 分，或觸發任一紅線</td><td>TCRI 7–9 等／D 級</td><td>Credit Hold 鎖單，改 100% T/T 預付或不可撤銷 L/C</td></tr></tbody></table>
-<h2>一票否決紅線（任一項即強制紅燈）</h2>
-<ol><li>應收帳款逾期超過 90 天（單筆或累計達金額門檻）</li><li>退票、拒絕往來戶、重大債務訴訟、重整／破產聲請</li><li>額度使用率超過 110% 且未提供銀行保證或擔保品</li><li>連續兩期營業虧損且流動比率低於 80%</li></ol>
-<h2>缺漏資料與權重調整</h2>
-<p>每個構面都有「可取得資料」勾選框。取消勾選（或該構面欄位全部空白）時，該構面的權重會自動分配給其他構面，總分仍維持 100 分制，不會因缺資料而直接被扣分。</p>
-<p><b>非上市缺財報（文件規則）：</b>財務體質的 25 分依付款紀錄與應收帳款原權重（30:25）分配：付款紀錄滿分變為 43.6 分、應收帳款變為 36.4 分（兩構面得分皆 ×80/55），交易與額度控管維持 20 分。</p>
-<p><b>其他構面缺漏：</b>依原權重比例分給其餘有資料的構面。例如缺付款紀錄（30 分）時，其餘 70 分的得分 ×100/70。</p>
-<p><b>個別欄位空白：</b>預設排除該指標，由同構面其他指標依配分比例補足；也可在後台改為保守以 0 分計。</p>
-<p>構面權重、分配方式與空白欄位處理都可在「後台設定」調整。</p>
-<h2>本系統的實作補充</h2>
-<p class="note" style="font-size:14px">文件未明定之處，系統採以下處理：切點以「上限含」連續判定（例如平均逾期 15.4 天屬 16–30 天級距）；總分四捨五入至小數一位後判定燈號；空白欄位依後台設定排除或以 0 分計，並列入缺失清單；四個構面皆無資料時直接判紅燈（資料不足）；紅線①的金額門檻可自行設定，預設 0（任何金額皆觸發）。</p>`;
-
-/* ---------- 後台設定 ---------- */
-const C=$('#cfg');
-let CFG={...DEF,w:[...DEF.w]};
-try{const v=JSON.parse(localStorage.getItem('cs-cfg'));if(v&&Array.isArray(v.w)&&v.w.length===4)CFG={...DEF,...v}}catch{}
-const cfgNote=()=>{const t=CFG.w.reduce((a,b)=>a+(+b||0),0);$('#wSum').innerHTML=`目前合計 <b class="num">${f1(t)}</b> 分`+(Math.abs(t-100)>.01?'（不等於 100，系統會自動等比換算為 100 分制）':'')};
-const fillCfg=()=>{CFG.w.forEach((v,i)=>C.elements['w'+i].value=v);C.elements.mode.value=CFG.mode;C.elements.blank.value=CFG.blank;cfgNote()};
-C.addEventListener('input',()=>{CFG={w:[0,1,2,3].map(i=>C.elements['w'+i].value),mode:C.elements.mode.value,blank:C.elements.blank.value};try{localStorage.setItem('cs-cfg',JSON.stringify(CFG))}catch{}cfgNote();update()});
-$('#cfgReset').onclick=()=>{CFG={...DEF,w:[...DEF.w]};try{localStorage.removeItem('cs-cfg')}catch{}fillCfg();update()};
-fillCfg();
+const FIN=[['流動比率（有財報）','9','≥150% 9｜≥120% 6｜≥100% 3｜<100% 0'],['負債比率（有財報）','8','≤50% 8｜≤65% 5｜≤80% 2｜>80% 0'],['營業利益率（有財報）','8','≥5% 8｜≥0% 4｜虧損 0']];
+const CR=m=>[['OECD 國家風險分級',f1(m*.6),'不分級 100%｜1 級 90%｜2 級 80%｜3 級 55%｜4 級 40%｜5 級 20%｜6 級 5%｜7 級 0%'],['消費者物價漲幅',f1(m*.2),'≤3% 100%｜≤5% 60%｜≤10% 30%｜>10% 0%'],['外匯管制',f1(m*.2),'無 100%｜輕微 60%｜中度 30%｜嚴格 0%']];
+const RT={
+ 舊客戶:[['一、歷史交易（35 分）',[['平均逾期天數','12','0 天 12｜≤15 天 9｜≤30 天 5｜≤60 天 2｜>60 天 0'],['逾期頻率','10','0% 10｜≤10% 7｜≤25% 3｜>25% 0'],['逾期帳款佔比','5','0% 5｜≤5% 4｜≤15% 2｜>15% 0'],['交易糾紛','8','無不良紀錄 8｜惡意拒付 4｜無理退件或壞帳 0']]],
+  ['二、經營穩定度（10 分）',[['成立年數','4','≥10 年 4｜≥3 年 2｜<3 年 0'],['合作年資','6','≥5 年 6｜≥3 年 4｜≥1 年 2｜<1 年 1']]],
+  ['三、財務體質（25 分，有無財報擇一）',[...FIN,['交易金額趨勢（無財報）','10','下滑 ≤10% 10｜≤30% 5｜>30% 0'],['訂單頻率（無財報）','8','每季有單 8｜中斷 1 季 4｜2 季以上 0'],['付款天數趨勢（無財報）','7','持平或改善 7｜增加 ≤7 天 3｜>7 天 0']]],
+  ['四、擔保（15 分）',[['信用擔保','15','Standby L/C 或銀行保證 15｜符合輸出信保 10｜無 0']]],['五、國家風險（15 分）',CR(15)]],
+ 新客戶:[['一、信用佐證（5 分）',[['平台會員資歷認證','5','3 年以上且認證 5｜1–3 年或僅認證 3｜其他 0']]],
+  ['二、經營穩定度（20 分）',[['成立年數','8','≥10 年 8｜≥3 年 5｜≥1 年 2｜<1 年 0'],['資本額對訂單倍數','12','≥100 倍 12｜≥20 倍 7｜<20 倍 0'],['基本資料一致性（無資本額時）','最高 6','多處一致 6｜一至兩處 3｜缺漏或不一致 0']]],
+  ['三、財務體質（25 分，有無財報擇一）',[...FIN,['預收款控制（無財報）','25','全額 25｜≥50% 18｜≥30% 9｜<30% 0']]],
+  ['四、擔保（30 分）',[['信用擔保','30','Standby L/C 或銀行保證 30｜符合輸出信保 20｜無 0']]],['五、國家風險（20 分）',CR(20)]]
+};
+$('#v-rules').innerHTML=`<h2 style="margin-top:0">先分新客戶、舊客戶</h2>
+<p>累計交易 2 次以上為舊客戶，未滿 2 次為新客戶。新客戶沒有歷史付款資料，所以改看資本額、預收款與擔保。以下皆為預設權重，可在「後台設定」調整。</p>
+${Object.entries(RT).map(([t,g])=>`<h2>${t}評分表</h2>${g.map(([h,rows])=>`<h3>${h}</h3><div class="panel"><table class="stack"><thead><tr><th>子指標</th><th class="r">滿分</th><th>切點與給分</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r[0]}</td><td class="r num">${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody></table></div>`).join('')}`).join('')}
+<h2>國家風險怎麼算</h2>
+<p>原文件的「已開發／新興市場／戰亂或高通膨」三級，改用三項可查證的數據計算，讓同一級內的國家也分得出高低。原「產業景氣」5 分已移除，併入國家風險。得分比例 80% 以上為低風險國家，40% 以上為中度，其餘為高風險。</p>
+<h2>訂單金額調節（僅舊客戶）</h2>
+<p>本次訂單超過歷史平均單筆 1.5 倍時，總分扣 15 分；超過 3 倍時再加上 79 分上限。此為暫定值。</p>
+<h2>等級與燈號</h2>
+<div class="panel"><table class="stack"><thead><tr><th>等級</th><th>分數</th><th>燈號</th><th>風險程度</th></tr></thead><tbody>${[['A','90–100'],['B','80–89'],['C','70–79'],['D','60–69'],['E','59 以下，或觸發紅線']].map(([g,s])=>`<tr><td>${g} 級</td><td>${s}</td><td>${dot(GL[g])}${LN[GL[g]]}</td><td>${GR[g]}</td></tr>`).join('')}</tbody></table></div>
+<h2>建議付款條件</h2>
+<p>同樣的等級，在不同風險的國家會得到不同的付款條件。此表為系統的實作補充。</p>
+<div class="panel"><table class="stack"><thead><tr><th>等級</th>${Object.values(TIER).map(t=>`<th>${t}</th>`).join('')}</tr></thead><tbody>${'ABCDE'.split('').map(g=>`<tr><td>${g} 級</td>${Object.keys(TIER).map(t=>`<td>${TERMS[t][g]}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+<h2>一票否決紅線</h2>
+<ol><li>應收帳款逾期超過 90 天（舊客戶）</li><li>退票、拒絕往來戶、重大債務訴訟、重整／破產聲請</li><li>額度使用率超過 110% 且無銀行擔保（舊客戶）</li><li>連續兩期營業虧損且流動比率低於 80%</li></ol>
+<h2>缺漏資料</h2>
+<p>關閉構面的開關，或整個構面空白時，該構面的權重依比例分給其他構面，總分維持 100 分制。個別欄位空白時，預設排除該指標並調整權重。資料完整度低於 60% 時不給分數，先請使用者補件；但已觸發紅線者仍直接列為紅燈。</p>`;
 
 /* ---------- 初始化 ---------- */
-let saved=null;try{saved=JSON.parse(localStorage.getItem('cs-input'))}catch{}
-fill(saved&&typeof saved==='object'?{...S0,...saved}:SC[1].d);
-const h=location.hash.slice(1);if(['calc','test','rules','admin'].includes(h))show(h);
+fillCfg();
+fill(blankBuyer());
+const h=location.hash.slice(1);if(VS.includes(h))show(h);
 }
 </script>
 </body>
