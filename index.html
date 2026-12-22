@@ -139,14 +139,83 @@ tr.me td{background:var(--sunk)}tr.me td:first-child{border-radius:10px 0 0 10px
  .stack td .dot{margin:0 -9px 0 auto;align-self:center}
  .cmpb{grid-template-columns:auto 120px}
 }
+
+/* ===== 信用報告式版面 ===== */
+header,main{max-width:1360px}
+.steps{display:none}
+.grid{grid-template-columns:minmax(320px,390px) minmax(0,1fr);gap:28px}
+#f .fs{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 12px}#f .fs .w,#f .fs>:only-child{grid-column:1/-1}
+#f .ko4{grid-template-columns:minmax(0,1fr)}
+.report{position:static;background:none;border:0;box-shadow:none;padding:0;border-radius:0}
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--sh);padding:22px 24px;margin-bottom:16px}
+.sheet h3{margin:0 0 14px;font-size:16px}
+.mast{display:flex;justify-content:space-between;align-items:flex-end;gap:16px 24px;flex-wrap:wrap;padding:4px 2px 18px}
+.mast p{margin:0;font-size:13px;color:var(--mute)}.mast h2{margin:2px 0 6px;font-size:clamp(23px,2.4vw,30px);line-height:1.3;font-weight:700}
+.facts{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;color:var(--mute)}.facts b{color:var(--ink);font-weight:600}
+.mast .btns{margin:0}
+.sum{display:grid;grid-template-columns:1.15fr 1fr 1.1fr;margin-bottom:16px;padding:0}
+.sum>div{padding:22px 24px}.sum>div+div{border-left:1px solid var(--line)}
+.cap{font-size:13px;color:var(--mute);margin:0 0 10px}
+.sum .gauge{width:min(250px,100%);margin-top:18px}
+.lad{list-style:none;margin:0;padding:0}
+.lad li{display:grid;grid-template-columns:1.6em 1fr auto;gap:10px;align-items:center;padding:6px 12px;border-radius:10px;font-size:14px;color:var(--mute)}
+.lad li b{font-size:15px}.lad li.on{padding-block:10px;font-weight:600;color:var(--ink)}.lad li.on b{font-size:22px;line-height:1}
+.pay{font-size:21px;font-weight:700;line-height:1.4;margin:0 0 16px}
+.sum .kv{padding:8px 0}
+.dm{border-top:1px solid var(--line)}.dm:first-of-type{border-top:0}
+.sheet .dm summary{display:grid;grid-template-columns:6em minmax(0,1fr) 6em 12px;gap:14px;margin:0;min-height:52px;font-size:15px;font-weight:500}
+.dm summary .num{text-align:right}.dm summary::after{justify-self:end}
+.dm .it{margin-left:0;padding-inline:14px}.dm .ins{background:var(--bg);border-radius:12px;margin-bottom:14px}.dm .it:first-child{border-top:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.los{list-style:none;margin:0;padding:0}.los li{display:grid;grid-template-columns:1fr auto;gap:0 14px;padding:10px 0;border-top:1px solid var(--line);font-size:15px}.los li:first-child{border-top:0;padding-top:0}
+.los small{color:var(--mute);font-size:13px}.los .num{grid-row:1/3;grid-column:2;align-self:center;font-weight:600;color:color-mix(in oklab,var(--r) 80%,var(--ink))}
+.world{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.world div{border-radius:12px;background:var(--bg);padding:10px 14px;font-size:14px;border:1px solid transparent}.world .me{border-color:var(--acc)}
+.world b{display:block;font-size:19px;line-height:1.35}
+@media(max-width:1180px){.sum{grid-template-columns:1fr 1fr}.sum>div:nth-child(3){grid-column:1/-1;border-left:0;border-top:1px solid var(--line)}}
+@media(max-width:900px){
+ .grid{grid-template-columns:minmax(0,1fr)}.report{padding:0}
+ .steps{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:18px;border-bottom:1px solid var(--line)}
+ .steps button{font:600 16px "Noto Sans TC",sans-serif;background:none;border:0;border-bottom:3px solid transparent;color:var(--mute);min-height:48px;cursor:pointer}
+ .steps button[aria-pressed=true]{color:var(--ink);border-color:var(--acc)}
+ .grid[data-m=form] #report,.grid[data-m=report] #f{display:none}
+}
+@media(max-width:600px){
+ .sum{grid-template-columns:minmax(0,1fr)}.sum>div+div{border-left:0;border-top:1px solid var(--line)}
+ .sheet{padding:18px}.sum{padding:0}.sum>div{padding:20px 18px}.two{grid-template-columns:minmax(0,1fr);gap:0}
+ .sheet .dm summary{grid-template-columns:5em minmax(0,1fr) 5em 10px;gap:10px}
+ .world{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+@media(min-width:901px){
+ header{display:flex;align-items:center;justify-content:space-between;gap:24px;padding-top:14px;max-width:1520px}
+ header h1{font-size:20px;white-space:nowrap}header .ver{display:none}header nav{margin:0}
+ main{max-width:1520px;padding-block:14px 40px}
+ .grid{grid-template-columns:390px minmax(0,1fr);gap:26px}
+ .left{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;margin-left:-10px}
+ #f{overscroll-behavior:contain}
+ .report .act.need{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;list-style:none;padding:0;margin:0}.act.need li{background:var(--bg);border-radius:99px;padding:6px 16px}.need-h{text-align:center}
+ .wh{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.sheet .wh h3{margin:0}.wh .btns{margin:0}
+ .left .bar0{flex-wrap:nowrap;gap:10px;margin:0;padding:10px 10px 14px}.left .bar0 label{flex:1;max-width:none}
+ #f{flex:1;overflow-y:auto;padding:2px 10px 24px;scrollbar-width:thin;scrollbar-color:var(--edge) transparent}
+ #f fieldset{padding:18px 20px;margin-bottom:12px}
+ .report{padding-top:10px}
+ .mast{padding-bottom:14px}
+ .sum>div{padding:18px 22px}.sum .gauge{width:min(230px,100%);margin-top:12px}
+ .sheet{padding:18px 22px;margin-bottom:14px}.two{gap:14px}.sheet h3{margin-bottom:8px}
+ .sheet .dm summary{min-height:44px}
+ .world{grid-template-columns:repeat(10,minmax(0,1fr));gap:8px}.world div{padding:9px 10px;font-size:13px}.world b{font-size:17px}
+}
+@media(min-width:901px) and (max-width:1240px){
+ header{flex-wrap:wrap;gap:10px}.grid{grid-template-columns:340px minmax(0,1fr);gap:18px}.world{grid-template-columns:repeat(5,minmax(0,1fr))}
+}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])'))c.dataset.l=c.closest('table').rows[0].cells[c.cellIndex]?.textContent||''}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 <header>
-<h1>跨國買家信用評分系統</h1>
-<p class="ver">新舊客戶分流評分，十國風險比較　<span class="num" id="ver">v2.0.0</span></p>
+<h1>跨國買家信用評分系統</h1><p class="ver">新舊客戶分流評分，十國風險比較　<span class="num" id="ver">v2.1.0</span></p>
 <nav role="tablist">
 <button role="tab" data-v="calc" aria-selected="true">評分試算</button>
 <button role="tab" data-v="cmp" aria-selected="false">跨國比較</button>
@@ -158,9 +227,11 @@ tr.me td{background:var(--sunk)}tr.me td:first-child{border-radius:10px 0 0 10px
 </header>
 <main>
 <section class="view on" id="v-calc">
+<div class="grid" data-m="form">
+<div class="left">
 <div class="bar0"><button type="button" class="btn" id="clear">清空表單</button>
 <label>載入測試情境（模擬買家）<select id="preset"></select></label></div>
-<div class="grid">
+<div class="steps"><button type="button" data-m="form" aria-pressed="true">填寫資料</button><button type="button" data-m="report" aria-pressed="false">信用報告</button></div>
 <form id="f" autocomplete="off">
 <fieldset><legend>買家基本資料</legend><div class="fs">
 <label>買家 ID（自動產生）<input name="id" readonly></label>
@@ -246,6 +317,7 @@ tr.me td{background:var(--sunk)}tr.me td:first-child{border-radius:10px 0 0 10px
 </div>
 </fieldset>
 </form>
+</div>
 <aside class="report" id="report" aria-live="polite"></aside>
 </div>
 </section>
@@ -267,7 +339,7 @@ tr.me td{background:var(--sunk)}tr.me td:first-child{border-radius:10px 0 0 10px
 <div class="fs" style="margin:14px 0"><label>國家<select id="capF"></select></label><label>搜尋公司<input id="capQ" placeholder="名稱或代號"></label></div>
 <p class="hint" id="capCnt"></p>
 <div class="panel scroll"><table class="stack" id="capTbl"></table></div>
-<p class="note"><b>使用前請注意：</b>各國「資本額」的意義不同。英國、印度、美國的面額股本通常很小，跟公司規模沒有關係；美國因此改列股本加資本公積。直接拿資本額跨國比大小會失真，建議搭配財報一起看。</p>
+<p class="note"><b>使用前請注意：</b>各國「資本額」的意義不同。印度、美國的面額股本通常很小，跟公司規模沒有關係；美國因此改列股本加資本公積。直接拿資本額跨國比大小會失真，建議搭配財報一起看。</p>
 </section>
 
 <section class="view" id="v-test">
@@ -323,8 +395,8 @@ const C0={
  TW:{n:'台灣',cur:'TWD',oecd:2,cpi:2.0,fxc:1,fx:33.04,home:true},
  JP:{n:'日本',cur:'JPY',oecd:0,cpi:2.0,fxc:0,fx:161.5},
  US:{n:'美國',cur:'USD',oecd:0,cpi:3.6,fxc:0,fx:1},
+ CN:{n:'中國',cur:'CNY',oecd:2,cpi:1.0,fxc:2,fx:6.706},
  DE:{n:'德國',cur:'EUR',oecd:0,cpi:2.7,fxc:0,fx:.9342},
- GB:{n:'英國',cur:'GBP',oecd:0,cpi:3.3,fxc:0,fx:.7815},
  KR:{n:'南韓',cur:'KRW',oecd:0,cpi:2.7,fxc:1,fx:1345},
  TH:{n:'泰國',cur:'THB',oecd:3,cpi:2.1,fxc:1,fx:34.2},
  VN:{n:'越南',cur:'VND',oecd:3,cpi:4.7,fxc:2,fx:25725},
@@ -337,8 +409,8 @@ const REG={
  TW:['經濟部 商工登記公示資料','https://findbiz.nat.gov.tw/','免費','實收資本額'],
  JP:['經濟產業省 gBizINFO／金融廳 EDINET','https://info.gbiz.go.jp/','免費','資本金'],
  US:['證券交易委員會 SEC EDGAR','https://www.sec.gov/edgar/search/','免費，僅申報公司','股本＋資本公積'],
+ CN:['市場監管總局 國家企業信用信息公示系統','https://www.gsxt.gov.cn/','可線上查詢','註冊資本'],
  DE:['各邦司法機關 Handelsregister','https://www.handelsregister.de/','免費','Stammkapital／Grundkapital'],
- GB:['Companies House','https://find-and-update.company-information.service.gov.uk/','免費','Statement of capital'],
  KR:['金融監督院 DART','https://dart.fss.or.kr/','免費，限應申報公司','자본금'],
  TH:['商務部 DBD DataWarehouse+','https://datawarehouse.dbd.go.th/','免費','註冊資本額'],
  VN:['國家企業登記入口網','https://dangkykinhdoanh.gov.vn/','基本資料免費','Vốn điều lệ（章程資本）'],
@@ -355,8 +427,8 @@ const CAP=[
  ...TWL.split(';').map(s=>{const [n,a,y]=s.split('|');return{c:'TW',n,amt:+a,y:+y,d:'2026-12-21',s:'證交所 OpenAPI',u:'https://openapi.twse.com.tw/v1/opendata/t187ap03_L',v:1}}),
  ...USL.split(';').map(s=>{const [n,a,d,k]=s.split('|');return{c:'US',n,amt:+a,d,s:'SEC EDGAR',u:'https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK='+k,v:1}}),
  {c:'JP',n:'豐田汽車（トヨタ自動車）',amt:635402e6,d:'2026-03-31',s:'EDINET 有價證券報告書',u:'https://disclosure2.edinet-fsa.go.jp/'},
+ {c:'CN',n:'立訊精密（立讯精密）',amt:7737822295,d:'2026-08-24',s:'上市公司公告',u:'https://pdf.dfcfw.com/pdf/H2_AN202608241828374643_1.pdf'},
  {c:'DE',n:'Infineon Technologies AG',amt:2611842274,d:'2025-04',s:'公司章程 § 4',u:'https://ir-api.eqs.com//media/document/312b329a-568a-4abc-8504-25284b838595/assets/2025-ifx-satzung-april-v01-00-de.pdf'},
- {c:'GB',n:'Arm Holdings plc',amt:1064069.69,d:'2026-03-09',s:'Companies House SH01',u:'https://find-and-update.company-information.service.gov.uk/company/11299879/filing-history'},
  {c:'KR',n:'LG 電子（LG전자）',amt:904137e6,d:'2026-06-30',s:'半年度財報',u:'https://www.lge.co.kr/kr/upload/admin/investment/auditReport/LGE_2026_H1_Consolidated_Financial_Statements_KR_20260923143233975.pdf'},
  {c:'TH',n:'Delta Electronics (Thailand) PCL',amt:1247381614,d:'公司現行揭露',s:'公司揭露（實收）',u:'https://deltathailand.com/en/share-capital-and-shareholding'},
  {c:'VN',n:'FPT Corporation',amt:18858e9,d:'2026-09 底（約數）',s:'財經媒體 Vietstock',u:'https://vietstock.vn/2026/10/fpt-tam-ung-co-tuc-tien-mat-10-du-chi-gan-1900-ty-dong-738-1508686.htm'},
@@ -556,26 +628,27 @@ function update(){
 
  if(wait){
   const todo=[...(has?[]:['國別']),...(blank(x.txCount)?['累計交易次數']:[]),...(x.guar?[]:['擔保']),...r.missDims.map(d=>d.name),...r.miss.filter(m=>!r.missDims.some(d=>r.subs.some(s=>s.name===m&&DN[r.type][s.dim]===d.name)))];
-  $('#report').innerHTML=`<div class="hero">${gauge(null)}<p class="verdict">填寫資料後自動評分</p><p class="tcri">選好國別、資料完整度達 60%，就會顯示分數與等級</p><div class="tags"><span class="tag">目前完整度 ${r.complete}%</span></div></div>${todo.length?`<h3>還缺這些</h3><ul class="act">${todo.map(t=>`<li>${t}</li>`).join('')}</ul>`:''}`;
+  $('#report').innerHTML=`<div class="sheet"><div class="hero">${gauge(null)}<p class="verdict">填寫資料後自動評分</p><p class="tcri">選好國別、資料完整度達 60%，就會顯示分數與等級</p><div class="tags"><span class="tag">目前完整度 ${r.complete}%</span></div></div>${todo.length?`<h3 class="need-h">還缺這些</h3><ul class="act need">${todo.map(t=>`<li>${t}</li>`).join('')}</ul>`:''}</div>`;
   $('#mini').innerHTML=`<b>—</b><span>待評分，完整度 ${r.complete}%</span><span>看還缺什麼</span>`;
   $('#cmpTbl').parentElement.hidden=true;$('#cmpNote').textContent='請先在「評分試算」填好一個買家，或載入測試情境，這裡就會列出十國比較。';$('#cmpTbl').innerHTML='';
   return;
  }
+ const open=new Set($$('#report .dm[open]').map(d=>d.dataset.k));
  $('#report').innerHTML=`
- <div class="rhead"><span>買家 <b>${esc(x.id)}</b>${x.name?'｜'+esc(x.name):''}｜${c.n}｜${esc(x.industry)}｜${old?'舊客戶':'新客戶'}</span><span>基準日 ${esc(x.asof)||today()}</span></div>
- <div class="hero">${gauge(r.total,r.light)}<p class="verdict"><span class="pill B-${r.light}" style="font-size:inherit;padding:2px 16px;margin:0">${lampName(r)}</span></p><p class="tcri">${GR[r.grade]}</p>
- <div class="tags">${r.ko.length&&r.base!=='E'?`<span class="tag warn">原為 ${r.base} 級，因紅線強制轉紅燈</span>`:''}${r.adjNote?`<span class="tag warn">${r.adjNote}</span>`:''}${r.missDims.length?`<span class="tag">缺${r.missDims.map(d=>d.name).join('、')}，已調整權重</span>`:''}<span class="tag">資料完整度 ${r.complete}%</span></div></div>
- ${r.ko.length?`<div class="ko">觸發一票否決紅線<ul>${r.ko.map(k=>`<li>${k}</li>`).join('')}</ul></div>`:''}
- <div class="terms"><span>建議付款條件（${r.grade} 級 × ${TIER[r.tier]}）</span><b>${r.terms}</b></div>
- <h3>五大構面得分</h3>
- ${r.dims.map(d=>`<div class="dim"><span>${d.name}</span><div class="bar"><i style="width:${d.na?0:d.pts/d.max*100}%"></i></div><span class="num">${d.na?'未提供':f1(d.pts)+' / '+f1(d.max)}</span></div>`).join('')}
- ${r.adjNote?`<p class="hint">構面合計 ${f1(r.raw)} 分，經訂單金額調節後為 ${f1(r.total)} 分。</p>`:''}
- ${r.adj.length?`<p class="hint">權重調整：${r.adj.join('、')}</p>`:''}
- <h3>主要扣分原因</h3>
- ${r.lost.length?`<ul class="act">${r.lost.slice(0,3).map(s=>`<li>${s.name}${s.raw?' '+s.raw:''}：${s.desc}（−${f1(s.loss)} 分）</li>`).join('')}</ul>`:'<p class="hint">各項指標皆為滿分。</p>'}
- <h3>授信管理建議</h3><ul class="act">${ACT[r.light].map(a=>`<li>${a}</li>`).join('')}</ul>
- <details><summary>各項指標明細</summary>${r.subs.map(s=>`<div class="it"><div><b>${s.name}</b><span class="num">${s.raw}</span></div><span class="num">${f1(s.w)} / ${f1(s.wmax)}</span><small>${s.desc}</small></div>`).join('')}</details>
- <div class="btns"><button class="btn" id="copy" type="button">複製評分結果</button><button class="btn ghost" id="toCmp" type="button">換個國家會差多少？</button></div>`;
+ <div class="mast"><div><p>買家信用報告</p><h2>${x.name?esc(x.name):esc(x.id)}</h2>
+ <div class="facts">${x.name?`<span>編號 <b>${esc(x.id)}</b></span>`:''}<span>國別 <b>${c.n}</b></span>${x.industry?`<span>產業 <b>${esc(x.industry)}</b></span>`:''}<span>類型 <b>${old?'舊客戶':'新客戶'}</b></span><span>基準日 <b>${esc(x.asof)||today()}</b></span></div></div>
+ <div class="btns"><button class="btn ghost" id="copy" type="button">複製評分結果</button></div></div>
+ ${r.ko.length?`<div class="ko" style="margin:0 0 16px">觸發一票否決紅線<ul>${r.ko.map(k=>`<li>${k}</li>`).join('')}</ul></div>`:''}
+ <div class="sheet sum">
+ <div><p class="cap">信用分數</p>${gauge(r.total,r.light)}<div class="tags">${r.adjNote?`<span class="tag warn">${r.adjNote}</span>`:''}${r.missDims.length?`<span class="tag">缺${r.missDims.map(d=>d.name).join('、')}，已調整權重</span>`:''}</div></div>
+ <div><p class="cap">信用等級</p><ul class="lad">${Object.entries({A:'90–100',B:'80–89',C:'70–79',D:'60–69',E:'0–59'}).map(([g,t])=>`<li class="${g===r.grade?'on B-'+r.light:''}"><b>${g}</b><span>${GR[g]}</span><span class="num">${t}</span></li>`).join('')}</ul>${r.ko.length&&r.base!=='E'?`<p class="hint">分數屬 ${r.base} 級，因紅線降為 E 級。</p>`:''}</div>
+ <div><p class="cap">建議付款條件</p><p class="pay">${r.terms}</p><div class="kv"><span>風險燈號</span><span class="pill B-${r.light}" style="margin:0">${LN[r.light]}</span></div><div class="kv"><span>國家風險</span><span class="pill T-${r.tier}" style="margin:0">${TIER[r.tier]}</span></div><div class="kv"><span>資料完整度</span><span class="num">${r.complete}%</span></div></div>
+ </div>
+ <div class="sheet"><h3>五大構面</h3>${r.dims.map((d,i)=>`<details class="dm" data-k="${i}"${open.has(''+i)?' open':''}><summary><span>${d.name}</span><span class="bar"><i style="width:${d.na?0:d.pts/d.max*100}%"></i></span><span class="num">${d.na?'未提供':f1(d.pts)+' / '+f1(d.max)}</span></summary><div class="ins">${r.subs.filter(s=>s.dim===i).map(s=>`<div class="it"><div><b>${s.name}</b><span class="num">${s.raw}</span></div><span class="num">${f1(s.w)} / ${f1(s.wmax)}</span><small>${s.desc}</small></div>`).join('')||'<div class="it"><small>此構面未提供資料，權重已分給其他構面。</small></div>'}</div></details>`).join('')}
+ ${r.adjNote?`<p class="hint">構面合計 ${f1(r.raw)} 分，經訂單金額調節後為 ${f1(r.total)} 分。</p>`:''}${r.adj.length?`<p class="hint">權重調整：${r.adj.join('、')}</p>`:''}</div>
+ <div class="two"><div class="sheet"><h3>主要扣分原因</h3>${r.lost.length?`<ul class="los">${r.lost.slice(0,3).map(s=>`<li><span>${s.name}</span><small>${s.raw?s.raw+'，':''}${s.desc}</small><span class="num">−${f1(s.loss)}</span></li>`).join('')}</ul>`:'<p class="hint">各項指標皆為滿分。</p>'}</div>
+ <div class="sheet"><h3>授信管理建議</h3><ul class="act">${ACT[r.light].map(t=>`<li>${t}</li>`).join('')}</ul></div></div>
+ <div class="sheet"><div class="wh"><h3>同一買家在十個國家的分數</h3><div class="btns"><button class="btn ghost" id="toCmp" type="button">看完整跨國比較</button></div></div><div class="world" id="world"></div></div>`;
  $('#mini').innerHTML=`<b class="num">${f1(r.total)}</b><span class="pill B-${r.light}" style="margin:0">${lampName(r)}</span><span>看報告</span>`;
  $('#toCmp').onclick=()=>{show('cmp');scrollTo({top:0})};
  $('#copy').onclick=async e=>{
@@ -586,6 +659,7 @@ function update(){
  /* 跨國比較：只換國別，資本額以等值美元固定 */
  const capUsd=r.capUsd>0?r.capUsd:undefined;
  const rows=Object.keys(C0).map(k=>({k,r:score({...x,country:k},CFG,capUsd)})).sort((a,b)=>b.r.total-a.r.total);
+ $('#world').innerHTML=rows.map(({k,r:q})=>`<div class="${k===x.country?'me':''}">${q.c.n}<b class="num">${f1(q.total)}</b>${dot(q.light)}${q.grade} 級</div>`).join('');
  $('#cmpTbl').parentElement.hidden=false;
  $('#cmpNote').innerHTML=`目前買家：<b>${esc(x.id)}</b>（${old?'舊客戶':'新客戶'}，${c.n}）。最高與最低相差 <b class="num">${f1(rows[0].r.total-rows.at(-1).r.total)}</b> 分。`;
  $('#cmpTbl').innerHTML=`<thead><tr><th>國家</th><th>總分</th><th>等級</th><th class="r">國家風險</th><th class="x">OECD 分級</th><th class="x">物價漲幅</th><th class="x">外匯管制</th><th>建議付款條件</th></tr></thead><tbody>${rows.map(({k,r:q})=>`<tr class="${k===x.country?'me':''}"><td>${q.c.n}${k===x.country?'（目前）':''}</td><td><div class="cmpb"><b class="num">${f1(q.total)}</b><div class="bar"><i class="L-${q.light}" style="width:${q.total}%;background:var(--${q.light})"></i></div></div></td><td><span class="pill B-${q.light}" style="margin:0">${q.grade} 級</span></td><td class="r num">${f1(q.dims[4].pts)} / ${f1(q.dims[4].max)}</td><td class="x">${q.c.home?'境內交易':+q.c.oecd<=0?'不分級（高所得）':q.c.oecd+' 級'}</td><td class="num x">${f1(+q.c.cpi)}%</td><td class="x">${FXC[Math.min(3,Math.round(+q.c.fxc))]}</td><td>${q.terms}</td></tr>`).join('')}</tbody>`;
@@ -596,16 +670,18 @@ F.addEventListener('input',e=>{
  if(e.target.id==='capPick'){const c=CAP.find(c=>c.c===E.country.value&&c.n===e.target.value);if(c){E.capital.value=c.amt;E.name.value=c.n;if(c.y)E.founded.value=new Date().getFullYear()-c.y}}
  if(e.target.name==='capital')$('#capPick').value='';
  update()});
-$('#clear').onclick=()=>{fill(blankBuyer());$('#preset').value=''};
-$('#mini').onclick=()=>$('#report').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
-const loadSc=i=>{fill(SC[i].d);$('#preset').value=i};
+$('#clear').onclick=()=>{mode('form');fill(blankBuyer());$('#preset').value=''};
+const mode=m=>{$('.grid').dataset.m=m;$$('.steps button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));$('#mini').hidden=m==='report'};
+$$('.steps button').forEach(b=>b.onclick=()=>mode(b.dataset.m));
+$('#mini').onclick=()=>{mode('report');scrollTo({top:0})};
+const loadSc=i=>{fill(SC[i].d);$('#f').scrollTop=0;mode('report');scrollTo({top:0});$('#preset').value=i};
 $('#preset').innerHTML='<option value="">選擇情境</option>'+SC.map((s,i)=>`<option value="${i}">${i+1}. ${s.t}</option>`).join('');
 $('#preset').oninput=e=>e.target.value!==''&&loadSc(+e.target.value);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b){loadSc(+b.dataset.i);show('calc');scrollTo({top:0})}});
 
 /* ---------- 分頁 ---------- */
 const VS=['calc','cmp','cap','test','rules','admin'];
-function show(v){$('#mini').hidden=v!=='calc';$$('nav button').forEach(b=>{const on=b.dataset.v===v;b.setAttribute('aria-selected',on);if(on)b.parentElement.scrollLeft=b.offsetLeft-b.parentElement.offsetLeft-60});$$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));if(location.hash.slice(1)!==v)history.replaceState(null,'','#'+v)}
+function show(v){$('#mini').hidden=v!=='calc'||$('.grid').dataset.m==='report';$$('nav button').forEach(b=>{const on=b.dataset.v===v;b.setAttribute('aria-selected',on);if(on)b.parentElement.scrollLeft=b.offsetLeft-b.parentElement.offsetLeft-60});$$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));if(location.hash.slice(1)!==v)history.replaceState(null,'','#'+v)}
 $$('nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(VS.includes(h))show(h)});
 
