@@ -215,7 +215,7 @@ header,main{max-width:1360px}
 </head>
 <body>
 <header>
-<h1>跨國買家信用評分系統</h1><p class="ver">新舊客戶分流評分，十國風險比較　<span class="num" id="ver">v2.1.1</span></p>
+<h1>跨國買家信用評分系統</h1><p class="ver">新舊客戶分流評分，十國風險比較　<span class="num" id="ver">v2.1.2</span></p>
 <nav role="tablist">
 <button role="tab" data-v="calc" aria-selected="true">評分試算</button>
 <button role="tab" data-v="cmp" aria-selected="false">跨國比較</button>
@@ -238,7 +238,7 @@ header,main{max-width:1360px}
 <label>公司名稱（選填）<input name="name"></label>
 <label>國別<select name="country"></select></label>
 <label>產業別（不計分）<select name="industry"></select></label>
-<label>累計交易次數<input name="txCount" type="number" min="0" step="1"></label>
+<label>本次是第幾次交易<input name="txCount" type="number" min="1" step="1"></label>
 <label>本次訂單金額（USD）<input name="orderAmt" type="number" min="0"></label>
 <label data-for="old">歷史平均單筆金額（USD）<input name="avgOrder" type="number" min="0"></label>
 <label>資料基準日<input name="asof" type="date"></label>
@@ -488,7 +488,7 @@ function ctryParts(c){
   {name:'外匯管制',k:d[0],w:.2,raw:FXC[Math.min(3,Math.max(0,Math.round(+c.fxc)))],desc:d[1]}];
 }
 const tierOf=c=>{const k=ctryParts(c).reduce((a,p)=>a+p.k*p.w,0);return k>=.8?'low':k>=.4?'mid':'high'};
-const typeOf=x=>+x.txCount>=2?'old':'new';
+const typeOf=x=>+x.txCount>=3?'old':'new';
 
 function weights(on,w){
  const raw=w.map(v=>Math.max(0,+v||0)),sum=raw.reduce((a,b)=>a+b,0)||1,W=raw.map(v=>v/sum*100);
@@ -567,7 +567,7 @@ const SC=[
  {t:'付款正常但財務槓桿偏高',why:'付款紀錄漂亮，但財務與國家風險要能拉低分數',exp:'o',d:{id:'BUY-VN-901',country:'VN',industry:'電子代工（EMS）',txCount:85,orderAmt:22000,avgOrder:21000,dbt:0,invTotal:85,invLate:0,arTotal:1.8e6,arOverdue:0,dispute:'none',founded:8,tenure:2,cr:105,dr:82,om:2,omPrev:1.6,guar:'ins',maxAging:0,ar90:0,limit:2e6,used:1.76e6}},
  {t:'逾期超過 90 天',why:'其他項目分數再高，紅線也必須擋下來',exp:'r',d:{id:'BUY-IN-901',country:'IN',industry:'消費電子',txCount:140,orderAmt:23000,avgOrder:23000,dbt:0,invTotal:140,invLate:0,arTotal:3.2e6,arOverdue:96000,dispute:'none',founded:20,tenure:8,cr:170,dr:40,om:7,omPrev:6.8,guar:'lc',maxAging:95,ar90:96000,limit:5e6,used:3e6}},
  {t:'訂單暴增且超額動用',why:'檢查訂單金額調節與額度紅線同時生效',exp:'r',d:{id:'BUY-TR-901',country:'TR',industry:'家電組裝',txCount:60,orderAmt:80000,avgOrder:20000,dbt:12,invTotal:60,invLate:5,arTotal:1.15e6,arOverdue:0,dispute:'none',founded:12,tenure:4,cr:125,dr:60,om:3,omPrev:3.4,guar:'none',maxAging:0,ar90:0,limit:1e6,used:1.15e6}},
- {t:'首次交易且無財報的新客戶',why:'沒有交易紀錄也能評分：改看資本額、預收款與擔保',exp:'o',d:{id:'BUY-TH-901',country:'TH',industry:'電源模組',txCount:0,orderAmt:50000,member:'1y',founded:7,capital:60e6,finAvail:false,prepay:50,guar:'ins'}}
+ {t:'首次交易且無財報的新客戶',why:'沒有交易紀錄也能評分：改看資本額、預收款與擔保',exp:'o',d:{id:'BUY-TH-901',country:'TH',industry:'電源模組',txCount:1,orderAmt:50000,member:'1y',founded:7,capital:60e6,finAvail:false,prepay:50,guar:'ins'}}
 ].map(s=>({...s,d:{...S0,asof:'2026-11-30',...s.d}}));
 
 /* ---------- 後台設定 ---------- */
@@ -619,15 +619,15 @@ function update(){
  $('#finYes').hidden=!x.finAvail;$('#finNoOld').hidden=x.finAvail||!old;$('#finNoNew').hidden=x.finAvail||old;
  $('#consBox').hidden=x.capAvail;
  const vis=$$('#f fieldset .wt');let i=0;vis.forEach(el=>{const fs=el.closest('fieldset');if(!fs.hidden)el.textContent=f1(r.dims[i++].base)});
- $('#ctype').innerHTML=old?`<b class="pill">舊客戶</b>累計交易 2 次以上，使用舊客戶評分表`:`<b class="pill">新客戶</b>累計交易未滿 2 次，使用新客戶評分表，不需要歷史付款資料`;
- if(blank(x.txCount))$('#ctype').innerHTML='請先填累計交易次數，系統會自動判斷新舊客戶。未填時先顯示新客戶表單。';
+ $('#ctype').innerHTML=old?`<b class="pill">舊客戶</b>第 3 次交易起，使用舊客戶評分表`:`<b class="pill">新客戶</b>第 1、2 次交易，使用新客戶評分表，不需要歷史付款資料`;
+ if(blank(x.txCount))$('#ctype').innerHTML='請先填本次是第幾次交易，系統會自動判斷新舊客戶。未填時先顯示新客戶表單。';
  $('#capCur').textContent=c.cur;
  const rg=REG[x.country];
  $('#capNote').innerHTML=!has?'選擇國別後，會列出該國的資本額查詢網站。':(x.capAvail&&r.capUsd>0?`約 ${money(r.capUsd,'美元')}${r.capx>0?`，為訂單的 ${f1(r.capx)} 倍`:'，請填訂單金額才能計算倍數'}。`:'')+`${c.n}公司可查：<a href="${rg[1]}" target="_blank" rel="noopener">${rg[0]}</a>`;
  $('#ctryBox').innerHTML=!has?'<p class="hint">選擇國別後自動帶入。</p>':`<p class="ctype"><b class="pill T-${r.tier}">${TIER[r.tier]}</b>${c.n}得 ${f1(r.dims[4].pts)}／${f1(r.dims[4].max)} 分</p>`+r.subs.filter(s=>s.dim===4).map(s=>`<div class="kv"><span>${s.name}</span><span>${s.raw}，${s.desc}</span></div>`).join('');
 
  if(wait){
-  const todo=[...(has?[]:['國別']),...(blank(x.txCount)?['累計交易次數']:[]),...(x.guar?[]:['擔保']),...r.missDims.map(d=>d.name),...r.miss.filter(m=>!r.missDims.some(d=>r.subs.some(s=>s.name===m&&DN[r.type][s.dim]===d.name)))];
+  const todo=[...(has?[]:['國別']),...(blank(x.txCount)?['第幾次交易']:[]),...(x.guar?[]:['擔保']),...r.missDims.map(d=>d.name),...r.miss.filter(m=>!r.missDims.some(d=>r.subs.some(s=>s.name===m&&DN[r.type][s.dim]===d.name)))];
   $('#report').innerHTML=`<div class="sheet"><div class="hero">${gauge(null)}<p class="verdict">填寫資料後自動評分</p><p class="tcri">選好國別、資料完整度達 60%，就會顯示分數與等級</p><div class="tags"><span class="tag">目前完整度 ${r.complete}%</span></div></div>${todo.length?`<h3 class="need-h">還缺這些</h3><ul class="act need">${todo.map(t=>`<li>${t}</li>`).join('')}</ul>`:''}</div>`;
   $('#mini').innerHTML=`<b>—</b><span>待評分，完整度 ${r.complete}%</span><span>看還缺什麼</span>`;
   $('#cmpTbl').parentElement.hidden=true;$('#cmpNote').textContent='請先在「評分試算」填好一個買家，或載入測試情境，這裡就會列出十國比較。';$('#cmpTbl').innerHTML='';
@@ -711,8 +711,8 @@ edge('資本額對訂單倍數',R.capx,' 倍',[[100,12],[99.9,7],[20,7],[19.9,0]
 edge('預收款比例',R.pre,'%',[[100,25],[50,25],[49.9,18],[30,18],[29.9,10],[10,10],[9.9,3],[0,0]]);
 edge('交易金額趨勢',R.trend,'%',[[-10,10],[-10.1,5],[-30,5],[-30.1,0]]);
 [[59.9,'E'],[60,'D'],[70,'C'],[80,'B'],[90,'A']].forEach(([t,e])=>chk('等級切換',`總分 ${t}`,e,gradeOf(t)));
-const J=SC[0].d,N=SC[5].d,P={...J,guar:'lc'},NP={...S0,country:'JP',txCount:0,orderAmt:1e4,member:'3y',founded:12,capital:161.5e6,cr:180,dr:40,om:9,guar:'lc'};
-chk('客戶分流','累計交易 1 次／2 次','新客戶／舊客戶',[1,2].map(t=>typeOf({txCount:t})==='old'?'舊客戶':'新客戶').join('／'));
+const J=SC[0].d,N=SC[5].d,P={...J,guar:'lc'},NP={...S0,country:'JP',txCount:1,orderAmt:1e4,member:'3y',founded:12,capital:161.5e6,cr:180,dr:40,om:9,guar:'lc'};
+chk('客戶分流','第 1 次／第 2 次／第 3 次交易','新客戶／新客戶／舊客戶',[1,2,3].map(t=>typeOf({txCount:t})==='old'?'舊客戶':'新客戶').join('／'));
 chk('滿分檢查','舊客戶各項皆最佳','100',f1(score(P).total));
 chk('滿分檢查','新客戶各項皆最佳','100',f1(score(NP).total));
 chk('新客戶','沒有任何歷史交易資料仍可評分','可評分',score(N).thin?'資料不足':'可評分');
@@ -749,7 +749,7 @@ const RT={
   ['四、擔保（30 分）',[['信用擔保','30','Standby L/C 或銀行保證 30｜符合輸出信保 20｜無 0']]],['五、國家風險（20 分）',CR(20)]]
 };
 $('#v-rules').innerHTML=`<h2 style="margin-top:0">先分新客戶、舊客戶</h2>
-<p>累計交易 2 次以上為舊客戶，未滿 2 次為新客戶。新客戶沒有歷史付款資料，所以改看資本額、預收款與擔保。以下皆為預設權重，可在「後台設定」調整。</p>
+<p>第 1、2 次交易為新客戶，第 3 次交易起為舊客戶。新客戶沒有歷史付款資料，所以改看資本額、預收款與擔保。以下皆為預設權重，可在「後台設定」調整。</p>
 ${Object.entries(RT).map(([t,g])=>`<h2>${t}評分表</h2>${g.map(([h,rows])=>`<h3>${h}</h3><div class="panel"><table class="stack"><thead><tr><th>子指標</th><th class="r">滿分</th><th>切點與給分</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r[0]}</td><td class="r num">${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody></table></div>`).join('')}`).join('')}
 <h2>國家風險怎麼算</h2>
 <p>原文件的「已開發／新興市場／戰亂或高通膨」三級，改用三項可查證的數據計算，讓同一級內的國家也分得出高低。原「產業景氣」5 分已移除，併入國家風險。得分比例 80% 以上為低風險國家，40% 以上為中度，其餘為高風險。</p>
