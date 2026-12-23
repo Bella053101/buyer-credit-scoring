@@ -252,7 +252,7 @@ header,main{max-width:1360px}
 </head>
 <body>
 <header>
-<h1>跨國買家信用評分系統</h1><p class="ver">新舊客戶分流評分，十國風險比較　<span class="num" id="ver">v3.1.0</span></p>
+<h1>跨國買家信用評分系統</h1><p class="ver">新舊客戶分流評分，十國風險比較　<span class="num" id="ver">v3.1.1</span></p>
 <nav role="tablist">
 <button role="tab" data-v="calc" aria-selected="true">評分試算</button>
 <button role="tab" data-v="cmp" aria-selected="false">跨國比較</button>
@@ -724,12 +724,12 @@ $('#cfgReset').onclick=()=>{CFG=fresh();save('cs-cfg3',CFG);fillCfg();update()};
 
 /* ---------- 表單 ---------- */
 const F=$('#f'),E=F.elements;
-const auto=new Set();let autoOff=false,autoB=null;
+const auto=new Set();let autoOff=false,autoB=null,demo=false;
 E.country.innerHTML='<option value="">請選擇國別</option>'+Object.entries(C0).map(([k,c])=>`<option value="${k}">${c.n}</option>`).join('');
 E.industry.innerHTML='<option value="">請選擇產業別</option>'+IND.map((v,i)=>`<option value="${v}">${i+1} ${v}</option>`).join('');
 $('#fpBox').innerHTML=FP.map(([n,d],i)=>`<label class="ck"><input type="checkbox" name="fp${i+1}"><span>${n}<small>${d}</small></span></label><input class="fu" name="fu${i+1}" type="url" placeholder="${n}的網址" aria-label="${n}的網址">`).join('')+'<label class="ck"><input type="checkbox" name="fp0"><span>以上皆查無<small>已查核，得 0 分</small></span></label>';
 const read=()=>{const o={};for(const el of E)if(el.name)o[el.name]=el.type==='checkbox'?el.checked:el.value;return o};
-const fill=o=>{for(const el of E){if(!el.name)continue;const v=o[el.name];if(el.type==='checkbox')el.checked=!!v;else el.value=v??''}$('#finSrc').hidden=true;auto.clear();autoOff=false;autoB=null;held=null;mock=MOCK.has(o.id);idKey=o.id?keyOf(o):'';capOpts();oldOpts(o.id);update()};
+const fill=o=>{for(const el of E){if(!el.name)continue;const v=o[el.name];if(el.type==='checkbox')el.checked=!!v;else el.value=v??''}$('#finSrc').hidden=true;auto.clear();autoOff=false;demo=false;autoB=null;held=null;mock=MOCK.has(o.id);idKey=o.id?keyOf(o):'';capOpts();oldOpts(o.id);update()};
 // 評完分的買家才占用流水號；同一張表單改了客戶類型或產業時，退回原本占用的號碼
 const seq=load('cs-seq2')||{};
 let idKey='',held=null,mock=false;
@@ -774,7 +774,10 @@ function update(){
  if(blank(x.txCount))$('#ctype').innerHTML='依交易次數自動判斷新舊客戶。';
  $('#capL').dataset.u=has?c.cur:'';
  for(const k of AK)E[k].classList.toggle('auto',auto.has(k));
- $('#autoNote').hidden=!auto.size;$('#autoNote span').textContent=`${x.name?`「${x.name}」不在模擬買家名單內。`:''}虛線框的 ${autoN()} 欄是系統補上的示範數字，不是${x.name?'這家公司的':''}真實資料，請改成實際數字。`;
+ // 填了公司名稱就視為真實買家，不自動補示範數字；要看示範需自行按下按鈕
+ const ask=!auto.size&&!mock&&old&&has&&!!x.name.trim()&&x.payAvail&&blank(x.dbt)&&blank(x.invTotal);
+ $('#autoNote').hidden=!auto.size&&!ask;$('#autoClr').textContent=ask?'帶入示範資料':'清除';
+ $('#autoNote span').textContent=ask?`「${x.name}」不在模擬買家名單內，請填入實際資料。完整度達 60% 後顯示評分。`:`虛線框的 ${autoN()} 欄是系統補上的示範數字，不是${x.name?`「${x.name}」的`:''}真實資料，請改成實際數字。`;
  const rg=REG[x.country];
  $('#capNote').innerHTML=!has?'選擇國別後顯示資本額查詢網站。':(x.capAvail&&r.capUsd>0?`約 ${money(r.capUsd,'美元')}${r.capx>0?`，為訂單的 ${f1(r.capx)} 倍`:'，請填訂單金額才能計算倍數'}。`:'')+`${c.n}公司可查：<a href="${rg[1]}" target="_blank" rel="noopener">${rg[0]}</a>`;
  $('#ctryBox').innerHTML=!has?'<p class="hint">選擇國別後自動帶入。</p>':`<p class="ctype"><b class="pill T-${r.tier}">${TIER[r.tier]}</b>${c.n}得 ${f1(r.dims[4].pts)}／${f1(r.dims[4].max)} 分</p>`+r.subs.filter(s=>s.dim===4).map(s=>`<div class="kv"><span>${s.name}</span><span>${s.raw}，${s.desc}</span></div>`).join('');
@@ -813,7 +816,7 @@ function update(){
  ${r.exp?`<div class="sheet"><h3>交易曝險<small>不影響信用分數</small></h3><div class="exg"><div>本次訂單<b class="num">${usd(r.exp.ord)}</b></div><div>已預收<b class="num">${blank(x.prepay)?'未填':f1(r.exp.pre)+'%'}</b></div><div class="hot">本次潛在損失<b class="num">${usd(r.exp.loss)}</b></div>${old?`<div>加上目前應收帳款<b class="num">${usd(r.exp.total)}</b></div>`:''}</div><p class="hint">${r.exp.guar}。</p></div>`:''}
  <div class="sheet"><div class="wh"><h3>各國評分比較</h3><div class="btns"><button class="btn ghost" id="toCmp" type="button">完整比較</button></div></div><div class="world" id="world"></div></div>
  ${r.exp?.review?`<div class="review" id="review" role="alert"><h3>系統提示：需轉人工審核</h3><p>${r.light==='g'?'買家信用良好，但本次交易曝險偏高。':'本次交易曝險偏高。'}若未收到貨款，最多損失 <b>${usd(r.exp.loss)}</b>。</p><ul>${r.exp.why.map(t=>`<li>${t}</li>`).join('')}</ul><p>建議提高預收比例、分批出貨、取得銀行擔保或投保輸出信用保險。</p></div>`:''}`;
- $('#mini').innerHTML=`<b class="num">${f1(r.total)}</b><span class="pill B-${r.light}" style="margin:0">${lampName(r)}</span><span>${r.exp?.review?'需人工審核':'看報告'}</span>`;
+ $('#mini').innerHTML=`<b class="num">${f1(r.total)}</b><span class="pill B-${r.light}" style="margin:0">${own?'示範　':''}${lampName(r)}</span><span>${r.exp?.review?'需人工審核':'看報告'}</span>`;
  const rv=$('.rvb');if(rv)rv.onclick=e=>{e.preventDefault();$('#review').scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
  $('#toCmp').onclick=()=>{show('cmp');scrollTo({top:0})};
  $('#copy').onclick=async e=>{
@@ -925,7 +928,7 @@ const autoDrop=()=>{for(const k of auto)E[k].value='';auto.clear()};
 function autoOld(){
  const x=read();
  if(autoOff||(mock&&!blank(x.dbt)))return;
- if(!x.country||typeOf(x)!=='old'){autoDrop();return update()}
+ if(!x.country||typeOf(x)!=='old'||(x.name.trim()&&!demo)){autoDrop();return update()}
  const pool=SIM.filter(d=>d.country===x.country&&typeOf(d)==='old'),fin=pool.filter(d=>d.finAvail&&d.invLate/d.invTotal<=.1&&d.orderAmt/d.avgOrder<=1.5),alt=pool.find(d=>!d.finAvail),b=fin[(autoB??=3+3*Object.values(seq).reduce((a,v)=>a+v,0))%fin.length];
  const mine=k=>!blank(x[k])&&!auto.has(k),put=(k,v)=>{if(mine(k))return+x[k];autoSet(k,v);return v},rd=v=>v>=1000?Math.round(v/100)*100:Math.round(v);
  const tx=+x.txCount;
@@ -941,10 +944,10 @@ function autoOld(){
  for(const k of ['trend','dbtDelta'])put(k,alt[k]);if(!mine('gaps'))autoSet('gaps',alt.gaps);
  update()}
 F.addEventListener('input',e=>{if(auto.delete(e.target.name))update()});
-F.addEventListener('change',e=>{if(['country','txCount','orderAmt','avgOrder','invTotal','arTotal','founded'].includes(e.target.name))autoOld()});
-$('#autoClr').onclick=()=>{autoDrop();autoOff=true;update()};
+F.addEventListener('change',e=>{if(['name','country','txCount','orderAmt','avgOrder','invTotal','arTotal','founded'].includes(e.target.name))autoOld()});
+$('#autoClr').onclick=()=>{if(auto.size){autoDrop();autoOff=true;demo=false;return update()}autoOff=false;demo=true;autoOld()};
 const autoN=()=>{const h=E.finAvail.checked?['trend','gaps','dbtDelta']:['cr','dr','om','omPrev'];return[...auto].filter(k=>!h.includes(k)).length};
-const simTag=x=>mock?'模擬資料':auto.size&&typeOf(x)==='old'?`${autoN()} 欄為模擬資料`:'';
+const simTag=x=>mock?'模擬資料':auto.size&&typeOf(x)==='old'?`示範評分，${autoN()} 欄為模擬資料`:'';
 
 /* ---------- 可搜尋的下拉選單 ----------
    原本的 select 仍負責存值，這裡只換掉選取畫面 */
