@@ -240,7 +240,7 @@ header,main{max-width:1360px}
 </head>
 <body>
 <header>
-<h1>跨國買家信用評分系統</h1><p class="ver">新舊客戶分流評分，十國風險比較　<span class="num" id="ver">v3.0.1</span></p>
+<h1>跨國買家信用評分系統</h1><p class="ver">新舊客戶分流評分，十國風險比較　<span class="num" id="ver">v3.0.2</span></p>
 <nav role="tablist">
 <button role="tab" data-v="calc" aria-selected="true">評分試算</button>
 <button role="tab" data-v="cmp" aria-selected="false">跨國比較</button>
@@ -261,7 +261,7 @@ header,main{max-width:1360px}
 <div class="steps"><button type="button" data-m="form" aria-pressed="true">填寫資料</button><button type="button" data-m="report" aria-pressed="false">信用報告</button></div>
 <form id="f" autocomplete="off">
 <fieldset><legend>買家基本資料</legend><div class="fs">
-<label class="w">選擇舊客戶，自動帶入全部資料<select id="oldPick"></select></label>
+<label class="w">選擇舊客戶<select id="oldPick"></select></label>
 <label>買家 ID<input name="id" readonly placeholder="自動產生"></label>
 <label>公司名稱<input name="name"></label>
 <label>國別<select name="country"></select></label>
@@ -271,10 +271,10 @@ header,main{max-width:1360px}
 <label data-u="%">本次預收比例<input name="prepay" type="number" min="0" max="100"></label>
 <label data-for="old" data-u="USD">歷史平均單筆金額<input name="avgOrder" type="number" min="0"></label>
 <label>資料基準日<input name="asof" type="date"></label>
-</div><p class="ctype" id="ctype" role="status"></p><div class="auton" id="autoNote" role="status" hidden><span></span><button type="button" class="chip" id="autoClr">清除，自己填</button></div></fieldset>
+</div><p class="ctype" id="ctype" role="status"></p><div class="auton" id="autoNote" role="status" hidden><span></span><button type="button" class="chip" id="autoClr">清除</button></div></fieldset>
 
 <fieldset data-for="old"><legend><i>1</i>歷史交易 <small><span class="wt num"></span> 分</small></legend>
-<label class="ck"><input type="checkbox" name="payAvail"><span>有歷史交易資料<small>關閉時，權重自動分給其他構面</small></span></label>
+<label class="ck"><input type="checkbox" name="payAvail"><span>有歷史交易資料<small>沒有資料時請關閉</small></span></label>
 <div class="fs" data-box="payAvail">
 <label data-u="天">平均逾期天數<input name="dbt" type="number" min="0" step="0.1"></label>
 <label>近 12 月總交易筆數<input name="invTotal" type="number" min="0"></label>
@@ -285,22 +285,22 @@ header,main{max-width:1360px}
 </div></fieldset>
 
 <fieldset data-for="new"><legend><i>1</i>信用佐證 <small><span class="wt num"></span> 分</small></legend>
-<label class="ck"><input type="checkbox" name="memAvail"><span>已查核公開足跡<small>關閉時，權重自動分給其他構面</small></span></label>
-<div data-box="memAvail"><p class="hint" style="margin:0 0 8px">查得到幾種就給幾種的分數，同一種查到多筆只算 1 種。買家口頭告知或只給截圖的不算。</p>
+<label class="ck"><input type="checkbox" name="memAvail"><span>已查核公開足跡<small>沒有資料時請關閉</small></span></label>
+<div data-box="memAvail"><p class="hint" style="margin:0 0 8px">依查到的種類給分，同一種只算 1 種。買家自行提供的截圖或說明不列入。</p>
 <div id="fpBox"></div>
 <div class="fs"><label>查核日期<input name="fpDate" type="date"></label></div>
 <p class="hint" id="fpNote"></p></div>
 </fieldset>
 
 <fieldset><legend><i>2</i>經營穩定度 <small><span class="wt num"></span> 分</small></legend>
-<label class="ck"><input type="checkbox" name="stabAvail"><span>有公司經營資料<small>關閉時，權重自動分給其他構面</small></span></label>
+<label class="ck"><input type="checkbox" name="stabAvail"><span>有公司經營資料<small>沒有資料時請關閉</small></span></label>
 <div class="fs" data-box="stabAvail">
 <label data-u="年">公司成立年數<input name="founded" type="number" min="0" step="0.5"></label>
 <label data-for="old" data-u="年">與本公司合作年資<input name="tenure" type="number" min="0" step="0.5"></label>
-<label data-for="old" class="w">近 12 個月重大異動與負面訊息<select name="event"><option value="">未填</option><option value="none">無重大異動，也無負面訊息</option><option value="minor">有，但已查明不影響營運與付款</option><option value="bad">有未釐清的重大異動或重大負面訊息</option></select><small>異動：負責人、股權、登記地址、收款帳戶。負面訊息：訴訟、停工、大幅裁員、退票等</small></label>
+<label data-for="old" class="w">近 12 個月重大異動與負面訊息<select name="event"><option value="">未填</option><option value="none">無重大異動，也無負面訊息</option><option value="minor">有，但已查明不影響營運與付款</option><option value="bad">有未釐清的重大異動或重大負面訊息</option></select><small>異動包含負責人、股權、登記地址、收款帳戶；負面訊息包含訴訟、停工、大幅裁員、退票</small></label>
 </div>
 <div data-for="new"><div class="sep"></div>
-<label class="ck"><input type="checkbox" name="capAvail"><span>查得到資本額<small>關閉時改看基本資料一致性，最高得一半分數</small></span></label>
+<label class="ck"><input type="checkbox" name="capAvail"><span>查得到資本額<small>查不到時請關閉，改填基本資料一致性</small></span></label>
 <div class="fs" data-box="capAvail">
 <label class="w"><span id="capPickL">搜尋公司，從公開資料帶入</span><input id="capPick" list="capList" placeholder="輸入公司名稱或代號"></label><datalist id="capList"></datalist>
 <label id="capL" data-u="TWD">實收資本額<input name="capital" type="number" min="0"></label>
@@ -310,7 +310,7 @@ header,main{max-width:1360px}
 </div></fieldset>
 
 <fieldset><legend><i>3</i>財務體質 <small><span class="wt num"></span> 分</small></legend>
-<label class="ck"><input type="checkbox" name="finAvail"><span>有財報<small>關閉時改用無財報的替代指標</small></span></label>
+<label class="ck"><input type="checkbox" name="finAvail"><span>有財報<small>沒有財報時請關閉</small></span></label>
 <button type="button" class="btn ghost" id="finOpen" style="width:100%;margin-bottom:12px">上傳財報，自動計算比率</button><p class="hint" id="finSrc" style="margin:0 0 12px" hidden></p>
 <div id="finYes"><div class="fs">
 <label data-u="%">流動比率<input name="cr" type="number" step="0.1"></label>
@@ -324,7 +324,7 @@ header,main{max-width:1360px}
 <label class="w" data-u="天">近 6 月平均逾期天數較前 6 月增加<input name="dbtDelta" type="number" step="0.1"></label>
 </div>
 <div class="fs" id="finNoNew">
-<p class="hint w" style="margin:0">依「買家基本資料」填的預收比例計分，不收請填 0。</p>
+<p class="hint w" style="margin:0">以上方填寫的預收比例計分。</p>
 </div></fieldset>
 
 <fieldset><legend><i>4</i>擔保 <small><span class="wt num"></span> 分</small></legend><div class="fs">
@@ -344,7 +344,7 @@ header,main{max-width:1360px}
 <div class="fs" data-for="old">
 <label data-u="天">最長逾期帳齡<input name="maxAging" type="number" min="0"></label>
 <label data-u="USD">其中逾期超過 90 天金額<input name="ar90" type="number" min="0"></label>
-<label class="w" data-u="USD">逾期超過 90 天的紅線金額門檻，填 0 代表有就觸發<input name="koThr" type="number" min="0"></label>
+<label class="w" data-u="USD">逾期超過 90 天的紅線金額門檻<input name="koThr" type="number" min="0"></label>
 <label data-u="USD">核准額度<input name="limit" type="number" min="0"></label>
 <label data-u="USD">已用額度，含本次訂單<input name="used" type="number" min="0"></label>
 </div>
@@ -356,8 +356,8 @@ header,main{max-width:1360px}
 </section>
 
 <section class="view" id="v-cmp">
-<h2 class="h">同一個買家，換個國家會差多少？</h2>
-<p class="sub">其他條件完全不變，只換國別。買家資料取自「評分試算」目前填的內容。</p>
+<h2 class="h">跨國比較</h2>
+<p class="sub">以「評分試算」的買家為準，只變更國別。</p>
 <p class="hint" id="cmpNote"></p>
 <div class="panel scroll"><table class="stack" id="cmpTbl"></table></div>
 <p class="note" id="cmpSrc"></p>
@@ -365,7 +365,7 @@ header,main{max-width:1360px}
 
 <section class="view" id="v-sim">
 <h2 class="h">模擬買家</h2>
-<p class="sub">真實買家的付款與財務資料不公開，這裡用電腦產生的模擬資料補足，每國 12 位，舊客戶的交易次數平均分布在 5 到 100 次。公司名稱與數字都是虛構的，如有雷同純屬巧合。</p>
+<p class="sub">以下皆為模擬資料，公司名稱與數字均為虛構。每國 12 位，舊客戶交易次數為 5 到 100 次。</p>
 <div class="btns" style="margin:0;justify-content:flex-start"><button type="button" class="btn " data-xls>匯出 Excel</button></div>
 <div class="gsum" id="simSum"></div>
 <div class="fs" style="margin:16px 0"><label>國家<select id="simF"></select></label><label>客戶類型<select id="simT"><option value="">全部</option><option value="old">舊客戶</option><option value="new">新客戶</option></select></label><label>產業別<select id="simI"></select></label><label>等級<select id="simG"><option value="">全部</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option></select></label></div>
@@ -376,10 +376,10 @@ header,main{max-width:1360px}
 
 <section class="view" id="v-oecd">
 <h2 class="h">國家風險評分對照表</h2>
-<p class="sub">依 OECD 國家風險分類的「現行」欄位計分，以買家公司登記所在國為準。每低一級減 3 分，1–2 級、3–4 級各併為一級。</p>
+<p class="sub">依 OECD 現行分類計分，以買家公司登記國為準。</p>
 <div class="panel scroll"><table class="stack"><thead><tr><th>OECD 分類</th><th class="r">得分</th><th>國家數</th><th>例子</th></tr></thead><tbody id="ocMap"></tbody></table></div>
 <h2 class="h">完整名單</h2>
-<p class="sub">2026 年 10 月 16 日版，共 201 國。評分選單目前只開放其中 10 國。</p>
+<p class="sub">2026 年 10 月 16 日版，共 201 國。</p>
 <div class="btns" style="margin:0 0 16px"><a class="btn ghost lk" href="docs/cre-crc-current-english.pdf" target="_blank" rel="noopener">開啟 OECD 原始 PDF</a><a class="btn ghost lk" href="https://www.oecd.org/en/topics/country-risk-classification.html" target="_blank" rel="noopener">OECD 官方網頁</a></div>
 <div class="fs" style="margin:14px 0"><label>搜尋國家<input id="ocQ" placeholder="中文、英文或代碼"></label><label>得分<select id="ocF"></select></label></div>
 <p class="hint" id="ocCnt" role="status" style="margin:0 0 10px"></p>
@@ -388,22 +388,22 @@ header,main{max-width:1360px}
 </section>
 
 <section class="view" id="v-cap">
-<h2 class="h">各國資本額：公開資料在哪裡查</h2>
-<p class="sub">十個國家都以政府或主管機關的公開來源優先。</p>
+<h2 class="h">各國資本額查詢</h2>
+<p class="sub">以政府及主管機關的公開資料為主。</p>
 <div class="regs" id="regTbl"></div>
 <h2 class="h">已收錄的公司資本額</h2>
-<p class="sub">可在「評分試算」的新客戶表單直接搜尋帶入。台灣為全部上市公司，美國為主要電子科技公司，其餘國家目前各一家示範。</p>
+<p class="sub">台灣為全部上市公司，美國為主要電子科技公司，其餘國家各一家。</p>
 <div class="fs" style="margin:14px 0"><label>國家<select id="capF"></select></label><label>搜尋公司<input id="capQ" placeholder="名稱或代號"></label></div>
 <p class="hint" id="capCnt"></p>
 <div class="panel scroll"><table class="stack" id="capTbl"></table></div>
-<p class="note"><b>使用前請注意：</b>各國「資本額」的意義不同。印度、美國的面額股本通常很小，跟公司規模沒有關係；美國因此改列股本加資本公積。直接拿資本額跨國比大小會失真，建議搭配財報一起看。</p>
+<p class="note">註：各國資本額定義不同。印度與美國的面額股本通常很小，不宜直接跨國比較；美國改列股本加資本公積。</p>
 </section>
 
 <section class="view" id="v-test">
 <h2 class="h">六類測試情境</h2>
-<p class="sub">六種授信實務最常遇到的買家，每列皆為模擬資料。用途有兩個：示範系統如何判斷，以及檢查改版後結果是否仍符合預期。</p>
+<p class="sub">六種常見的買家情況，皆為模擬資料。</p>
 <div class="panel scroll"><table class="stack" id="scenTbl"></table></div>
-<h2 class="h">邊界值與機制驗證</h2>
+<h2 class="h">系統檢核</h2>
 <p class="sub" id="testSum"></p>
 <div class="panel scroll"><table class="stack" id="bTbl"></table></div>
 </section>
@@ -412,16 +412,16 @@ header,main{max-width:1360px}
 
 <section class="view" id="v-admin">
 <h2 class="h">後台設定</h2>
-<p class="sub">調整後立即套用在「評分試算」與「跨國比較」，只存在這台裝置的瀏覽器。「測試集與驗證」固定用預設值。</p>
+<p class="sub">設定儲存在此瀏覽器，調整後立即生效。</p>
 <div class="btns" style="margin:16px 0 0"><button type="button" class="btn ghost" data-xls>匯出 Excel</button></div>
-<p class="hint">含公司資料、評分結果、等級統計、OECD 名單與評分細則，可直接放進書面報告。評分依目前的後台設定計算。</p>
+<p class="hint">匯出模擬買家資料與評分結果，依目前設定計算。</p>
 <form id="cfg" autocomplete="off" style="margin-top:18px">
 <fieldset><legend>舊客戶構面權重 <small>預設 35／10／25／15／15</small></legend><div class="fs" id="wOld"></div><p class="hint" id="sOld"></p></fieldset>
 <fieldset><legend>新客戶構面權重 <small>預設 10／20／25／30／15</small></legend><div class="fs" id="wNew"></div><p class="hint" id="sNew"></p></fieldset>
-<fieldset><legend>資料完整度 <small>不足時不得列為綠燈</small></legend>
-<div class="fs"><label data-u="%">低於多少就提醒，並且不給綠燈<input name="minC" type="number" min="60" max="100"></label></div></fieldset>
+<fieldset><legend>資料完整度 <small>未達標準不列綠燈</small></legend>
+<div class="fs"><label data-u="%">最低標準<input name="minC" type="number" min="60" max="100"></label></div></fieldset>
 <fieldset><legend>交易曝險與人工審核 <small>不影響信用分數</small></legend>
-<p class="hint" style="margin:0 0 12px">符合任一條件，系統就會提示「需轉人工審核」。</p>
+<p class="hint" style="margin:0 0 12px">符合任一條件即提示轉人工審核。</p>
 <div class="fs">
 <label data-u="倍">曝險偏高：訂單超過歷史平均<input name="m1" type="number" min="1" step="0.1"></label>
 <label data-u="倍">曝險高：訂單超過歷史平均<input name="m2" type="number" min="1" step="0.1"></label>
@@ -430,11 +430,11 @@ header,main{max-width:1360px}
 <label data-u="USD">訂單金額達，填 0 代表不啟用<input name="amt" type="number" min="0"></label>
 </div></fieldset>
 <fieldset><legend>國家規則</legend>
-<label class="ck"><input type="checkbox" name="twHome"><span>台灣買家視為境內交易，國家風險給滿分<small>關閉時依 OECD 分類，台灣為 2 級，得 12 分</small></span></label>
+<label class="ck"><input type="checkbox" name="twHome"><span>台灣買家視為境內交易，國家風險給滿分<small>關閉時依 OECD 分類計 12 分</small></span></label>
 </fieldset>
 <fieldset><legend>個別欄位空白時</legend>
-<label>處理方式<select name="blank"><option value="skip">排除該指標並調整權重</option><option value="zero">保守以 0 分計</option></select></label></fieldset>
-<fieldset><legend>十國參數 <small>數據更新時在這裡改</small></legend>
+<label>處理方式<select name="blank"><option value="skip">排除該指標並調整權重</option><option value="zero">以 0 分計</option></select></label></fieldset>
+<fieldset><legend>十國參數</legend>
 <div class="scroll"><table class="ctry" id="cTbl"></table></div></fieldset>
 <div class="btns"><button type="button" class="btn ghost" id="cfgReset">恢復預設值</button></div>
 </form>
@@ -445,9 +445,9 @@ header,main{max-width:1360px}
 <dialog id="finDlg" aria-labelledby="finT">
 <form method="dialog" id="finF" autocomplete="off">
 <h2 class="h" id="finT" style="margin-top:0">上傳財報，自動計算比率</h2>
-<p class="sub">選擇資產負債表與損益表，可以是同一個檔案或分開兩個。支援 .xlsx、.csv 與可選取文字的 PDF。檔案只在你的瀏覽器裡讀取，不會上傳到任何地方。</p>
+<p class="sub">請選擇資產負債表與損益表，支援 .xlsx、.csv 及文字型 PDF。檔案不會上傳。</p>
 <div class="btns" style="margin:0 0 8px"><label class="btn lk fup">選擇檔案<input type="file" id="finUp" accept=".xlsx,.csv,.pdf" multiple></label><a class="btn ghost lk" href="docs/sample-financial-statement.xlsx" download>下載範例財報</a></div>
-<p class="hint" id="finMsg" role="status" style="margin:0 0 12px">沒有檔案也可以直接在下面輸入金額。幣別與單位不影響比率，同一張表一致即可。</p>
+<p class="hint" id="finMsg" role="status" style="margin:0 0 12px">也可直接輸入金額，單位一致即可。</p>
 <table class="fint"><thead><tr><th>科目</th><th>本期</th><th>上期</th></tr></thead><tbody id="finTb"></tbody></table>
 <div class="exg" id="finOut" style="margin:16px 0"></div>
 <p class="hint" id="finWarn" style="margin:0 0 14px"></p>
@@ -466,7 +466,7 @@ const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 /* ---------- 國家資料 ----------
    OECD：官方出口信用國家風險分類，2026-10-16 版全部 201 國。欄位：代碼|中文|英文|前次|現行|註記
    fx：1 美元兌當地貨幣，2026-12-18（台幣為 12-22） */
-const OECD=`AFG|阿富汗|Afghanistan|7|7|;ALB|阿爾巴尼亞|Albania|4|4|;DZA|阿爾及利亞|Algeria|5|5|;AND|安道爾|Andorra|-|-|8;AGO|安哥拉|Angola|6|6|;ATG|安地卡及巴布達|Antigua and Barbuda|7|7|9;ARG|阿根廷|Argentina|7|7|;ARM|亞美尼亞|Armenia|5|5|;ABW|阿魯巴|Aruba|4|4|;AUS|澳洲|Australia|-|-|6;AUT|奧地利|Austria|-|-|67;AZE|亞塞拜然|Azerbaijan|4|4|;BHS|巴哈馬|Bahamas|4|4|;BHR|巴林|Bahrain|6|6|;BGD|孟加拉|Bangladesh|6|6|;BRB|巴貝多|Barbados|-|-|5;BLR|白俄羅斯|Belarus|7|7|;BEL|比利時|Belgium|-|-|67;BLZ|貝里斯|Belize|-|-|5;BEN|貝南|Benin|6|6|9;BTN|不丹|Bhutan|6|6|;BOL|玻利維亞|Bolivia|7|7|;BIH|波士尼亞與赫塞哥維納|Bosnia and Herzegovina|6|6|;BWA|波札那|Botswana|3|3|;BRA|巴西|Brazil|4|4|;BRN|汶萊|Brunei Darussalam|-|-|5;BGR|保加利亞|Bulgaria|2|2|;BFA|布吉納法索|Burkina Faso|7|7|9;BDI|蒲隆地|Burundi|7|7|;CPV|維德角|Cabo Verde|5|5|;KHM|柬埔寨|Cambodia|6|6|;CMR|喀麥隆|Cameroon|6|7|9;CAN|加拿大|Canada|-|-|6;CAF|中非|Central African Republic|7|7|9;TCD|查德|Chad|7|7|9;CHL|智利|Chile|-|-|6;CHN|中國|China (People's Republic of)|2|2|;COL|哥倫比亞|Colombia|4|4|;COM|葛摩|Comoros|-|-|5;COG|剛果共和國|Congo|7|7|9;CRI|哥斯大黎加|Costa Rica|3|3|;CIV|象牙海岸|Côte d'Ivoire|5|5|9;HRV|克羅埃西亞|Croatia|-|-|7;CUB|古巴|Cuba|7|7|;CUW|古拉索|Curaçao|5|5|;CYP|賽普勒斯|Cyprus|-|-|27;CZE|捷克|Czechia|-|-|6;PRK|北韓|Democratic People's Republic of Korea|7|7|;COD|剛果民主共和國|Democratic Republic of the Congo|7|7|;DNK|丹麥|Denmark|-|-|6;DJI|吉布地|Djibouti|7|7|;DMA|多米尼克|Dominica|-|-|5;DOM|多明尼加|Dominican Republic|4|4|;ECU|厄瓜多|Ecuador|6|6|;EGY|埃及|Egypt|6|6|;SLV|薩爾瓦多|El Salvador|6|6|9;GNQ|赤道幾內亞|Equatorial Guinea|7|7|9;ERI|厄利垂亞|Eritrea|7|7|;EST|愛沙尼亞|Estonia|-|-|67;SWZ|史瓦帝尼|Eswatini|6|6|;ETH|衣索比亞|Ethiopia|7|7|;FJI|斐濟|Fiji|5|5|;FIN|芬蘭|Finland|-|-|67;FRA|法國|France|-|-|67;GAB|加彭|Gabon|7|7|9;GMB|甘比亞|Gambia|7|7|;GEO|喬治亞|Georgia|5|5|;DEU|德國|Germany|-|-|67;GHA|迦納|Ghana|7|7|;GRC|希臘|Greece|-|-|67;GRD|格瑞那達|Grenada|-|-|5;GTM|瓜地馬拉|Guatemala|4|4|;GIN|幾內亞|Guinea|7|6|;GNB|幾內亞比索|Guinea-Bissau|7|7|9;GUY|蓋亞那|Guyana|5|4|;HTI|海地|Haiti|7|7|;HND|宏都拉斯|Honduras|5|5|;HKG|香港|Hong Kong (China)|2|2|;HUN|匈牙利|Hungary|-|-|6;ISL|冰島|Iceland|-|-|6;IND|印度|India|3|3|;IDN|印尼|Indonesia|3|3|;IRN|伊朗|Iran|7|7|;IRQ|伊拉克|Iraq|7|7|;IRL|愛爾蘭|Ireland|-|-|67;ISR|以色列|Israel|-|-|36;ITA|義大利|Italy|-|-|67;JAM|牙買加|Jamaica|5|5|;JPN|日本|Japan|-|-|6;JOR|約旦|Jordan|5|5|;KAZ|哈薩克|Kazakhstan|5|5|;KEN|肯亞|Kenya|7|7|;KIR|吉里巴斯|Kiribati|-|-|5;KOR|南韓|Korea|-|-|6;XKV|科索沃|Kosovo|6|6|4;KWT|科威特|Kuwait|2|2|;KGZ|吉爾吉斯|Kyrgyzstan|7|7|;LAO|寮國|Lao People's Democratic Republic|7|7|;LVA|拉脫維亞|Latvia|-|-|67;LBN|黎巴嫩|Lebanon|7|7|;LSO|賴索托|Lesotho|6|6|;LBR|賴比瑞亞|Liberia|7|7|;LBY|利比亞|Libya|7|7|;LIE|列支敦斯登|Liechtenstein|-|-|5;LTU|立陶宛|Lithuania|-|-|67;LUX|盧森堡|Luxembourg|-|-|67;MAC|澳門|Macau (China)|-|-|5;MDG|馬達加斯加|Madagascar|7|7|;MWI|馬拉威|Malawi|7|7|;MYS|馬來西亞|Malaysia|2|2|;MDV|馬爾地夫|Maldives|7|7|;MLI|馬利|Mali|7|7|9;MLT|馬爾他|Malta|-|-|7;MHL|馬紹爾群島|Marshall Islands|-|-|5;MRT|茅利塔尼亞|Mauritania|6|6|;MUS|模里西斯|Mauritius|3|3|;MEX|墨西哥|Mexico|3|3|;FSM|密克羅尼西亞|Micronesia|-|-|5;MDA|摩爾多瓦|Moldova|6|6|;MCO|摩納哥|Monaco|-|-|8;MNG|蒙古|Mongolia|6|6|;MNE|蒙特內哥羅|Montenegro|6|6|;MAR|摩洛哥|Morocco|3|3|;MOZ|莫三比克|Mozambique|7|7|;MMR|緬甸|Myanmar|7|7|;NAM|納米比亞|Namibia|5|5|;NRU|諾魯|Nauru|-|-|5;NPL|尼泊爾|Nepal|6|6|;NLD|荷蘭|Netherlands|-|-|67;NZL|紐西蘭|New Zealand|-|-|6;NIC|尼加拉瓜|Nicaragua|7|7|;NER|尼日|Niger|7|7|9;NGA|奈及利亞|Nigeria|6|6|;MKD|北馬其頓|Northern Macedonia|5|5|;NOR|挪威|Norway|-|-|6;OMN|阿曼|Oman|3|3|;PAK|巴基斯坦|Pakistan|7|7|;PLW|帛琉|Palau|-|-|5;PAN|巴拿馬|Panama|4|4|9;PNG|巴布亞紐幾內亞|Papua New Guinea|6|6|;PRY|巴拉圭|Paraguay|4|4|;PER|秘魯|Peru|3|3|;PHL|菲律賓|Philippines|3|3|;POL|波蘭|Poland|-|-|6;PRT|葡萄牙|Portugal|-|-|67;QAT|卡達|Qatar|2|2|;ROU|羅馬尼亞|Romania|3|3|;RUS|俄羅斯|Russia|7|7|;RWA|盧安達|Rwanda|6|6|;KNA|聖克里斯多福及尼維斯|Saint Kitts and Nevis|-|-|5;LCA|聖露西亞|Saint Lucia|-|-|5;VCT|聖文森及格瑞那丁|Saint Vincent and the Grenadines|-|-|5;WSM|薩摩亞|Samoa|-|-|5;SMR|聖馬利諾|San Marino|-|-|8;STP|聖多美普林西比|Sao Tome and Principe|-|-|5;SAU|沙烏地阿拉伯|Saudi Arabia|2|2|;SEN|塞內加爾|Senegal|7|7|9;SRB|塞爾維亞|Serbia|4|4|;SYC|賽席爾|Seychelles|-|-|5;SLE|獅子山|Sierra Leone|7|7|;SGP|新加坡|Singapore|0|0|;SXM|荷屬聖馬丁|Sint Maarten|-|-|5;SVK|斯洛伐克|Slovak Republic|-|-|67;SVN|斯洛維尼亞|Slovenia|-|-|67;SLB|索羅門群島|Solomon Islands|-|-|5;SOM|索馬利亞|Somalia|7|7|;ZAF|南非|South Africa|4|4|;SSD|南蘇丹|South Sudan|7|7|;ESP|西班牙|Spain|-|-|67;LKA|斯里蘭卡|Sri Lanka|7|7|;SDN|蘇丹|Sudan|7|7|;SUR|蘇利南|Suriname|7|7|;SWE|瑞典|Sweden|-|-|6;CHE|瑞士|Switzerland|-|-|6;SYR|敘利亞|Syrian Arab Republic|7|7|;TWN|台灣|Chinese Taipei|2|2|;TJK|塔吉克|Tajikistan|7|7|;TZA|坦尚尼亞|Tanzania|6|6|;THA|泰國|Thailand|3|3|;TLS|東帝汶|Timor-Leste|6|6|;TGO|多哥|Togo|6|6|9;TON|東加|Tonga|-|-|5;TTO|千里達及托巴哥|Trinidad and Tobago|3|3|;TUN|突尼西亞|Tunisia|7|7|;TUR|土耳其|Türkiye|5|5|;TKM|土庫曼|Turkmenistan|7|7|;TUV|吐瓦魯|Tuvalu|-|-|5;UGA|烏干達|Uganda|6|6|;UKR|烏克蘭|Ukraine|7|7|;ARE|阿聯|United Arab Emirates|2|2|;GBR|英國|United Kingdom|-|-|6;USA|美國|United States|-|-|6;URY|烏拉圭|Uruguay|3|3|;UZB|烏茲別克|Uzbekistan|5|5|;VUT|萬那杜|Vanuatu|-|-|5;VEN|委內瑞拉|Venezuela|7|7|;VNM|越南|Viet Nam|3|3|;PSE|巴勒斯坦（約旦河西岸與加薩）|West Bank and Gaza|7|7|;YEM|葉門|Yemen|7|7|;ZMB|尚比亞|Zambia|7|7|;ZWE|辛巴威|Zimbabwe|7|7|`.split(';').map(r=>{const [k,n,en,prev,cur,note]=r.split('|');
+const OECD=`AFG|阿富汗|Afghanistan|7|7|;ALB|阿爾巴尼亞|Albania|4|4|;DZA|阿爾及利亞|Algeria|5|5|;AND|安道爾|Andorra|-|-|8;AGO|安哥拉|Angola|6|6|;ATG|安地卡及巴布達|Antigua and Barbuda|7|7|9;ARG|阿根廷|Argentina|7|7|;ARM|亞美尼亞|Armenia|5|5|;ABW|阿魯巴|Aruba|4|4|;AUS|澳洲|Australia|-|-|6;AUT|奧地利|Austria|-|-|67;AZE|亞塞拜然|Azerbaijan|4|4|;BHS|巴哈馬|Bahamas|4|4|;BHR|巴林|Bahrain|6|6|;BGD|孟加拉|Bangladesh|6|6|;BRB|巴貝多|Barbados|-|-|5;BLR|白俄羅斯|Belarus|7|7|;BEL|比利時|Belgium|-|-|67;BLZ|貝里斯|Belize|-|-|5;BEN|貝南|Benin|6|6|9;BTN|不丹|Bhutan|6|6|;BOL|玻利維亞|Bolivia|7|7|;BIH|波士尼亞與赫塞哥維納|Bosnia and Herzegovina|6|6|;BWA|波札那|Botswana|3|3|;BRA|巴西|Brazil|4|4|;BRN|汶萊|Brunei Darussalam|-|-|5;BGR|保加利亞|Bulgaria|2|2|;BFA|布吉納法索|Burkina Faso|7|7|9;BDI|蒲隆地|Burundi|7|7|;CPV|維德角|Cabo Verde|5|5|;KHM|柬埔寨|Cambodia|6|6|;CMR|喀麥隆|Cameroon|6|7|9;CAN|加拿大|Canada|-|-|6;CAF|中非|Central African Republic|7|7|9;TCD|查德|Chad|7|7|9;CHL|智利|Chile|-|-|6;CHN|中國|China (People's Republic of)|2|2|;COL|哥倫比亞|Colombia|4|4|;COM|葛摩|Comoros|-|-|5;COG|剛果共和國|Congo|7|7|9;CRI|哥斯大黎加|Costa Rica|3|3|;CIV|象牙海岸|Côte d'Ivoire|5|5|9;HRV|克羅埃西亞|Croatia|-|-|7;CUB|古巴|Cuba|7|7|;CUW|古拉索|Curaçao|5|5|;CYP|賽普勒斯|Cyprus|-|-|27;CZE|捷克|Czechia|-|-|6;PRK|北韓|Democratic People's Republic of Korea|7|7|;COD|剛果民主共和國|Democratic Republic of the Congo|7|7|;DNK|丹麥|Denmark|-|-|6;DJI|吉布地|Djibouti|7|7|;DMA|多米尼克|Dominica|-|-|5;DOM|多明尼加|Dominican Republic|4|4|;ECU|厄瓜多|Ecuador|6|6|;EGY|埃及|Egypt|6|6|;SLV|薩爾瓦多|El Salvador|6|6|9;GNQ|赤道幾內亞|Equatorial Guinea|7|7|9;ERI|厄利垂亞|Eritrea|7|7|;EST|愛沙尼亞|Estonia|-|-|67;SWZ|史瓦帝尼|Eswatini|6|6|;ETH|衣索比亞|Ethiopia|7|7|;FJI|斐濟|Fiji|5|5|;FIN|芬蘭|Finland|-|-|67;FRA|法國|France|-|-|67;GAB|加彭|Gabon|7|7|9;GMB|甘比亞|Gambia|7|7|;GEO|喬治亞|Georgia|5|5|;DEU|德國|Germany|-|-|67;GHA|迦納|Ghana|7|7|;GRC|希臘|Greece|-|-|67;GRD|格瑞那達|Grenada|-|-|5;GTM|瓜地馬拉|Guatemala|4|4|;GIN|幾內亞|Guinea|7|6|;GNB|幾內亞比索|Guinea-Bissau|7|7|9;GUY|蓋亞那|Guyana|5|4|;HTI|海地|Haiti|7|7|;HND|宏都拉斯|Honduras|5|5|;HKG|香港|Hong Kong (China)|2|2|;HUN|匈牙利|Hungary|-|-|6;ISL|冰島|Iceland|-|-|6;IND|印度|India|3|3|;IDN|印尼|Indonesia|3|3|;IRN|伊朗|Iran|7|7|;IRQ|伊拉克|Iraq|7|7|;IRL|愛爾蘭|Ireland|-|-|67;ISR|以色列|Israel|-|-|36;ITA|義大利|Italy|-|-|67;JAM|牙買加|Jamaica|5|5|;JPN|日本|Japan|-|-|6;JOR|約旦|Jordan|5|5|;KAZ|哈薩克|Kazakhstan|5|5|;KEN|肯亞|Kenya|7|7|;KIR|吉里巴斯|Kiribati|-|-|5;KOR|南韓|Korea|-|-|6;XKV|科索沃|Kosovo|6|6|4;KWT|科威特|Kuwait|2|2|;KGZ|吉爾吉斯|Kyrgyzstan|7|7|;LAO|寮國|Lao People's Democratic Republic|7|7|;LVA|拉脫維亞|Latvia|-|-|67;LBN|黎巴嫩|Lebanon|7|7|;LSO|賴索托|Lesotho|6|6|;LBR|賴比瑞亞|Liberia|7|7|;LBY|利比亞|Libya|7|7|;LIE|列支敦斯登|Liechtenstein|-|-|5;LTU|立陶宛|Lithuania|-|-|67;LUX|盧森堡|Luxembourg|-|-|67;MAC|澳門|Macau (China)|-|-|5;MDG|馬達加斯加|Madagascar|7|7|;MWI|馬拉威|Malawi|7|7|;MYS|馬來西亞|Malaysia|2|2|;MDV|馬爾地夫|Maldives|7|7|;MLI|馬利|Mali|7|7|9;MLT|馬爾他|Malta|-|-|7;MHL|馬紹爾群島|Marshall Islands|-|-|5;MRT|茅利塔尼亞|Mauritania|6|6|;MUS|模里西斯|Mauritius|3|3|;MEX|墨西哥|Mexico|3|3|;FSM|密克羅尼西亞|Micronesia|-|-|5;MDA|摩爾多瓦|Moldova|6|6|;MCO|摩納哥|Monaco|-|-|8;MNG|蒙古|Mongolia|6|6|;MNE|蒙特內哥羅|Montenegro|6|6|;MAR|摩洛哥|Morocco|3|3|;MOZ|莫三比克|Mozambique|7|7|;MMR|緬甸|Myanmar|7|7|;NAM|納米比亞|Namibia|5|5|;NRU|諾魯|Nauru|-|-|5;NPL|尼泊爾|Nepal|6|6|;NLD|荷蘭|Netherlands|-|-|67;NZL|紐西蘭|New Zealand|-|-|6;NIC|尼加拉瓜|Nicaragua|7|7|;NER|尼日|Niger|7|7|9;NGA|奈及利亞|Nigeria|6|6|;MKD|北馬其頓|Northern Macedonia|5|5|;NOR|挪威|Norway|-|-|6;OMN|阿曼|Oman|3|3|;PAK|巴基斯坦|Pakistan|7|7|;PLW|帛琉|Palau|-|-|5;PAN|巴拿馬|Panama|4|4|9;PNG|巴布亞紐幾內亞|Papua New Guinea|6|6|;PRY|巴拉圭|Paraguay|4|4|;PER|秘魯|Peru|3|3|;PHL|菲律賓|Philippines|3|3|;POL|波蘭|Poland|-|-|6;PRT|葡萄牙|Portugal|-|-|67;QAT|卡達|Qatar|2|2|;ROU|羅馬尼亞|Romania|3|3|;RUS|俄羅斯|Russia|7|7|;RWA|盧安達|Rwanda|6|6|;KNA|聖克里斯多福及尼維斯|Saint Kitts and Nevis|-|-|5;LCA|聖露西亞|Saint Lucia|-|-|5;VCT|聖文森及格瑞那丁|Saint Vincent and the Grenadines|-|-|5;WSM|薩摩亞|Samoa|-|-|5;SMR|聖馬利諾|San Marino|-|-|8;STP|聖多美普林西比|Sao Tome and Principe|-|-|5;SAU|沙烏地阿拉伯|Saudi Arabia|2|2|;SEN|塞內加爾|Senegal|7|7|9;SRB|塞爾維亞|Serbia|4|4|;SYC|賽席爾|Seychelles|-|-|5;SLE|獅子山|Sierra Leone|7|7|;SGP|新加坡|Singapore|0|0|;SXM|荷屬聖馬丁|Sint Maarten|-|-|5;SVK|斯洛伐克|Slovak Republic|-|-|67;SVN|斯洛維尼亞|Slovenia|-|-|67;SLB|索羅門群島|Solomon Islands|-|-|5;SOM|索馬利亞|Somalia|7|7|;ZAF|南非|South Africa|4|4|;SSD|南蘇丹|South Sudan|7|7|;ESP|西班牙|Spain|-|-|67;LKA|斯里蘭卡|Sri Lanka|7|7|;SDN|蘇丹|Sudan|7|7|;SUR|蘇利南|Suriname|7|7|;SWE|瑞典|Sweden|-|-|6;CHE|瑞士|Switzerland|-|-|6;SYR|敘利亞|Syrian Arab Republic|7|7|;TWN|台灣|Chinese Taipei|2|2|;TJK|塔吉克|Tajikistan|7|7|;TZA|坦尚尼亞|Tanzania|6|6|;THA|泰國|Thailand|3|3|;TLS|東帝汶|Timor-Leste|6|6|;TGO|多哥|Togo|6|6|9;TON|東加|Tonga|-|-|5;TTO|千里達及托巴哥|Trinidad and Tobago|3|3|;TUN|突尼西亞|Tunisia|7|7|;TUR|土耳其|Türkiye|5|5|;TKM|土庫曼|Turkmenistan|7|7|;TUV|吐瓦魯|Tuvalu|-|-|5;UGA|烏干達|Uganda|6|6|;UKR|烏克蘭|Ukraine|7|7|;ARE|阿聯|United Arab Emirates|2|2|;GBR|英國|United Kingdom|-|-|6;USA|美國|United States|-|-|6;URY|烏拉圭|Uruguay|3|3|;UZB|烏茲別克|Uzbekistan|5|5|;VUT|萬那杜|Vanuatu|-|-|5;VEN|委內瑞拉|Venezuela|7|7|;VNM|越南|Viet Nam|3|3|;PSE|巴勒斯坦|West Bank and Gaza|7|7|;YEM|葉門|Yemen|7|7|;ZMB|尚比亞|Zambia|7|7|;ZWE|辛巴威|Zimbabwe|7|7|`.split(';').map(r=>{const [k,n,en,prev,cur,note]=r.split('|');
  // H＝高所得國家未分類（註 6、7、8），U＝未審查（僅註 5）
  return{k,n,en,prev,note,oecd:cur!=='-'?cur:/[678]/.test(note)?'H':'U'}});
 const OK3={TW:'TWN',JP:'JPN',US:'USA',CN:'CHN',DE:'DEU',KR:'KOR',TH:'THA',VN:'VNM',IN:'IND',TR:'TUR'};
@@ -475,7 +475,7 @@ const FX={TW:['TWD',33.04],JP:['JPY',161.5],US:['USD',1],CN:['CNY',6.706],DE:['E
 const C0={};for(const k in OK3){const o=OECD.find(v=>v.k===OK3[k]);C0[k]={n:o.n,cur:FX[k][0],fx:FX[k][1],oecd:o.oecd}}
 // 細則列為不予交易的例子，實際以官方公告為準
 const BAN=['敘利亞','北韓','伊朗','俄羅斯','古巴'];
-const CLS={H:'高所得國家，未分類',U:'未審查'},clsName=v=>CLS[v]||v+' 級';
+const CLS={H:'高所得國家',U:'未審查'},clsName=v=>CLS[v]||v+' 級';
 // 順序就是買家 ID 的產業代號 1–10；要新增產業請加在最後，既有編號才不會變
 const IND=['半導體','家電組裝','消費電子','電子代工','汽車電子','工業控制','電源模組','通訊設備','機械設備','其他'];
 // 買家 ID：A 新客戶／B 舊客戶＋產業代號＋兩碼流水號，例 A101、B202、A1001
@@ -489,7 +489,7 @@ const REG={
  DE:['各邦司法機關 Handelsregister','https://www.handelsregister.de/','免費','Stammkapital／Grundkapital'],
  KR:['金融監督院 DART','https://dart.fss.or.kr/','免費，限應申報公司','자본금'],
  TH:['商務部 DBD DataWarehouse+','https://datawarehouse.dbd.go.th/','免費','註冊資本額'],
- VN:['國家企業登記入口網','https://dangkykinhdoanh.gov.vn/','基本資料免費','Vốn điều lệ（章程資本）'],
+ VN:['國家企業登記入口網','https://dangkykinhdoanh.gov.vn/','基本資料免費','章程資本'],
  IN:['公司事務部 MCA Master Data','https://www.mca.gov.in/','免費','Paid-up capital'],
  TR:['商業登記公報 TTSG／公開揭露平台 KAP','https://www.ticaretsicil.gov.tr/','免費，需註冊','Sermaye']
 };
@@ -502,12 +502,12 @@ const USL=`ADVANCED MICRO DEVICES, INC|61769000000|2026-09-26|2488;Analog Device
 const CAP=[
  ...TWL.split(';').map(s=>{const [n,a,y]=s.split('|');return{c:'TW',n,amt:+a,y:+y,d:'2026-12-21',s:'證交所 OpenAPI',u:'https://openapi.twse.com.tw/v1/opendata/t187ap03_L',v:1}}),
  ...USL.split(';').map(s=>{const [n,a,d,k]=s.split('|');return{c:'US',n,amt:+a,d,s:'SEC EDGAR',u:'https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK='+k,v:1}}),
- {c:'JP',n:'豐田汽車（トヨタ自動車）',amt:635402e6,d:'2026-03-31',s:'EDINET 有價證券報告書',u:'https://disclosure2.edinet-fsa.go.jp/'},
- {c:'CN',n:'立訊精密（立讯精密）',amt:7737822295,d:'2026-08-24',s:'上市公司公告',u:'https://pdf.dfcfw.com/pdf/H2_AN202608241828374643_1.pdf'},
+ {c:'JP',n:'豐田汽車 トヨタ自動車',amt:635402e6,d:'2026-03-31',s:'EDINET 有價證券報告書',u:'https://disclosure2.edinet-fsa.go.jp/'},
+ {c:'CN',n:'立訊精密 立讯精密',amt:7737822295,d:'2026-08-24',s:'上市公司公告',u:'https://pdf.dfcfw.com/pdf/H2_AN202608241828374643_1.pdf'},
  {c:'DE',n:'Infineon Technologies AG',amt:2611842274,d:'2025-04',s:'公司章程 § 4',u:'https://ir-api.eqs.com//media/document/312b329a-568a-4abc-8504-25284b838595/assets/2025-ifx-satzung-april-v01-00-de.pdf'},
- {c:'KR',n:'LG 電子（LG전자）',amt:904137e6,d:'2026-06-30',s:'半年度財報',u:'https://www.lge.co.kr/kr/upload/admin/investment/auditReport/LGE_2026_H1_Consolidated_Financial_Statements_KR_20260923143233975.pdf'},
- {c:'TH',n:'Delta Electronics (Thailand) PCL',amt:1247381614,d:'公司現行揭露',s:'公司揭露（實收）',u:'https://deltathailand.com/en/share-capital-and-shareholding'},
- {c:'VN',n:'FPT Corporation',amt:18858e9,d:'2026-09 底（約數）',s:'財經媒體 Vietstock',u:'https://vietstock.vn/2026/10/fpt-tam-ung-co-tuc-tien-mat-10-du-chi-gan-1900-ty-dong-738-1508686.htm'},
+ {c:'KR',n:'LG 電子 LG전자',amt:904137e6,d:'2026-06-30',s:'半年度財報',u:'https://www.lge.co.kr/kr/upload/admin/investment/auditReport/LGE_2026_H1_Consolidated_Financial_Statements_KR_20260923143233975.pdf'},
+ {c:'TH',n:'Delta Electronics (Thailand) PCL',amt:1247381614,d:'公司現行揭露',s:'公司揭露',u:'https://deltathailand.com/en/share-capital-and-shareholding'},
+ {c:'VN',n:'FPT Corporation',amt:18858e9,d:'約 2026-09 底',s:'財經媒體 Vietstock',u:'https://vietstock.vn/2026/10/fpt-tam-ung-co-tuc-tien-mat-10-du-chi-gan-1900-ty-dong-738-1508686.htm'},
  {c:'IN',n:'Dixon Technologies (India) Ltd',amt:121603786,d:'2025–26 財年',s:'NSE 申報文件',u:'https://nsearchives.nseindia.com/corporate/DIXON_03092026222505_BRSRIntimation03092026.pdf'},
  {c:'TR',n:'Vestel Elektronik',amt:335456275,d:'KAP 現行揭露',s:'KAP 公開揭露平台',u:'https://www.kap.org.tr/en/sirket-bilgileri/genel/1122-vestel-elektronik-sanayi-ve-ticaret-a-s'}
 ];
@@ -533,14 +533,14 @@ const R={
  gaps:g=>+g<=0?[8,'每季都有訂單']:+g<=1?[4,'有 1 季中斷']:[0,'2 季以上中斷'],
  delta:d=>d<=0?[7,'付款天數持平或改善']:d<=7?[3,'付款略為變慢']:[0,'付款明顯變慢'],
  pre:p=>p>=50?[25,'預收 50% 以上']:p>=30?[18,'預收 30%–50%']:p>=10?[10,'預收 10%–30%']:p>0?[3,'預收未滿 10%']:[0,'無預收款'],
- // OECD 分類 → 得分（滿分 15）
- oecd:v=>v==='H'?[15,'高所得國家，與 0 級同級']:v==='U'?[3,'OECD 未審查']:v<=0?[15,'最低風險']:v<=2?[12,'低風險']:v<=4?[9,'中度風險']:v<=5?[6,'中高風險']:v<=6?[3,'高風險']:[0,'極高風險']
+ // OECD 分類 → 得分
+ oecd:v=>v==='H'?[15,'OECD 未分類，比照 0 級']:v==='U'?[3,'比照 6 級']:v<=0?[15,'最低風險']:v<=2?[12,'低風險']:v<=4?[9,'中度風險']:v<=5?[6,'中高風險']:v<=6?[3,'高風險']:[0,'極高風險']
 };
 const GUAR={lc:['Standby L/C 或銀行保證',1],ins:['符合輸出信保標準',2/3],none:['無擔保',0]};
 const gradeOf=t=>t>=90?'A':t>=80?'B':t>=70?'C':t>=60?'D':'E';
-const GL={A:'g',B:'g',C:'o',D:'o',E:'r'},GX={A:'優良',B:'良好'},GD={A:'各項表現穩定，可給較長帳期',B:'整體良好，少數項目有扣分，帳期略短並持續追蹤',C:'部分項目偏弱，訂單需主管覆核',D:'多項偏弱，建議用信用狀或預收款保障',E:'不建議賒銷'},GR={A:'低風險',B:'低風險',C:'中風險',D:'高風險',E:'極高風險'},LN={g:'綠燈',o:'黃燈',r:'紅燈'};
+const GL={A:'g',B:'g',C:'o',D:'o',E:'r'},GX={A:'優良',B:'良好'},GD={A:'各項表現穩定',B:'整體良好，少數項目扣分',C:'部分項目偏弱',D:'多項偏弱，需要付款保障',E:'不建議賒銷'},GR={A:'低風險',B:'低風險',C:'中風險',D:'高風險',E:'極高風險'},LN={g:'綠燈',o:'黃燈',r:'紅燈'};
 const ACT={
- g:['訂單可直接放行，不需人工攔截','維持現有信用額度，每半年至一年覆審一次'],
+ g:['訂單可直接放行','維持現有信用額度，每半年至一年覆審一次'],
  o:['訂單需主管覆核後放行','調降信用額度 20%–30%，改為每季檢視'],
  r:['暫停賒銷並鎖單','補齊資料或取得擔保後再重新評分']
 };
@@ -571,7 +571,7 @@ function ctryParts(c){
  const [p,d]=R.oecd(c.oecd);return[{name:'OECD 國家風險分類',max:15,pts:p,raw:clsName(c.oecd),desc:d}]}
 const tierOf=c=>{const p=ctryParts(c)[0].pts;return p>=12?'low':p>=9?'mid':'high'};
 // 公開足跡：勾選的類型數；全部未勾且未註明「皆查無」時視為尚未查核
-const FP=[['官網或自有網域','網站可開啟，公司名稱、地址或聯絡方式相符'],['商業名錄','登記名稱一致，狀態非解散或停業'],['社群帳號','為公司帳號、名稱一致且有實際營運內容'],['行業協會或展會名錄','由主辦單位或協會公開刊載'],['電商平台店鋪','店鋪主體名稱與買家一致']];
+const FP=[['官網或自有網域','網站可開啟，公司資料相符'],['商業名錄','名稱一致，且未解散或停業'],['社群帳號','公司帳號，且有實際營運內容'],['行業協會或展會名錄','由主辦單位或協會刊載'],['電商平台店鋪','店鋪名稱與買家一致']];
 const footN=x=>{const n=FP.filter((_,i)=>x['fp'+(i+1)]).length;return n||(x.fp0?0:'')};
 const typeOf=x=>+x.txCount>=3?'old':'new';
 
@@ -628,11 +628,11 @@ function score(x,cfg=DEF,capUsd,realC,sim){
  const ko=[];
  if(old){
   const thr=n('koThr')||0,a90=blank(n('ar90'))?n('arOverdue'):n('ar90');
-  if(n('maxAging')>90&&(thr<=0||a90>=thr))ko.push('① 應收帳款逾期超過 90 天'+(thr>0?`，金額達門檻 ${thr.toLocaleString()}`:''));
+  if(n('maxAging')>90&&(thr<=0||a90>=thr))ko.push('應收帳款逾期超過 90 天'+(thr>0?`，金額達門檻 ${thr.toLocaleString()}`:''));
  }
  const ext=[['bounce','退票紀錄'],['reject','拒絕往來戶'],['lawsuit','重大債務訴訟'],['bankrupt','重整／破產聲請']].filter(([k])=>x[k]).map(([,t])=>t);
- if(ext.length)ko.push('② 票信或法律異常：'+ext.join('、'));
- if(fin&&n('om')<0&&n('omPrev')<0&&n('cr')<80)ko.push(`③ 連續兩期虧損且流動比率 ${f1(n('cr'))}%（低於 80%）`);
+ if(ext.length)ko.push('票信或法律異常：'+ext.join('、'));
+ if(fin&&n('om')<0&&n('omPrev')<0&&n('cr')<80)ko.push(`連續兩期虧損，且流動比率 ${f1(n('cr'))}% 低於 80%`);
  const use=old&&n('limit')>0?n('used')/n('limit')*100:NaN;
  // 資料不足不得列為綠燈：等級仍依分數，燈號降為黃燈，付款條件暫依 C 級
  const real=Math.min(complete,realC??complete),short=real<+cfg.minC,base=gradeOf(total),tier=tierOf(c);
@@ -642,7 +642,7 @@ function score(x,cfg=DEF,capUsd,realC,sim){
  const parts=dims.map((d,i)=>{const l=subs.filter(s=>s.dim===i),k=on0[i]?l.filter(s=>s.raw!=='未填'):[],m=l.reduce((a,t)=>a+t.max,0);return{name:d.name,all:l.length||1,has:k.length,w:W[i],got:m?W[i]*k.reduce((a,t)=>a+t.max,0)/m:0}});
  const lack=[...dims.filter((d,i)=>!on0[i]).map(d=>d.name),...subs.filter(s=>s.raw==='未填').map(s=>s.name)];
  const lost=subs.map(s=>({...s,loss:s.wmax-s.w})).filter(s=>s.loss>.05).sort((a,b)=>b.loss-a.loss);
- return{type,c,subs,dims,raw,total,ko,thin,base,grade,short,capped,gap,parts,lack,filled:complete,exp:exposure(x,cfg,{old,mult,use,capx}),light:capped?'o':GL[grade],tier,terms:TERMS[tier][capped?'C':grade],lost,miss,complete:real,missDims:dims.filter(d=>d.na),adj:dims.filter(d=>!d.na&&Math.abs(d.max-d.base)>.05).map(d=>`${d.name} ${f1(d.base)}→${f1(d.max)}`),capUsd:cu,capx,use,mult};
+ return{type,c,subs,dims,raw,total,ko,thin,base,grade,short,capped,gap,parts,lack,filled:complete,exp:exposure(x,cfg,{old,mult,use,capx}),light:capped?'o':GL[grade],tier,terms:TERMS[tier][capped?'C':grade],lost,miss,complete:real,missDims:dims.filter(d=>d.na),adj:dims.filter(d=>!d.na&&Math.abs(d.max-d.base)>.05).map(d=>`${d.name}由 ${f1(d.base)} 調為 ${f1(d.max)}`),capUsd:cu,capx,use,mult};
 }
 
 /* ---------- 交易曝險 ----------
@@ -657,18 +657,18 @@ function exposure(x,cfg,{old,mult,use,capx}){
  if(!old&&x.capAvail&&capx<+cfg.capMin)hit(1,`資本額只有本次訂單的 ${f1(capx)} 倍，低於 ${cfg.capMin} 倍`);
  if(+cfg.amt>0&&ord>=+cfg.amt)hit(1,`訂單金額達審核門檻 USD ${(+cfg.amt).toLocaleString()}`);
  return{ord,pre,loss,ar,total:ar+loss,why,lv,review:why.length>0,
-  guar:{lc:'有銀行擔保，可先向銀行求償，以擔保金額為限',ins:'符合輸出信保標準，投保後依保單比例理賠'}[x.guar]||'無擔保，買家不付款時可能全部損失'}}
+  guar:{lc:'有銀行擔保，可在擔保額度內向銀行求償',ins:'符合輸出信保標準，投保後依保單理賠'}[x.guar]||'無擔保'}}
 const EXL=['一般','偏高','高'],EXC=['g','o','r'],usd=v=>'USD '+Math.round(v).toLocaleString();
 
 /* ---------- 測試情境 ---------- */
 const S0={id:'',name:'',country:'TW',industry:IND[0],asof:'',txCount:0,orderAmt:'',avgOrder:'',payAvail:true,memAvail:true,stabAvail:true,capAvail:true,finAvail:true,dbt:'',invTotal:'',invLate:'',arTotal:'',arOverdue:'',dispute:'',event:'',fp0:false,fp1:false,fp2:false,fp3:false,fp4:false,fp5:false,fu1:'',fu2:'',fu3:'',fu4:'',fu5:'',fpDate:'',founded:'',tenure:'',capital:'',consist:'',cr:'',dr:'',om:'',omPrev:'',trend:'',gaps:'',dbtDelta:'',prepay:'',guar:'',bounce:false,reject:false,lawsuit:false,bankrupt:false,maxAging:'',ar90:'',koThr:0,limit:'',used:''};
 const SC=[
- {t:'準時付款優質客戶',why:'確認好客戶能拿到綠燈、直接放行',exp:'g',d:{country:'JP',name:'水凪車載電子株式会社',industry:'汽車電子',txCount:100,orderAmt:45000,avgOrder:42000,dbt:0,invTotal:24,invLate:0,arTotal:170000,arOverdue:0,event:'none',dispute:'none',founded:28,tenure:6,cr:180,dr:45,om:8,omPrev:7.2,guar:'ins',maxAging:0,ar90:0,limit:382000,used:215000}},
- {t:'偶發逾期客戶',why:'偶爾晚付不該直接封鎖，應落在主管覆核',exp:'o',d:{country:'DE',name:'Falkenried Steuerungstechnik GmbH',industry:'工業控制',txCount:80,orderAmt:26000,avgOrder:24000,dbt:8,invTotal:20,invLate:2,arTotal:80000,arOverdue:2400,event:'minor',dispute:'none',founded:15,tenure:3,cr:160,dr:48,om:6,omPrev:5.5,guar:'none',maxAging:25,ar90:0,limit:136000,used:106000}},
- {t:'付款正常但財務槓桿偏高',why:'付款紀錄漂亮，但財務與國家風險要能拉低分數',exp:'o',d:{country:'VN',name:'Thanh Vu Khang EMS JSC',industry:'電子代工',txCount:60,orderAmt:22000,avgOrder:21000,dbt:0,invTotal:30,invLate:0,arTotal:105000,arOverdue:0,event:'none',dispute:'none',founded:8,tenure:2,cr:105,dr:82,om:2,omPrev:1.6,guar:'ins',maxAging:0,ar90:0,limit:144000,used:127000}},
- {t:'逾期超過 90 天',why:'其他項目分數再高，紅線也必須擋下來',exp:'r',d:{country:'IN',name:'Suryavanta Consumer Electronics Pvt. Ltd.',industry:'消費電子',txCount:90,orderAmt:23000,avgOrder:23000,dbt:0,invTotal:15,invLate:0,arTotal:60000,arOverdue:1800,event:'none',dispute:'none',founded:20,tenure:8,cr:170,dr:40,om:7,omPrev:6.8,guar:'lc',maxAging:95,ar90:1800,limit:138000,used:83000}},
- {t:'信用良好但訂單暴增',why:'訂單變大不扣信用分數，但要提醒曝險並轉人工審核',exp:'g',rev:true,d:{name:'Karaçınar Home Appliances A.Ş.',country:'TR',industry:'家電組裝',txCount:40,orderAmt:80000,avgOrder:20000,prepay:0,dbt:0,invTotal:12,invLate:0,arTotal:40000,arOverdue:0,dispute:'none',event:'none',founded:12,tenure:5,cr:165,dr:42,om:7,omPrev:6.4,guar:'ins',maxAging:0,ar90:0,limit:104000,used:120000}},
- {t:'首次交易且無財報的新客戶',why:'沒有交易紀錄也能評分：改看公開足跡、資本額、預收款與擔保',exp:'o',d:{country:'TH',industry:'電源模組',txCount:1,orderAmt:50000,name:'Chaiyapruek Tawan Power Systems Co., Ltd.',fp1:true,fp2:true,founded:7,capital:60e6,finAvail:false,prepay:50,guar:'ins'}}
+ {t:'準時付款優質客戶',why:'付款與財務皆良好',exp:'g',d:{country:'JP',name:'水凪車載電子株式会社',industry:'汽車電子',txCount:100,orderAmt:45000,avgOrder:42000,dbt:0,invTotal:24,invLate:0,arTotal:170000,arOverdue:0,event:'none',dispute:'none',founded:28,tenure:6,cr:180,dr:45,om:8,omPrev:7.2,guar:'ins',maxAging:0,ar90:0,limit:382000,used:215000}},
+ {t:'偶發逾期客戶',why:'偶爾延遲付款',exp:'o',d:{country:'DE',name:'Falkenried Steuerungstechnik GmbH',industry:'工業控制',txCount:80,orderAmt:26000,avgOrder:24000,dbt:8,invTotal:20,invLate:2,arTotal:80000,arOverdue:2400,event:'minor',dispute:'none',founded:15,tenure:3,cr:160,dr:48,om:6,omPrev:5.5,guar:'none',maxAging:25,ar90:0,limit:136000,used:106000}},
+ {t:'付款正常但財務槓桿偏高',why:'付款準時，但負債偏高',exp:'o',d:{country:'VN',name:'Thanh Vu Khang EMS JSC',industry:'電子代工',txCount:60,orderAmt:22000,avgOrder:21000,dbt:0,invTotal:30,invLate:0,arTotal:105000,arOverdue:0,event:'none',dispute:'none',founded:8,tenure:2,cr:105,dr:82,om:2,omPrev:1.6,guar:'ins',maxAging:0,ar90:0,limit:144000,used:127000}},
+ {t:'逾期超過 90 天',why:'分數高，但觸發紅線',exp:'r',d:{country:'IN',name:'Suryavanta Consumer Electronics Pvt. Ltd.',industry:'消費電子',txCount:90,orderAmt:23000,avgOrder:23000,dbt:0,invTotal:15,invLate:0,arTotal:60000,arOverdue:1800,event:'none',dispute:'none',founded:20,tenure:8,cr:170,dr:40,om:7,omPrev:6.8,guar:'lc',maxAging:95,ar90:1800,limit:138000,used:83000}},
+ {t:'信用良好但訂單暴增',why:'訂單金額遠高於歷史平均',exp:'g',rev:true,d:{name:'Karaçınar Home Appliances A.Ş.',country:'TR',industry:'家電組裝',txCount:40,orderAmt:80000,avgOrder:20000,prepay:0,dbt:0,invTotal:12,invLate:0,arTotal:40000,arOverdue:0,dispute:'none',event:'none',founded:12,tenure:5,cr:165,dr:42,om:7,omPrev:6.4,guar:'ins',maxAging:0,ar90:0,limit:104000,used:120000}},
+ {t:'首次交易且無財報的新客戶',why:'沒有交易紀錄與財報',exp:'o',d:{country:'TH',industry:'電源模組',txCount:1,orderAmt:50000,name:'Chaiyapruek Tawan Power Systems Co., Ltd.',fp1:true,fp2:true,founded:7,capital:60e6,finAvail:false,prepay:50,guar:'ins'}}
 ].map(s=>({...s,d:{...S0,asof:'2026-11-30',...s.d}}));
 
 /* ---------- 後台設定 ---------- */
@@ -693,7 +693,7 @@ const F=$('#f'),E=F.elements;
 const auto=new Set();let autoOff=false,autoB=null;
 E.country.innerHTML='<option value="">請選擇國別</option>'+Object.entries(C0).map(([k,c])=>`<option value="${k}">${c.n}</option>`).join('');
 E.industry.innerHTML='<option value="">請選擇產業別</option>'+IND.map((v,i)=>`<option value="${v}">${i+1} ${v}</option>`).join('');
-$('#fpBox').innerHTML=FP.map(([n,d],i)=>`<label class="ck"><input type="checkbox" name="fp${i+1}"><span>${n}<small>${d}</small></span></label><input class="fu" name="fu${i+1}" type="url" placeholder="${n}的網址" aria-label="${n}的網址">`).join('')+'<label class="ck"><input type="checkbox" name="fp0"><span>以上皆查無<small>確實查過但都找不到，得 0 分</small></span></label>';
+$('#fpBox').innerHTML=FP.map(([n,d],i)=>`<label class="ck"><input type="checkbox" name="fp${i+1}"><span>${n}<small>${d}</small></span></label><input class="fu" name="fu${i+1}" type="url" placeholder="${n}的網址" aria-label="${n}的網址">`).join('')+'<label class="ck"><input type="checkbox" name="fp0"><span>以上皆查無<small>已查核，得 0 分</small></span></label>';
 const read=()=>{const o={};for(const el of E)if(el.name)o[el.name]=el.type==='checkbox'?el.checked:el.value;return o};
 const fill=o=>{for(const el of E){if(!el.name)continue;const v=o[el.name];if(el.type==='checkbox')el.checked=!!v;else el.value=v??''}$('#finSrc').hidden=true;auto.clear();autoOff=false;autoB=null;held=null;mock=MOCK.has(o.id);idKey=o.id?keyOf(o):'';capOpts();oldOpts(o.id);update()};
 // 評完分的買家才占用流水號；同一張表單改了客戶類型或產業時，退回原本占用的號碼
@@ -704,8 +704,8 @@ const release=()=>{if(held&&seq[held.key]===held.n){seq[held.key]=held.prev;save
 const useId=id=>{const n=+id.slice(idKey.length);if(!id||mock||held||n<=(seq[idKey]||0))return;held={key:idKey,n,prev:seq[idKey]||0};seq[idKey]=n;save('cs-seq2',seq)};
 const today=()=>{const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const blankBuyer=()=>({...S0,country:'',industry:'',txCount:'',asof:today()});
-const capOpts=()=>{const k=E.country.value,l=CAP.filter(c=>c.c===k);$('#capPick').value='';$('#capPick').disabled=!l.length;$('#capPickL').textContent=k?`搜尋公司，從公開資料帶入，共 ${l.length} 家`:'請先選擇國別';$('#capList').innerHTML=l.map(c=>`<option value="${esc(c.n)}">`).join('')};
-const money=(v,cur)=>v>=1e12?f1(v/1e12)+' 兆 '+cur:v>=1e8?f1(v/1e8)+' 億 '+cur:v>=1e4?f1(v/1e4)+' 萬 '+cur:f1(v)+' '+cur;
+const capOpts=()=>{const k=E.country.value,l=CAP.filter(c=>c.c===k);$('#capPick').value='';$('#capPick').disabled=!l.length;$('#capPickL').textContent=k?`搜尋公司`:'請先選擇國別';$('#capList').innerHTML=l.map(c=>`<option value="${esc(c.n)}">`).join('')};
+const money=(v,cur)=>v>=1e12?f1(v/1e12)+' 兆'+cur:v>=1e8?f1(v/1e8)+' 億'+cur:v>=1e4?f1(v/1e4)+' 萬'+cur:f1(v)+' '+cur;
 const lampName=r=>`${r.grade} 級｜${LN[r.light]}`;
 
 // 半圓儀表：60、80 為燈號切點
@@ -733,20 +733,20 @@ function update(){
  $('#fpNote').textContent=FP.some((_,i)=>x['fp'+(i+1)]&&!x['fu'+(i+1)])&&!mock?'已勾選但沒填網址，建議補上，方便日後覆核。':'';
  for(let i=1;i<6;i++)E['fu'+i].hidden=!x['fp'+i];
  const vis=$$('#f fieldset .wt');let i=0;vis.forEach(el=>{const fs=el.closest('fieldset');if(!fs.hidden)el.textContent=f1(r.dims[i++].base)});
- $('#ctype').innerHTML=old?`<b class="pill">舊客戶</b>第 3 次交易起，使用舊客戶評分表`:`<b class="pill">新客戶</b>第 1、2 次交易，使用新客戶評分表，不需要歷史付款資料`;
- if(blank(x.txCount))$('#ctype').innerHTML='填第幾次交易後，系統會自動判斷新舊客戶。';
+ $('#ctype').innerHTML=old?`<b class="pill">舊客戶</b>第 3 次交易起適用`:`<b class="pill">新客戶</b>第 1、2 次交易適用`;
+ if(blank(x.txCount))$('#ctype').innerHTML='依交易次數自動判斷新舊客戶。';
  $('#capL').dataset.u=has?c.cur:'';
  for(const k of AK)E[k].classList.toggle('auto',auto.has(k));
- $('#autoNote').hidden=!auto.size;$('#autoNote span').textContent=`已自動帶入 ${autoN()} 欄模擬資料，以虛線框標示，不是真實紀錄，有真實資料請直接改。`;
+ $('#autoNote').hidden=!auto.size;$('#autoNote span').textContent=`虛線框的 ${autoN()} 欄為模擬資料，可直接修改。`;
  const rg=REG[x.country];
- $('#capNote').innerHTML=!has?'選擇國別後，會列出該國的資本額查詢網站。':(x.capAvail&&r.capUsd>0?`約 ${money(r.capUsd,'美元')}${r.capx>0?`，為訂單的 ${f1(r.capx)} 倍`:'，請填訂單金額才能計算倍數'}。`:'')+`${c.n}公司可查：<a href="${rg[1]}" target="_blank" rel="noopener">${rg[0]}</a>`;
+ $('#capNote').innerHTML=!has?'選擇國別後顯示資本額查詢網站。':(x.capAvail&&r.capUsd>0?`約 ${money(r.capUsd,'美元')}${r.capx>0?`，為訂單的 ${f1(r.capx)} 倍`:'，請填訂單金額才能計算倍數'}。`:'')+`${c.n}公司可查：<a href="${rg[1]}" target="_blank" rel="noopener">${rg[0]}</a>`;
  $('#ctryBox').innerHTML=!has?'<p class="hint">選擇國別後自動帶入。</p>':`<p class="ctype"><b class="pill T-${r.tier}">${TIER[r.tier]}</b>${c.n}得 ${f1(r.dims[4].pts)}／${f1(r.dims[4].max)} 分</p>`+r.subs.filter(s=>s.dim===4).map(s=>`<div class="kv"><span>${s.name}</span><span>${s.raw}，${s.desc}</span></div>`).join('');
 
  if(wait){
   const todo=[...(has?[]:['國別']),...(x.industry?[]:['產業別']),...(blank(x.txCount)?['第幾次交易']:[]),...r.missDims.map(d=>d.name),...r.miss.filter(m=>!r.missDims.some(d=>r.subs.some(s=>s.name===m&&DN[r.type][s.dim]===d.name))),...(x.guar?[]:['擔保'])];
-  $('#report').innerHTML=`<div class="sheet"><div class="hero">${gauge(null)}<p class="verdict">填寫資料後自動評分</p><p class="tcri">選好國別、資料完整度達 60%，就會顯示分數與等級</p><div class="tags"><span class="tag">目前完整度 ${r.complete}%</span></div></div>${todo.length?`<h3 class="need-h">還缺這些</h3><ul class="act need">${todo.map(t=>`<li>${t}</li>`).join('')}</ul>`:''}</div>`;
-  $('#mini').innerHTML=`<b>—</b><span>待評分，完整度 ${r.complete}%</span><span>看還缺什麼</span>`;
-  $('#cmpTbl').parentElement.hidden=true;$('#cmpNote').textContent='請先在「評分試算」填好一個買家，或載入測試情境，這裡就會列出十國比較。';$('#cmpTbl').innerHTML='';
+  $('#report').innerHTML=`<div class="sheet"><div class="hero">${gauge(null)}<p class="verdict">尚未評分</p><p class="tcri">資料完整度達 60% 後顯示結果</p><div class="tags"><span class="tag">目前完整度 ${r.complete}%</span></div></div>${todo.length?`<h3 class="need-h">待補資料</h3><ul class="act need">${todo.map(t=>`<li>${t}</li>`).join('')}</ul>`:''}</div>`;
+  $('#mini').innerHTML=`<b>—</b><span>待評分，完整度 ${r.complete}%</span><span>看待補資料</span>`;
+  $('#cmpTbl').parentElement.hidden=true;$('#cmpNote').textContent='請先在「評分試算」填寫買家資料。';$('#cmpTbl').innerHTML='';
   return;
  }
  const pt1=r.parts.reduce((a,p)=>a+p.has,0),pt2=r.parts.reduce((a,p)=>a+p.all,0),pt3=r.parts.reduce((a,p)=>a+p.got,0);
@@ -755,26 +755,26 @@ function update(){
  <div class="mast"><div><p>買家信用報告</p><h2>${x.name?esc(x.name):esc(x.id)}</h2>
  <div class="facts">${x.name?`<span>編號 <b>${esc(x.id)}</b></span>`:''}<span>國別 <b>${c.n}</b></span>${x.industry?`<span>產業 <b>${esc(x.industry)}</b></span>`:''}<span>類型 <b>${old?'舊客戶':'新客戶'}</b></span><span>基準日 <b>${esc(x.asof)||today()}</b></span></div></div>
  <div class="btns">${r.exp?.review?'<a class="rvb" href="#review">需轉人工審核</a>':''}<button class="btn ghost" id="copy" type="button">複製評分結果</button></div></div>
- ${r.short?`<div class="alert"><b>資料完整度不足：目前 ${r.complete}%，標準為 ${CFG.minC}%</b><p>${r.capped?`分數達 ${r.base} 級，但資料不足，不列為綠燈，付款條件暫依 C 級。`:'評分結果僅供參考。'}${own?`目前 ${autoN()} 欄是系統帶入的模擬資料，不算已提供。待換成真實資料：`:'尚缺：'}${r.lack.join('、')}。</p></div>`:''}
+ ${r.short?`<div class="alert"><b>資料完整度不足：${r.complete}%，標準為 ${CFG.minC}%</b><p>${r.capped?`分數為 ${r.base} 級，暫列黃燈，付款條件比照 C 級。`:''}${own?`模擬資料不計入完整度。待補：`:'待補：'}${r.lack.join('、')}。</p></div>`:''}
  ${r.ko.length?`<div class="ko" style="margin:0 0 16px">觸發一票否決紅線<ul>${r.ko.map(k=>`<li>${k}</li>`).join('')}</ul></div>`:''}
  <div class="sheet sum">
- <div><p class="cap">信用分數</p>${gauge(r.total,r.light)}<div class="tags">${simTag(x)?`<span class="tag">${simTag(x)}</span>`:''}${r.missDims.length?`<span class="tag">缺${r.missDims.map(d=>d.name).join('、')}，已調整權重</span>`:''}</div></div>
- <div><p class="cap">信用等級</p><ul class="lad">${Object.entries({A:'90–100',B:'80–89',C:'70–79',D:'60–69',E:'0–59'}).map(([g,t])=>`<li class="${g===r.grade?'on B-'+r.light:''}"><b>${g}</b><span>${GR[g]}${GX[g]?`<small>${GX[g]}</small>`:''}</span><span class="num">${t}</span></li>`).join('')}</ul><p class="hint">${r.grade} 級：${r.capped?'已提供的項目表現良好，帳期待資料補齊後再決定':GD[r.grade]}。</p>${r.ko.length&&r.base!=='E'?`<p class="hint">分數屬 ${r.base} 級，因紅線降為 E 級。</p>`:''}</div>
+ <div><p class="cap">信用分數</p>${gauge(r.total,r.light)}<div class="tags">${simTag(x)?`<span class="tag">${simTag(x)}</span>`:''}${r.missDims.length?`<span class="tag">缺${r.missDims.map(d=>d.name).join('、')}</span>`:''}</div></div>
+ <div><p class="cap">信用等級</p><ul class="lad">${Object.entries({A:'90–100',B:'80–89',C:'70–79',D:'60–69',E:'0–59'}).map(([g,t])=>`<li class="${g===r.grade?'on B-'+r.light:''}"><b>${g}</b><span>${GR[g]}${GX[g]?`<small>${GX[g]}</small>`:''}</span><span class="num">${t}</span></li>`).join('')}</ul><p class="hint">${r.grade} 級：${r.capped?'待資料補齊後確認':GD[r.grade]}。</p>${r.ko.length&&r.base!=='E'?`<p class="hint">分數屬 ${r.base} 級，因紅線降為 E 級。</p>`:''}</div>
  <div><p class="cap">建議付款條件</p><p class="pay">${r.terms}</p><div class="kv"><span>風險燈號</span><span class="pill B-${r.light}" style="margin:0">${LN[r.light]}</span></div><div class="kv"><span>國家風險</span><span class="pill T-${r.tier}" style="margin:0">${TIER[r.tier]}</span></div>${r.exp?`<div class="kv"><span>交易曝險</span><span class="pill B-${EXC[r.exp.lv]}" style="margin:0">${EXL[r.exp.lv]}</span></div>`:''}<div class="kv"><span>資料完整度</span><span class="num">${r.complete}%</span></div></div>
  </div>
  <div class="sheet"><h3>五大構面</h3>${r.dims.map((d,i)=>`<details class="dm" data-k="${i}"${open.has(''+i)?' open':''}><summary><span>${d.name}</span><span class="bar"><i style="width:${d.na?0:d.pts/d.max*100}%"></i></span><span class="num">${d.na?'未提供':f1(d.pts)+' / '+f1(d.max)}</span></summary><div class="ins">${r.subs.filter(s=>s.dim===i).map(s=>`<div class="it"><div><b>${s.name}</b><span class="num">${s.raw}</span></div><span class="num">${f1(s.w)} / ${f1(s.wmax)}</span><small>${s.desc}</small></div>`).join('')||'<div class="it"><small>此構面未提供資料，權重已分給其他構面。</small></div>'}</div></details>`).join('')}
  ${r.adj.length?`<p class="hint">權重調整：${r.adj.join('、')}</p>`:''}</div>
  <div class="two"><div class="sheet"><h3>主要扣分原因</h3>${r.lost.length?`<ul class="los">${r.lost.slice(0,3).map(s=>`<li><span>${s.name}</span><small>${s.raw?s.raw+'，':''}${s.desc}</small><span class="num">−${f1(s.loss)}</span></li>`).join('')}</ul>`:`<p class="hint">${r.short?'已提供的項目皆為滿分，缺少的資料尚未評估。':'各項指標皆為滿分。'}</p>`}</div>
  <div class="sheet"><h3>授信管理建議</h3><ul class="act">${advice(r).map(t=>`<li>${t}</li>`).join('')}</ul></div></div>
- <div class="sheet"><details class="dm" data-k="c" style="border:0"${open.has('c')?' open':''}><summary class="cs"><span>資料完整度 ${r.complete}%，怎麼算的？</span></summary><p class="hint" style="margin:0 0 10px">已提供 ${pt1} 項／總評估 ${pt2} 項。各項重要性不同，所以依配分加權：已提供項目的配分 ${f1(pt3)} ÷ 總配分 100 = ${r.complete}%。${own?'自動帶入的模擬資料不算已提供。':''}</p><table class="cpl"><thead><tr><th>構面</th><th class="r">已提供／應提供</th><th class="r">配分</th></tr></thead><tbody>${r.parts.map(p=>`<tr><td>${p.name}</td><td class="r num">${p.has}／${p.all} 項</td><td class="r num">${f1(p.got)}／${f1(p.w)}</td></tr>`).join('')}</tbody></table></details></div>
- ${r.exp?`<div class="sheet"><h3>交易曝險<small>只看這筆訂單可能損失多少，不影響信用分數</small></h3><div class="exg"><div>本次訂單<b class="num">${usd(r.exp.ord)}</b></div><div>${blank(x.prepay)?'預收未填，以此計算':'已預收'}<b class="num">${f1(r.exp.pre)}%</b></div><div class="hot">本次潛在損失<b class="num">${usd(r.exp.loss)}</b></div>${old?`<div>加上目前應收帳款<b class="num">${usd(r.exp.total)}</b></div>`:''}</div><p class="hint">${r.exp.guar}。</p></div>`:''}
- <div class="sheet"><div class="wh"><h3>同一買家在十個國家的分數</h3><div class="btns"><button class="btn ghost" id="toCmp" type="button">看完整跨國比較</button></div></div><div class="world" id="world"></div></div>
- ${r.exp?.review?`<div class="review" id="review" role="alert"><h3>系統提示：需轉人工審核</h3><p>${r.light==='g'?'買家信用良好，但這筆訂單的曝險偏高。':'這筆訂單的曝險偏高。'}若買家未付款，最多可能損失 <b>${usd(r.exp.loss)}</b>。</p><ul>${r.exp.why.map(t=>`<li>${t}</li>`).join('')}</ul><p>審核時可考慮：提高預收比例、分批出貨，或要求銀行擔保、投保輸出信用保險。</p></div>`:''}`;
+ <div class="sheet"><details class="dm" data-k="c" style="border:0"${open.has('c')?' open':''}><summary class="cs"><span>資料完整度明細</span></summary><p class="hint" style="margin:0 0 10px">共 ${pt2} 項，已提供 ${pt1} 項。依配分加權，${f1(pt3)} ÷ 100 = ${r.complete}%。${own?'模擬資料不計入。':''}</p><table class="cpl"><thead><tr><th>構面</th><th class="r">已提供／應提供</th><th class="r">配分</th></tr></thead><tbody>${r.parts.map(p=>`<tr><td>${p.name}</td><td class="r num">${p.has}／${p.all} 項</td><td class="r num">${f1(p.got)}／${f1(p.w)}</td></tr>`).join('')}</tbody></table></details></div>
+ ${r.exp?`<div class="sheet"><h3>交易曝險<small>不影響信用分數</small></h3><div class="exg"><div>本次訂單<b class="num">${usd(r.exp.ord)}</b></div><div>已預收<b class="num">${blank(x.prepay)?'未填':f1(r.exp.pre)+'%'}</b></div><div class="hot">本次潛在損失<b class="num">${usd(r.exp.loss)}</b></div>${old?`<div>加上目前應收帳款<b class="num">${usd(r.exp.total)}</b></div>`:''}</div><p class="hint">${r.exp.guar}。</p></div>`:''}
+ <div class="sheet"><div class="wh"><h3>各國評分比較</h3><div class="btns"><button class="btn ghost" id="toCmp" type="button">完整比較</button></div></div><div class="world" id="world"></div></div>
+ ${r.exp?.review?`<div class="review" id="review" role="alert"><h3>系統提示：需轉人工審核</h3><p>${r.light==='g'?'買家信用良好，但本次交易曝險偏高。':'本次交易曝險偏高。'}若未收到貨款，最多損失 <b>${usd(r.exp.loss)}</b>。</p><ul>${r.exp.why.map(t=>`<li>${t}</li>`).join('')}</ul><p>建議提高預收比例、分批出貨、取得銀行擔保或投保輸出信用保險。</p></div>`:''}`;
  $('#mini').innerHTML=`<b class="num">${f1(r.total)}</b><span class="pill B-${r.light}" style="margin:0">${lampName(r)}</span><span>${r.exp?.review?'需人工審核':'看報告'}</span>`;
  const rv=$('.rvb');if(rv)rv.onclick=e=>{e.preventDefault();$('#review').scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
  $('#toCmp').onclick=()=>{show('cmp');scrollTo({top:0})};
  $('#copy').onclick=async e=>{
-  const b=e.target,t=[`買家 ${x.id}｜${c.n}｜${x.industry}｜${old?'舊客戶':'新客戶'}｜基準日 ${x.asof}`,`總分 ${f1(r.total)}｜${lampName(r)}｜${GR[r.grade]}`,`建議付款條件：${r.terms}`,...(simTag(x)?['注意：'+simTag(x)]:[]),...r.dims.map(d=>`${d.name}：${d.na?'未提供，權重改分配':f1(d.pts)+'/'+f1(d.max)}`),`資料完整度 ${r.complete}%（已提供 ${pt1}／${pt2} 項）`,...(r.short?[`資料不足，尚缺：${r.lack.join('、')}`]:[]),...(r.exp?[`交易曝險：${EXL[r.exp.lv]}，本次潛在損失 ${usd(r.exp.loss)}`]:[]),...(r.exp?.review?['需轉人工審核：'+r.exp.why.join('；')]:[]),...r.ko.map(k=>'紅線 '+k)].join('\n');
+  const b=e.target,t=[`買家 ${x.id}｜${c.n}｜${x.industry}｜${old?'舊客戶':'新客戶'}｜基準日 ${x.asof}`,`總分 ${f1(r.total)}｜${lampName(r)}｜${GR[r.grade]}`,`建議付款條件：${r.terms}`,...(simTag(x)?['注意：'+simTag(x)]:[]),...r.dims.map(d=>`${d.name}：${d.na?'未提供，權重改分配':f1(d.pts)+'/'+f1(d.max)}`),`資料完整度 ${r.complete}%，已提供 ${pt1}／${pt2} 項`,...(r.short?[`資料不足，尚缺：${r.lack.join('、')}`]:[]),...(r.exp?[`交易曝險：${EXL[r.exp.lv]}，本次潛在損失 ${usd(r.exp.loss)}`]:[]),...(r.exp?.review?['需轉人工審核：'+r.exp.why.join('；')]:[]),...r.ko.map(k=>'紅線 '+k)].join('\n');
   try{await navigator.clipboard.writeText(t);b.textContent='已複製'}catch{b.textContent='無法存取剪貼簿'}
   setTimeout(()=>b.textContent='複製評分結果',1600)};
 
@@ -783,7 +783,7 @@ function update(){
  const rows=Object.keys(C0).map(k=>({k,r:score({...x,country:k},CFG,capUsd,own?.complete)})).sort((a,b)=>b.r.total-a.r.total);
  $('#world').innerHTML=rows.map(({k,r:q})=>`<div class="${k===x.country?'me':''}">${q.c.n}<b class="num">${f1(q.total)}</b>${dot(q.light)}${q.grade} 級</div>`).join('');
  $('#cmpTbl').parentElement.hidden=false;
- $('#cmpNote').innerHTML=`目前買家：<b>${esc(x.id)}</b>（${old?'舊客戶':'新客戶'}，${c.n}）。最高與最低相差 <b class="num">${f1(rows[0].r.total-rows.at(-1).r.total)}</b> 分。`;
+ $('#cmpNote').innerHTML=`目前買家：<b>${esc(x.id)}</b>，${c.n}${old?'舊客戶':'新客戶'}。最高與最低相差 <b class="num">${f1(rows[0].r.total-rows.at(-1).r.total)}</b> 分。`;
  $('#cmpTbl').innerHTML=`<thead><tr><th>國家</th><th>總分</th><th>等級</th><th class="r">國家風險</th><th class="x">OECD 分類</th><th>建議付款條件</th></tr></thead><tbody>${rows.map(({k,r:q})=>`<tr class="${k===x.country?'me':''}"><td>${q.c.n}${k===x.country?'（目前）':''}</td><td><div class="cmpb"><b class="num">${f1(q.total)}</b><div class="bar"><i class="L-${q.light}" style="width:${q.total}%;background:var(--${q.light})"></i></div></div></td><td><span class="pill B-${q.light}" style="margin:0">${q.grade} 級</span></td><td class="r num">${f1(q.dims[4].pts)} / ${f1(q.dims[4].max)}</td><td class="x">${q.c.home?'境內交易':clsName(q.c.oecd)}</td><td>${q.terms}</td></tr>`).join('')}</tbody>`;
 }
 const dot=l=>`<span class="dot L-${l}"></span>`;
@@ -872,7 +872,7 @@ $('#simTbl').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;fill(
    清單選取：帶入整筆模擬買家。自行輸入第 3 次以上：只補空白欄位，已填的一律保留，並依已填的金額與筆數換算 */
 function oldOpts(id){
  const k=E.country.value,g=c=>SIM.map((d,i)=>[d,i]).filter(([d])=>d.country===c&&typeOf(d)==='old').sort((a,b)=>byId(a[0],b[0])).map(([d,i])=>`<option value="${i}">${d.id} ${esc(d.name)}，${d.txCount.toLocaleString()} 次</option>`).join('');
- $('#oldPick').innerHTML='<option value="">不選，自己輸入</option>'+(k?g(k):Object.entries(C0).map(([c,v])=>`<optgroup label="${v.n}">${g(c)}</optgroup>`).join(''));
+ $('#oldPick').innerHTML='<option value="">自行輸入</option>'+(k?g(k):Object.entries(C0).map(([c,v])=>`<optgroup label="${v.n}">${g(c)}</optgroup>`).join(''));
  const i=SIM.findIndex(d=>d.id===id);if(i>=0&&typeOf(SIM[i])==='old')$('#oldPick').value=i}
 $('#oldPick').oninput=e=>{e.stopPropagation();const v=e.target.value,k=E.country.value;$('#preset').value='';
  if(v!=='')fill(SIM[+v]);else{fill({...blankBuyer(),country:k})}};
@@ -919,7 +919,7 @@ const capList=()=>{
  $('#capCnt').textContent=`符合 ${m.length} 家，顯示 ${l.length} 家。`;
  $('#capTbl').innerHTML=`<thead><tr><th>國家</th><th>公司</th><th class="r">資本額</th><th class="r">約合美元</th><th>資料日期</th><th>來源</th><th>核對</th></tr></thead><tbody>${l.map(c=>`<tr><td>${C0[c.c].n}</td><td>${esc(c.n)}</td><td class="r num">${money(c.amt,C0[c.c].cur)}</td><td class="r num">${money(c.amt/C0[c.c].fx,'')}</td><td>${c.d}</td><td><a href="${c.u}" target="_blank" rel="noopener">${c.s}</a></td><td>${c.v?'官方 API 取得':'待核對'}</td></tr>`).join('')}</tbody>`};
 $('#capF').oninput=$('#capQ').oninput=capList;capList();
-$('#cmpSrc').innerHTML='國家風險依 <a href="docs/cre-crc-current-english.pdf" target="_blank" rel="noopener">OECD 國家風險分類（2026-10-16 版）</a> 計分，完整名單見「國家風險」頁。';
+$('#cmpSrc').innerHTML='國家風險依 <a href="docs/cre-crc-current-english.pdf" target="_blank" rel="noopener">OECD 國家風險分類</a>計分，2026 年 10 月 16 日版。';
 
 /* ---------- 國家風險名單 ---------- */
 let ocN=40;
@@ -933,7 +933,7 @@ function ocList(){
  const q=$('#ocQ').value.trim().toLowerCase(),g=$('#ocF').value,ten=Object.values(OK3);
  const m=OECD.filter(o=>(!q||(o.n+o.en+o.k).toLowerCase().includes(q))&&(g===''||ocPts(o)===+g)).sort((a,b)=>ten.includes(b.k)-ten.includes(a.k)),l=m.slice(0,ocN);
  $('#ocCnt').textContent=`符合 ${m.length} 國，顯示 ${l.length} 國。`;$('#ocMore').hidden=l.length>=m.length;
- $('#ocTbl').innerHTML=`<thead><tr><th>國家</th><th>英文名稱</th><th>代碼</th><th>前次分類</th><th>現行分類</th><th class="r">得分</th><th>備註</th></tr></thead><tbody>${l.map(o=>`<tr><td>${o.n}</td><td>${o.en}</td><td>${o.k}</td><td>${o.prev==='-'?'未分類':o.prev+' 級'}</td><td>${clsName(o.oecd)}</td><td class="r num">${BAN.includes(o.n)?'—':ocPts(o)}</td><td>${BAN.includes(o.n)?'制裁或禁運，不予交易':ten.includes(o.k)?'系統選單國家':o.prev!==o.oecd&&o.prev!=='-'?'分類有調整':''}</td></tr>`).join('')}</tbody>`}
+ $('#ocTbl').innerHTML=`<thead><tr><th>國家</th><th>英文名稱</th><th>代碼</th><th>前次分類</th><th>現行分類</th><th class="r">得分</th><th>備註</th></tr></thead><tbody>${l.map(o=>`<tr><td>${o.n}</td><td>${o.en}</td><td>${o.k}</td><td>${o.prev==='-'?'未分類':o.prev+' 級'}</td><td>${clsName(o.oecd)}</td><td class="r num">${BAN.includes(o.n)?'—':ocPts(o)}</td><td>${BAN.includes(o.n)?'制裁或禁運，不予交易':ten.includes(o.k)?'評分國家':o.prev!==o.oecd&&o.prev!=='-'?'分類有調整':''}</td></tr>`).join('')}</tbody>`}
 $('#ocQ').oninput=$('#ocF').oninput=()=>{ocN=40;ocList()};$('#ocMore').onclick=()=>{ocN+=40;ocList()};ocList();
 
 /* ---------- 讀財報 ----------
@@ -1034,22 +1034,22 @@ $('#finUp').onchange=async e=>{
    const rows=x==='xlsx'?await readXlsx(buf):x==='csv'?readCsv(buf):x==='pdf'?await readPdf(buf):(()=>{throw Error('不支援這種檔案，請用 .xlsx、.csv 或 .pdf。')})();
    const {flip,...r}=scan(rows);flipped||=!!flip;for(const k in r)got[k]??=[...r[k],f.name];if(Object.keys(r).length)finFiles.push(f.name)
   }catch(er){err.push(`${f.name}：${er.message}`)}}
- for(const [k] of FK){const v=got[k];finI(k,0).value=v?v[0].toLocaleString('en-US'):'';if(finI(k,1))finI(k,1).value=v&&v[1]!=null?v[1].toLocaleString('en-US'):'';$('#src_'+k).textContent=v?`檔案中的「${v[2]}」`:'沒有找到，請自行輸入'}
+ for(const [k] of FK){const v=got[k];finI(k,0).value=v?v[0].toLocaleString('en-US'):'';if(finI(k,1))finI(k,1).value=v&&v[1]!=null?v[1].toLocaleString('en-US'):'';$('#src_'+k).textContent=v?`檔案中的「${v[2]}」`:'未找到，請輸入'}
  const n=Object.keys(got).length;
- msg.textContent=[...err,n?`找到 ${n}／6 個科目，請對照財報確認金額後再套用。${flipped?'財報是舊年度排在前面，已自動取較新的年度當本期。':''}`:err.length?'':'沒有找到需要的科目，請直接輸入金額。'].filter(Boolean).join(' ');finCalc()};
+ msg.textContent=[...err,n?`已讀取 ${n}／6 個科目，請核對後套用。${flipped?'本期取較新年度。':''}`:err.length?'':'未找到科目，請直接輸入金額。'].filter(Boolean).join(' ');finCalc()};
 $('#finOk').onclick=()=>{const r=finCalc();E.finAvail.checked=true;for(const k in r)if(!blank(r[k])){E[k].value=r[k];auto.delete(k)}
  $('#finSrc').textContent=finFiles.length?`比率由「${finFiles.join('、')}」計算。`:'比率由輸入的財報金額計算。';$('#finSrc').hidden=false;$('#finDlg').close();update()};
 
 /* ---------- 測試集與驗證 ---------- */
-$('#scenTbl').innerHTML=`<thead><tr><th>情境</th><th>用來測什麼</th><th>客戶</th><th class="r">總分</th><th>結果</th><th>預期</th><th>判定</th><th></th></tr></thead><tbody>${SC.map((s,i)=>{const r=score(s.d),ok=r.light===s.exp&&!!r.exp?.review===!!s.rev;return`<tr><td>${s.t}</td><td>${s.why}</td><td>${r.c.n}，${r.type==='old'?'舊客戶':'新客戶'}</td><td class="r num">${f1(r.total)}</td><td>${dot(r.light)}${r.grade} 級${r.ko.length?' 紅線':''}${r.exp?.review?'＋人工審核':''}</td><td>${dot(s.exp)}${LN[s.exp]}${s.rev?'＋人工審核':''}</td><td class="${ok?'pass':'fail'}">${ok?'通過':'不符'}</td><td><button class="chip" data-i="${i}">載入</button></td></tr>`}).join('')}</tbody>`;
+$('#scenTbl').innerHTML=`<thead><tr><th>情境</th><th>情境說明</th><th>客戶</th><th class="r">總分</th><th>結果</th><th>預期</th><th>判定</th><th></th></tr></thead><tbody>${SC.map((s,i)=>{const r=score(s.d),ok=r.light===s.exp&&!!r.exp?.review===!!s.rev;return`<tr><td>${s.t}</td><td>${s.why}</td><td>${r.c.n}，${r.type==='old'?'舊客戶':'新客戶'}</td><td class="r num">${f1(r.total)}</td><td>${dot(r.light)}${r.grade} 級${r.ko.length?' 紅線':''}${r.exp?.review?'＋人工審核':''}</td><td>${dot(s.exp)}${LN[s.exp]}${s.rev?'＋人工審核':''}</td><td class="${ok?'pass':'fail'}">${ok?'通過':'不符'}</td><td><button class="chip" data-i="${i}">載入</button></td></tr>`}).join('')}</tbody>`;
 const B=[];
 const chk=(grp,cond,exp,got)=>B.push({grp,cond,exp:String(exp),got:String(got),ok:String(exp)===String(got)});
 const edge=(grp,fn,u,arr)=>arr.forEach(([v,e])=>chk(grp,v+u,e,fn(v)[0]));
 edge('平均逾期天數',R.dbt,' 天',[[0,12],[1,9],[15,9],[16,5],[30,5],[31,2],[60,2],[61,0]]);
 edge('逾期頻率',R.freq,'%',[[0,10],[10,7],[25,3],[25.1,0]]);
 edge('逾期帳款佔比',R.odr,'%',[[0,8],[5,6],[15,3],[15.1,0]]);
-edge('成立年數（舊客戶）',R.foundOld,' 年',[[10,3],[3,2],[2.9,0]]);
-edge('成立年數（新客戶）',R.foundNew,' 年',[[10,8],[3,5],[1,2],[.9,0]]);
+edge('舊客戶成立年數',R.foundOld,' 年',[[10,3],[3,2],[2.9,0]]);
+edge('新客戶成立年數',R.foundNew,' 年',[[10,8],[3,5],[1,2],[.9,0]]);
 edge('合作年資',R.ten,' 年',[[5,4],[3,3],[1,2],[.9,1]]);
 edge('獨立公開足跡',R.foot,' 種',[[5,10],[3,10],[2,6],[1,3],[0,0]]);
 [['none',3],['minor',1],['bad',0]].forEach(([v,e])=>chk('重大異動與負面訊息',{none:'無',minor:'有，已查明',bad:'未釐清'}[v],e,R.event(v)[0]));
@@ -1073,13 +1073,13 @@ chk('交易曝險','額度使用率 115%：轉人工審核，不變紅燈','綠�
 chk('交易曝險','新客戶資本額為訂單 19 倍','需要',score({...NP,capital:19*1e4*161.5}).exp.review?'需要':'不需要');
 chk('交易曝險','訂單 80,000、預收 30% 的潛在損失','USD 56,000',usd(score({...P,orderAmt:80000,prepay:30}).exp.loss));
 chk('交易曝險','需審核時不得建議直接放行','是',advice(score({...P,orderAmt:168000})).some(t=>t.includes('直接放行'))?'否':'是');
-chk('跨國差異','同一新客戶：日本 → 泰國 → 土耳其','100 → 94 → 91',['JP','TH','TR'].map(k=>f1(score({...NP,country:k},DEF,1e6).total)).join(' → '));
+chk('跨國差異','同一新客戶：日本／泰國／土耳其','100／94／91',['JP','TH','TR'].map(k=>f1(score({...NP,country:k},DEF,1e6).total)).join('／'));
 chk('跨國差異','同為綠燈，日本與土耳其付款條件不同','不同',score(NP).terms===score({...NP,country:'TR'},DEF,1e6).terms?'相同':'不同');
 chk('資料不足','缺財務資料的滿分新客戶：完整度／等級／燈號','75%／A／黃燈',(r=>r.complete+'%／'+r.grade+'／'+LN[r.light])(score({...NP,cr:'',dr:'',om:''})));
 chk('資料不足','上列情況不得建議直接放行','是',advice(score({...NP,cr:'',dr:'',om:''})).some(t=>t.includes('直接放行'))?'否':'是');
 chk('資料不足','只缺營業利益率：完整度 92%，仍可綠燈','92%／綠燈',(r=>r.complete+'%／'+LN[r.light])(score({...NP,om:''})));
-chk('缺漏構面','缺歷史交易：財務體質 25 → 38.5 分','38.5',f1(score({...P,payAvail:false}).dims[2].max));
-chk('空白欄位','負債比率空白（排除）／（以 0 分計）','25／17',[DEF,{...DEF,blank:'zero'}].map(c=>f1(score({...P,dr:''},c).dims[2].pts)).join('／'));
+chk('缺漏構面','缺歷史交易時的財務體質配分','38.5',f1(score({...P,payAvail:false}).dims[2].max));
+chk('空白欄位','負債比率空白，排除／以 0 分計','25／17',[DEF,{...DEF,blank:'zero'}].map(c=>f1(score({...P,dr:''},c).dims[2].pts)).join('／'));
 chk('買家 ID 編碼','新客戶半導體第 1 位／舊客戶家電第 2 位／新客戶其他第 1 位','A101／B202／A1001',[[1,'半導體',1],[3,'家電組裝',2],[2,'其他',1]].map(([t,v,n])=>codeOf(keyOf({txCount:t,industry:v}),n)).join('／'));
 chk('買家 ID 編碼','模擬買家與測試情境的 ID 不重複','126',MOCK.size);
 const so=SIM.filter(d=>typeOf(d)==='old');
@@ -1091,55 +1091,56 @@ chk('模擬買家','公司名稱不重複','120',new Set(SIM.map(d=>d.name)).siz
 chk('模擬買家','資料完整度皆為 100%','是',SIM.every(d=>score(d).complete===100)?'是':'否');
 chk('資料不足','全部空白的舊客戶','資料不足',score({...S0,txCount:5,guar:'none'}).thin?'資料不足':'可評分');
 chk('一票否決','帳齡 95 天','紅燈',LN[score({...P,maxAging:95}).light]);
-chk('一票否決','重大債務訴訟（新客戶也適用）','紅燈',LN[score({...NP,lawsuit:true}).light]);
+chk('一票否決','新客戶有重大債務訴訟','紅燈',LN[score({...NP,lawsuit:true}).light]);
 chk('一票否決','連續兩期虧損且流動比率 75%','紅燈',LN[score({...P,om:-2,omPrev:-1,cr:75}).light]);
 {const t=(n,rows,exp)=>chk('財報讀取',n,exp,(r=>['ca','cl','tl','ta','rev','oi'].map(k=>r[k]?r[k][0]:'缺').join('／'))(scan(rows)));
 t('中文科目、含代碼與百分比欄',[['11XX','流動資產合計','','1,500','60','1,200','55'],['21XX','流動負債合計','','1,000','40','900','41'],['2XXX','負債總計','','1,250','50','1,100','50'],['1XXX','資產總計','','2,500','100','2,200','100'],['4000','營業收入（附註六）','六(十八)','$ 8,000','100','7,000','100'],['6900','營業利益（損失）','','( 160)','( 2)','350','5'],['','負債及權益總計','','2,500','100']],'1500／1000／1250／2500／8000／-160');
 t('英文科目',[['Total current assets','300,000','250,000'],['Total current liabilities','200,000','180,000'],['Total liabilities','260,000','240,000'],['Total liabilities and equity','520,000','480,000'],['Total assets','520,000','480,000'],['Revenue','900,000','800,000'],['Operating income','45,000','30,000']],'300000／200000／260000／520000／900000／45000');
 t('舊年度排在前面時取較新年度',[['','2024','2025'],['Current assets','4,000','5,000'],['Current liabilities','3,200','2,500'],['Total liabilities','4,500','4,000'],['Total assets','9,000','10,000'],['Net sales','20,000','24,000'],['Operating profit','(2,000)','1,200']],'5000／2500／4000／10000／24000／1200')}
 const pass=B.filter(b=>b.ok).length;
-$('#testSum').innerHTML=`共 ${B.length} 項自動檢核，<span class="${pass===B.length?'pass':'fail'}">${pass} 項通過</span>。頁面每次開啟都會重新執行。`;
+$('#testSum').innerHTML=`共 ${B.length} 項自動檢核，<span class="${pass===B.length?'pass':'fail'}">${pass} 項通過</span>。`;
 $('#bTbl').innerHTML=`<thead><tr><th>類別</th><th>測試條件</th><th>預期</th><th>系統結果</th><th>判定</th></tr></thead><tbody>${B.map(b=>`<tr><td>${b.grp}</td><td>${b.cond}</td><td>${b.exp}</td><td>${b.got}</td><td class="${b.ok?'pass':'fail'}">${b.ok?'通過':'失敗'}</td></tr>`).join('')}</tbody>`;
 
 /* ---------- 評分細則 ---------- */
-const FIN=[['流動比率（有財報）','9','≥150% 9｜≥120% 6｜≥100% 3｜<100% 0'],['負債比率（有財報）','8','≤50% 8｜≤65% 5｜≤80% 2｜>80% 0'],['營業利益率（有財報）','8','≥5% 8｜≥0% 4｜虧損 0']];
-const CR=[['OECD 國家風險分類','15','0 級或未分類高所得國 15｜1–2 級 12｜3–4 級 9｜5 級 6｜6 級 3｜7 級 0｜未審查 3']];
+const FIN=[['有財報：流動比率','9','150% 以上：9 分；120% 以上：6 分；100% 以上：3 分；未滿 100%：0 分'],['有財報：負債比率','8','50% 以下：8 分；65% 以下：5 分；80% 以下：2 分；超過 80%：0 分'],['有財報：營業利益率','8','5% 以上：8 分；0% 以上：4 分；虧損：0 分']];
+const CR=[['OECD 國家風險分類','15','0 級或未分類高所得國家：15 分；1–2 級：12 分；3–4 級：9 分；5 級：6 分；6 級：3 分；7 級：0 分；未審查：3 分']];
 const RT={
- 舊客戶:[['一、歷史交易（35 分）',[['平均逾期天數','12','0 天 12｜≤15 天 9｜≤30 天 5｜≤60 天 2｜>60 天 0'],['逾期頻率','10','0% 10｜≤10% 7｜≤25% 3｜>25% 0'],['逾期帳款佔比','8','0% 8｜≤5% 6｜≤15% 3｜>15% 0'],['交易糾紛','5','無不良紀錄 5｜惡意拒付 3｜無理退件或壞帳 0']]],
-  ['二、經營穩定度（10 分）',[['成立年數','3','≥10 年 3｜≥3 年 2｜<3 年 0'],['合作年資','4','≥5 年 4｜≥3 年 3｜≥1 年 2｜<1 年 1'],['重大異動與負面訊息','3','近 12 個月皆無 3｜有但已查明不影響 1｜未釐清 0']]],
-  ['三、財務體質（25 分，有無財報擇一）',[...FIN,['交易金額趨勢（無財報）','10','下滑 ≤10% 10｜≤30% 5｜>30% 0'],['訂單頻率（無財報）','8','每季有單 8｜中斷 1 季 4｜2 季以上 0'],['付款天數趨勢（無財報）','7','持平或改善 7｜增加 ≤7 天 3｜>7 天 0']]],
-  ['四、擔保（15 分）',[['信用擔保','15','Standby L/C 或銀行保證 15｜符合輸出信保 10｜無 0']]],['五、國家風險（15 分）',CR]],
- 新客戶:[['一、信用佐證（10 分）',[['獨立公開足跡','10','3 種以上 10｜2 種 6｜1 種 3｜查無 0']]],
-  ['二、經營穩定度（20 分）',[['成立年數','8','≥10 年 8｜≥3 年 5｜≥1 年 2｜<1 年 0'],['資本額對訂單倍數','12','≥100 倍 12｜≥20 倍 7｜<20 倍 0'],['基本資料完整度與一致性（無資本額時）','最高 6','多處一致 6｜一至兩處 3｜缺漏或不一致 0']]],
-  ['三、財務體質（25 分，有無財報擇一）',[...FIN,['預收款控制（無財報）','25','≥50% 25｜≥30% 18｜≥10% 10｜<10% 3｜無預收 0']]],
-  ['四、擔保（30 分）',[['信用擔保','30','Standby L/C 或銀行保證 30｜符合輸出信保 20｜無 0']]],['五、國家風險（15 分）',CR]]
+ 舊客戶:[['一、歷史交易　35 分',[['平均逾期天數','12','0 天：12 分；1–15 天：9 分；16–30 天：5 分；31–60 天：2 分；超過 60 天：0 分'],['逾期頻率','10','0%：10 分；10% 以下：7 分；25% 以下：3 分；超過 25%：0 分'],['逾期帳款佔比','8','0%：8 分；5% 以下：6 分；15% 以下：3 分；超過 15%：0 分'],['交易糾紛','5','無不良紀錄：5 分；惡意拒付：3 分；無理退件或壞帳：0 分']]],
+  ['二、經營穩定度　10 分',[['成立年數','3','10 年以上：3 分；3 年以上：2 分；未滿 3 年：0 分'],['合作年資','4','5 年以上：4 分；3 年以上：3 分；1 年以上：2 分；未滿 1 年：1 分'],['重大異動與負面訊息','3','近 12 個月無：3 分；有但已查明不影響：1 分；未釐清：0 分']]],
+  ['三、財務體質　25 分',[...FIN,['無財報：交易金額趨勢','10','下滑 10% 以內：10 分；30% 以內：5 分；超過 30%：0 分'],['無財報：訂單頻率','8','每季有單：8 分；中斷 1 季：4 分；中斷 2 季以上：0 分'],['無財報：付款天數趨勢','7','持平或改善：7 分；增加 7 天以內：3 分；超過 7 天：0 分']]],
+  ['四、擔保　15 分',[['信用擔保','15','擔保信用狀或銀行保證：15 分；符合輸出信保：10 分；無擔保：0 分']]],['五、國家風險　15 分',CR]],
+ 新客戶:[['一、信用佐證　10 分',[['獨立公開足跡','10','3 種以上：10 分；2 種：6 分；1 種：3 分；查無：0 分']]],
+  ['二、經營穩定度　20 分',[['成立年數','8','10 年以上：8 分；3 年以上：5 分；1 年以上：2 分；未滿 1 年：0 分'],['資本額對訂單倍數','12','100 倍以上：12 分；20 倍以上：7 分；未滿 20 倍：0 分'],['無資本額：基本資料一致性','最高 6','多處一致：6 分；一至兩處：3 分；缺漏或不一致：0 分']]],
+  ['三、財務體質　25 分',[...FIN,['無財報：預收款比例','25','50% 以上：25 分；30% 以上：18 分；10% 以上：10 分；未滿 10%：3 分；無預收：0 分']]],
+  ['四、擔保　30 分',[['信用擔保','30','擔保信用狀或銀行保證：30 分；符合輸出信保：20 分；無擔保：0 分']]],['五、國家風險　15 分',CR]]
 };
-$('#v-rules').innerHTML=`<h2 style="margin-top:0">先分新客戶、舊客戶</h2>
-<p>第 1、2 次交易為新客戶，第 3 次交易起為舊客戶。新客戶沒有歷史付款資料，所以改看公開足跡、資本額、預收款與擔保。以下皆為預設權重，可在「後台設定」調整。</p>
-${Object.entries(RT).map(([t,g])=>`<h2>${t}評分表</h2>${g.map(([h,rows])=>`<h3>${h}</h3><div class="panel"><table class="stack"><thead><tr><th>子指標</th><th class="r">滿分</th><th>切點與給分</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r[0]}</td><td class="r num">${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody></table></div>`).join('')}`).join('')}
+$('#v-rules').innerHTML=`<h2 style="margin-top:0">新舊客戶區分</h2>
+<p>第 1、2 次交易為新客戶，第 3 次交易起為舊客戶。以下為預設配分，可在「後台設定」調整。</p>
+${Object.entries(RT).map(([t,g])=>`<h2>${t}評分表</h2>${g.map(([h,rows])=>`<h3>${h}</h3><div class="panel"><table class="stack"><thead><tr><th>子指標</th><th class="r">滿分</th><th>給分標準</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r[0]}</td><td class="r num">${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody></table></div>`).join('')}`).join('')}
 <h2>買家 ID 編碼原則</h2>
-<p>英文字母＋產業代號＋兩碼流水號。A 是新客戶，B 是舊客戶。例如 A101 是新客戶、產業 1、第 01 位；B202 是舊客戶、產業 2、第 02 位；A1001 是新客戶、產業 10、第 01 位。流水號 51 起為模擬買家。</p>
+<p>由英文字母、產業代號與兩碼流水號組成。A 為新客戶，B 為舊客戶，例如 B202 是產業 2 的第 2 位舊客戶。流水號 51 起為模擬買家。</p>
 <div class="panel"><table class="stack"><thead><tr><th>產業別</th><th>產業代號</th><th>新客戶</th><th>舊客戶</th></tr></thead><tbody>${IND.map((v,i)=>`<tr><td>${v}</td><td>${i+1}</td><td>A${i+1}01 起</td><td>B${i+1}01 起</td></tr>`).join('')}</tbody></table></div>
-<h2>獨立公開足跡怎麼認定（新客戶）</h2>
-<p>確認買家在自己提供的資料之外，是否有可公開查證的營運痕跡。看類型數，不看筆數。</p>
+<h2>獨立公開足跡認定標準</h2>
+<p>適用於新客戶，依可公開查證的足跡種類計分。</p>
 <div class="panel"><table class="stack"><thead><tr><th>足跡類型</th><th>查核重點</th></tr></thead><tbody>${FP.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</tbody></table></div>
-<ul><li>同一類型查到多筆只算 1 種。</li><li>名稱須與買家一致，無法確認是同一家公司的不算。</li><li>買家口頭告知或只給截圖、我方無法自行查到的不算。</li><li>查核時記錄網址與日期，供日後覆核。</li></ul>
-<h2>國家風險怎麼算</h2>
-<p>依 OECD 國家風險分類的現行欄位計分，以買家公司登記所在國為準。對照表、201 國完整名單與原始文件都在「國家風險」頁。得分 12 分以上為低風險國家，9 分為中度，其餘為高風險。列入制裁或禁運名單的國家不評分，直接不予交易。</p>
+<ul><li>同一類型只算 1 種。</li><li>名稱須與買家一致。</li><li>買家自行提供的截圖或說明不列入。</li><li>須記錄網址與查核日期。</li></ul>
+<h2>國家風險計分</h2>
+<p>依 OECD 現行分類計分，以買家公司登記國為準。12 分以上為低風險國家，9 分為中度，其餘為高風險。制裁或禁運國家不予交易。</p>
 <h2>交易曝險與人工審核</h2>
-<p>訂單金額大，不代表買家信用差，所以不影響信用分數。系統改為計算這筆訂單的潛在損失（訂單金額扣掉預收款），符合下列任一條件就提示「需轉人工審核」。門檻可在「後台設定」調整。</p>
-<ul><li>本次訂單超過歷史平均單筆 1.5 倍（偏高）或 3 倍（高）。</li><li>額度使用率超過 110%。</li><li>新客戶的資本額低於本次訂單的 20 倍。</li><li>訂單金額達到自訂門檻（預設不啟用）。</li></ul>
-<h2>財報比率怎麼算</h2>
-<p>流動比率＝流動資產 ÷ 流動負債；負債比率＝負債總額 ÷ 資產總額；營業利益率＝營業利益 ÷ 營業收入。可在「評分試算」上傳財報，由系統自動抓科目並計算。</p>
+<p>訂單金額不影響信用分數，另計潛在損失，即訂單金額扣除預收款。符合下列任一條件時轉人工審核：</p>
+<ul><li>本次訂單超過歷史平均單筆 1.5 倍，超過 3 倍列為高曝險。</li><li>額度使用率超過 110%。</li><li>新客戶的資本額低於本次訂單的 20 倍。</li><li>訂單金額達到後台設定的門檻。</li></ul>
+<h2>財報比率公式</h2>
+<p>流動比率 = 流動資產 ÷ 流動負債<br>負債比率 = 負債總額 ÷ 資產總額<br>營業利益率 = 營業利益 ÷ 營業收入</p>
 <h2>等級與燈號</h2>
-<div class="panel"><table class="stack"><thead><tr><th>等級</th><th>分數</th><th>燈號</th><th>風險程度</th><th>說明</th></tr></thead><tbody>${[['A','90–100'],['B','80–89'],['C','70–79'],['D','60–69'],['E','59 以下，或觸發紅線']].map(([g,s])=>`<tr><td>${g} 級</td><td>${s}</td><td>${dot(GL[g])}${LN[GL[g]]}</td><td>${GR[g]}${GX[g]?`（${GX[g]}）`:''}</td><td>${GD[g]}</td></tr>`).join('')}</tbody></table></div>
+<div class="panel"><table class="stack"><thead><tr><th>等級</th><th>分數</th><th>燈號</th><th>風險程度</th><th>說明</th></tr></thead><tbody>${[['A','90–100'],['B','80–89'],['C','70–79'],['D','60–69'],['E','59 以下，或觸發紅線']].map(([g,s])=>`<tr><td>${g} 級</td><td>${s}</td><td>${dot(GL[g])}${LN[GL[g]]}</td><td>${GR[g]}${GX[g]?`，${GX[g]}`:''}</td><td>${GD[g]}</td></tr>`).join('')}</tbody></table></div>
 <h2>建議付款條件</h2>
-<p>同樣的等級，在不同風險的國家會得到不同的付款條件。此表為系統的實作補充。</p>
+<p>依信用等級與國家風險決定。</p>
 <div class="panel"><table class="stack"><thead><tr><th>等級</th>${Object.values(TIER).map(t=>`<th>${t}</th>`).join('')}</tr></thead><tbody>${'ABCDE'.split('').map(g=>`<tr><td>${g} 級</td>${Object.keys(TIER).map(t=>`<td>${TERMS[t][g]}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
 <h2>一票否決紅線</h2>
-<ol><li>應收帳款逾期超過 90 天（舊客戶）</li><li>退票、拒絕往來戶、重大債務訴訟、重整／破產聲請</li><li>連續兩期營業虧損且流動比率低於 80%</li></ol>
+<ol><li>舊客戶應收帳款逾期超過 90 天</li><li>退票、拒絕往來戶、重大債務訴訟、重整／破產聲請</li><li>連續兩期營業虧損且流動比率低於 80%</li></ol>
 <h2>缺漏資料</h2>
-<p>舊客戶的空白欄位會自動帶入模擬資料，並在表單與報告標示，正式評分前請換成真實紀錄；按「清除，自己填」可關閉。關閉構面的開關，或整個構面空白時，該構面的權重依比例分給其他構面，總分維持 100 分制。個別欄位空白時，預設排除該指標並調整權重。資料完整度＝已提供項目的配分 ÷ 總配分。低於 80% 時顯示提醒，即使分數達 A、B 級也只列黃燈，付款條件暫依 C 級；自動帶入的模擬資料不算已提供。低於 60% 時不給分數，先請使用者補件；但已觸發紅線者仍直接列為紅燈。</p>`;
+<p>資料完整度為已提供項目的配分除以總配分。低於 80% 不列綠燈，付款條件比照 C 級；低於 60% 不評分，但觸發紅線仍列紅燈。</p>
+<p>整個構面沒有資料時，權重依比例分給其他構面。舊客戶的空白欄位會帶入模擬資料，不計入完整度，正式使用前應換成真實紀錄。</p>`;
 
 /* ---------- 匯出 Excel ----------
    直接產生 .xlsx（不壓縮的 zip）。公式同時寫入計算結果，開檔即可看到數字 */
@@ -1174,30 +1175,30 @@ function simBook(){
  const H=a=>a.map(v=>C_(v,2)),L=SIM.map(d=>({d,r:score(d,CFG)})).sort((a,b)=>byId(a.d,b.d)),n=L.length,ctx=k=>C0[k].n,yes=v=>v?'是':'否',pick=(m,v)=>m[v]??'未填';
  const DISP={none:'無不良紀錄',refuse:'曾有惡意拒付',bad:'無理退件或壞帳'},EV={none:'無',minor:'有，已查明不影響',bad:'未釐清'},GU={none:'無',ins:'符合輸出信保標準',lc:'銀行擔保'};
  // 評分結果
- const res=[H(['買家 ID','公司名稱（虛構）','國家','產業別','客戶類型','歷史交易／信用佐證','經營穩定度','財務體質','擔保','國家風險','信用總分','等級','燈號','紅線原因','資料完整度','交易曝險','本次潛在損失（USD）','轉人工審核','建議付款條件'])];
+ const res=[H(['買家 ID','公司名稱','國家','產業別','客戶類型','歷史交易／信用佐證','經營穩定度','財務體質','擔保','國家風險','信用總分','等級','燈號','紅線原因','資料完整度','交易曝險','本次潛在損失 USD','轉人工審核','建議付款條件'])];
  L.forEach(({d,r},i)=>{const w=i+2;res.push([C_(d.id,7),d.name,C_(ctx(d.country),7),C_(d.industry,7),C_(r.type==='old'?'舊客戶':'新客戶',7),...r.dims.map(v=>C_(v.pts,4)),F_(`ROUND(SUM(F${w}:J${w}),1)`,r.total,4),F_(`IF(N${w}<>"無","E",IF(K${w}>=90,"A",IF(K${w}>=80,"B",IF(K${w}>=70,"C",IF(K${w}>=60,"D","E")))))`,r.grade,7),F_(`IF(L${w}="E","紅燈",IF(OR(L${w}="C",L${w}="D",O${w}<${CFG.minC/100}),"黃燈","綠燈"))`,LN[r.light],{g:9,o:10,r:11}[r.light]),r.ko.join('；')||'無',C_(r.complete/100,5),C_(EXL[r.exp.lv],7),Math.round(r.exp.loss),C_(r.exp.review?'需要':'不需要',7),r.terms])});
  // 舊客戶、新客戶原始資料
  const od=L.filter(v=>v.r.type==='old'),nd=L.filter(v=>v.r.type==='new'),v0=v=>blank(v)?'':+v,p1=v=>blank(v)?'':C_(+v,4);
- const old=[H(['買家 ID','公司名稱（虛構）','國家','產業別','第幾次交易','本次訂單（USD）','歷史平均單筆（USD）','訂單倍數','預收比例（%）','平均逾期天數','近 12 月筆數','逾期筆數','逾期頻率','應收帳款（USD）','逾期帳款（USD）','逾期帳款佔比','交易糾紛','重大異動與負面訊息','成立年數','合作年資','流動比率（%）','負債比率（%）','營業利益率（%）','上期營業利益率（%）','交易金額變化（%，無財報）','訂單中斷季數（無財報）','逾期天數增減（無財報）','擔保','最長逾期天數','信用額度（USD）','已動用（USD）','額度使用率'])];
+ const old=[H(['買家 ID','公司名稱','國家','產業別','第幾次交易','本次訂單 USD','歷史平均單筆 USD','訂單倍數','預收比例 %','平均逾期天數','近 12 月筆數','逾期筆數','逾期頻率','應收帳款 USD','逾期帳款 USD','逾期帳款佔比','交易糾紛','重大異動與負面訊息','成立年數','合作年資','流動比率 %','負債比率 %','營業利益率 %','上期營業利益率 %','交易金額變化 %','訂單中斷季數','逾期天數增減','擔保','最長逾期天數','信用額度 USD','已動用 USD','額度使用率'])];
  od.forEach(({d},i)=>{const w=i+2;old.push([C_(d.id,7),d.name,C_(ctx(d.country),7),C_(d.industry,7),d.txCount,d.orderAmt,d.avgOrder,F_(`F${w}/G${w}`,d.orderAmt/d.avgOrder,4),v0(d.prepay),p1(d.dbt),d.invTotal,d.invLate,F_(`L${w}/K${w}`,d.invLate/d.invTotal,5),d.arTotal,d.arOverdue,F_(`O${w}/N${w}`,d.arOverdue/d.arTotal,5),C_(DISP[d.dispute],7),C_(EV[d.event],7),v0(d.founded),v0(d.tenure),...['cr','dr','om','omPrev','trend'].map(k=>p1(d[k])),v0(d.gaps),p1(d.dbtDelta),C_(GU[d.guar],7),v0(d.maxAging),d.limit,d.used,F_(`AE${w}/AD${w}`,d.used/d.limit,5)])});
- const nw=[H(['買家 ID','公司名稱（虛構）','國家','產業別','第幾次交易','本次訂單（USD）',...FP.map(v=>v[0]),'足跡種類數','成立年數','實收資本額（當地貨幣）','幣別','1 美元兌當地貨幣','資本額（USD）','資本額對訂單倍數','流動比率（%）','負債比率（%）','營業利益率（%）','上期營業利益率（%）','預收比例（%）','擔保'])];
+ const nw=[H(['買家 ID','公司名稱','國家','產業別','第幾次交易','本次訂單 USD',...FP.map(v=>v[0]),'足跡種類數','成立年數','實收資本額','幣別','1 美元兌當地貨幣','資本額 USD','資本額對訂單倍數','流動比率 %','負債比率 %','營業利益率 %','上期營業利益率 %','預收比例 %','擔保'])];
  nd.forEach(({d,r},i)=>{const w=i+2,c=ctry(d.country,CFG);nw.push([C_(d.id,7),d.name,C_(ctx(d.country),7),C_(d.industry,7),d.txCount,d.orderAmt,...FP.map((_,j)=>C_(yes(d['fp'+(j+1)]),7)),F_(`COUNTIF(G${w}:K${w},"是")`,+footN(d),3),d.founded,d.capital,C_(c.cur,7),C_(+c.fx,/\.\d/.test(c.fx)?0:3),F_(`N${w}/P${w}`,d.capital/c.fx,3),F_(`Q${w}/F${w}`,r.capx,4),...['cr','dr','om','omPrev'].map(k=>p1(d[k])),v0(d.prepay),C_(GU[d.guar],7)])});
  // 書面用摘要
  const e=n+1,rg=c=>`評分結果!$${c}$2:$${c}$${e}`,cnt=f=>L.filter(f).length,all=[C_('合計',7)];
- const sm=[[C_('書面報告用摘要',1)],[C_('以下表格可直接複製到 Word。數字由「評分結果」工作表以公式計算。',6)],[],[C_('表 1　信用等級分布',8)],H(['等級','分數區間','風險程度','家數','占比','舊客戶','新客戶','轉人工審核'])];
+ const sm=[[C_('書面報告用摘要',1)],[C_('資料來源：評分結果工作表，公司名稱均為虛構',6)],[],[C_('表 1　信用等級分布',8)],H(['等級','分數區間','風險程度','家數','占比','舊客戶','新客戶','轉人工審核'])];
  const RG={A:'90–100',B:'80–89',C:'70–79',D:'60–69',E:'0–59 或觸發紅線'};
- [...'ABCDE'].forEach(g=>{const w=sm.length+1;sm.push([C_(g,7),C_(RG[g],7),C_(GR[g]+(GX[g]?`（${GX[g]}）`:''),7),F_(`COUNTIF(${rg('L')},A${w})`,cnt(v=>v.r.grade===g),12),F_(`D${w}/D$11`,cnt(v=>v.r.grade===g)/n,14),F_(`COUNTIFS(${rg('L')},A${w},${rg('E')},"舊客戶")`,cnt(v=>v.r.grade===g&&v.r.type==='old'),12),F_(`COUNTIFS(${rg('L')},A${w},${rg('E')},"新客戶")`,cnt(v=>v.r.grade===g&&v.r.type==='new'),12),F_(`COUNTIFS(${rg('L')},A${w},${rg('R')},"需要")`,cnt(v=>v.r.grade===g&&v.r.exp.review),12)])});
- sm.push([...all,'','',...[['D',n],['E',1],['F',od.length],['G',nd.length],['H',cnt(v=>v.r.exp.review)]].map(([c,v])=>F_(`SUM(${c}6:${c}10)`,v,c==='E'?14:12))],[],[C_('表 2　各國買家評分結果',8)],H(['國家','OECD 分類','國家風險得分（滿分 15）','家數','平均總分','綠燈','黃燈','紅燈']));
+ [...'ABCDE'].forEach(g=>{const w=sm.length+1;sm.push([C_(g,7),C_(RG[g],7),C_(GR[g]+(GX[g]?`，${GX[g]}`:''),7),F_(`COUNTIF(${rg('L')},A${w})`,cnt(v=>v.r.grade===g),12),F_(`D${w}/D$11`,cnt(v=>v.r.grade===g)/n,14),F_(`COUNTIFS(${rg('L')},A${w},${rg('E')},"舊客戶")`,cnt(v=>v.r.grade===g&&v.r.type==='old'),12),F_(`COUNTIFS(${rg('L')},A${w},${rg('E')},"新客戶")`,cnt(v=>v.r.grade===g&&v.r.type==='new'),12),F_(`COUNTIFS(${rg('L')},A${w},${rg('R')},"需要")`,cnt(v=>v.r.grade===g&&v.r.exp.review),12)])});
+ sm.push([...all,'','',...[['D',n],['E',1],['F',od.length],['G',nd.length],['H',cnt(v=>v.r.exp.review)]].map(([c,v])=>F_(`SUM(${c}6:${c}10)`,v,c==='E'?14:12))],[],[C_('表 2　各國買家評分結果',8)],H(['國家','OECD 分類','國家風險得分','家數','平均總分','綠燈','黃燈','紅燈']));
  const s0=sm.length+1;
  for(const k in C0){const w=sm.length+1,g=L.filter(v=>v.d.country===k),c=ctry(k,CFG),li=l=>F_(`COUNTIFS(${rg('C')},$A${w},${rg('M')},"${LN[l]}")`,g.filter(v=>v.r.light===l).length,12);sm.push([C_(c.n,7),C_(clsName(c.oecd),7),C_(ctryParts(c)[0].pts,12),F_(`COUNTIF(${rg('C')},A${w})`,g.length,12),F_(`AVERAGEIF(${rg('C')},A${w},${rg('K')})`,g.reduce((a,v)=>a+v.r.total,0)/g.length,13),li('g'),li('o'),li('r')])}
  const s1=sm.length,lc=l=>cnt(v=>v.r.light===l);
  sm.push([C_('全部',7),'','',F_(`SUM(D${s0}:D${s1})`,n,12),F_(`AVERAGE(${rg('K')})`,L.reduce((a,v)=>a+v.r.total,0)/n,13),...[['F','g'],['G','o'],['H','r']].map(([c,l])=>F_(`SUM(${c}${s0}:${c}${s1})`,lc(l),12))]);
- sm.push([],[C_('表 3　各等級舉例（舊客戶、新客戶各一位）',8)],H(['買家 ID','公司名稱（虛構）','國家','客戶類型','信用總分','等級','轉人工審核','建議付款條件']));
+ sm.push([],[C_('表 3　各等級舉例',8)],H(['買家 ID','公司名稱','國家','客戶類型','信用總分','等級','轉人工審核','建議付款條件']));
  for(const g of 'ABCDE')L.map((v,i)=>[v,i+2]).filter(([v])=>v.r.grade===g).filter(([v],i,a)=>i===a.findIndex(([q])=>q.r.type===v.r.type)).reverse().forEach(([{d,r},w])=>sm.push([[ 'A',d.id],['B',d.name],['C',ctx(d.country)],['E',r.type==='old'?'舊客戶':'新客戶'],['K',r.total],['L',r.grade],['R',r.exp.review?'需要':'不需要'],['S',r.terms]].map(([c,v])=>F_(`評分結果!${c}${w}`,v,c==='K'?13:c==='B'||c==='S'?0:7))));
  // 說明
- const inf=[[C_('模擬買家資料與評分結果',1)],[],...[['產生日期',today()],['資料性質','全部為電腦產生的模擬資料。公司名稱為虛構，如有雷同純屬巧合，不代表任何真實企業的付款、財務或信用狀況。'],['為什麼用模擬資料','買家的付款紀錄與未公開財報屬商業機密，無法取得，因此用模擬資料驗證評分系統。'],['產生方式','十個國家各 12 位（舊客戶 10 位、新客戶 2 位）。舊客戶交易次數平均分布在 5 到 100 次。先設定付款表現好、普通、偏弱、差四種類型，再於合理範圍內隨機取值。亂數種子固定，每次產生的內容相同。'],['買家 ID','A 為新客戶、B 為舊客戶，接產業代號 1–10，最後兩碼為流水號，51 起為模擬買家。'],['評分方式',`依「評分細則」工作表。目前構面權重：舊客戶 ${CFG.old.join('／')}，新客戶 ${CFG.new.join('／')}。`],['人工審核條件',`訂單超過歷史平均 ${CFG.m1} 倍、額度使用率超過 ${CFG.useMax}%，或新客戶資本額低於訂單 ${CFG.capMin} 倍${+CFG.amt?`，或訂單達 USD ${(+CFG.amt).toLocaleString()}`:''}。只提示曝險，不影響信用分數。`],['國家風險來源','OECD Country Risk Classifications，2026-10-16 版。https://www.oecd.org/en/topics/country-risk-classification.html'],['匯率','1 美元兌當地貨幣，2026-12-18（新台幣為 2026-12-22）。'],['','']],[C_('工作表說明',8)],...[['書面摘要','等級分布、各國結果與各等級舉例，可直接放進書面報告'],['評分結果','120 位買家的構面得分、總分、等級、燈號與付款條件'],['舊客戶資料','100 位舊客戶的原始資料，逾期頻率等比率以公式計算'],['新客戶資料','20 位新客戶的原始資料'],['OECD 國家風險','201 國分類與對應得分'],['評分細則','各指標的滿分與切點']]];
- const oc=[H(['代碼','國家','英文名稱','前次分類','現行分類','得分（滿分 15）','OECD 註記','備註']),...OECD.map(o=>[C_(o.k,7),o.n,o.en,C_(o.prev==='-'?'未分類':o.prev+' 級',7),C_(clsName(o.oecd),7),BAN.includes(o.n)?C_('不評分',7):ocPts(o),C_([...o.note].map(v=>`(${v})`).join(' '),7),BAN.includes(o.n)?'制裁或禁運，不予交易（以官方公告為準）':Object.values(OK3).includes(o.k)?'系統選單國家':''])];
- const ru=[H(['客戶類型','構面','子指標','滿分','切點與給分']),...Object.entries(RT).flatMap(([t,g])=>g.flatMap(([h,rs])=>rs.map(v=>[C_(t,7),h,v[0],C_(/^\d+$/.test(v[1])?+v[1]:v[1],7),v[2]])))];
+ const inf=[[C_('模擬買家資料與評分結果',1)],[],...[['產生日期',today()],['資料性質','模擬資料。公司名稱與數字均為虛構，不代表任何真實企業。'],['使用原因','買家付款紀錄與未公開財報無法取得，以模擬資料進行測試。'],['資料內容','十國各 12 位，其中舊客戶 10 位、新客戶 2 位。舊客戶交易次數為 5 到 100 次，付款表現分為良好、普通、偏弱、不佳。'],['買家 ID','A 為新客戶，B 為舊客戶，後接產業代號與兩碼流水號。'],['構面權重',`舊客戶 ${CFG.old.join('／')}，新客戶 ${CFG.new.join('／')}`],['人工審核條件',`訂單超過歷史平均 ${CFG.m1} 倍、額度使用率超過 ${CFG.useMax}%，或新客戶資本額低於訂單 ${CFG.capMin} 倍${+CFG.amt?`，或訂單達 USD ${(+CFG.amt).toLocaleString()}`:''}`],['國家風險來源','OECD Country Risk Classifications，2026-10-16，https://www.oecd.org/en/topics/country-risk-classification.html'],['匯率日期','2026-12-18，新台幣為 2026-12-22'],['','']],[C_('工作表說明',8)],...[['書面摘要','等級分布、各國結果、各等級舉例'],['評分結果','各買家的得分、等級、燈號與付款條件'],['舊客戶資料','舊客戶 100 位'],['新客戶資料','新客戶 20 位'],['OECD 國家風險','201 國分類與得分'],['評分細則','各指標配分與給分標準']]];
+ const oc=[H(['代碼','國家','英文名稱','前次分類','現行分類','得分','OECD 註記','備註']),...OECD.map(o=>[C_(o.k,7),o.n,o.en,C_(o.prev==='-'?'未分類':o.prev+' 級',7),C_(clsName(o.oecd),7),BAN.includes(o.n)?C_('不評分',7):ocPts(o),C_([...o.note].map(v=>`(${v})`).join(' '),7),BAN.includes(o.n)?'制裁或禁運，不予交易':Object.values(OK3).includes(o.k)?'評分國家':''])];
+ const ru=[H(['客戶類型','構面','子指標','滿分','給分標準']),...Object.entries(RT).flatMap(([t,g])=>g.flatMap(([h,rs])=>rs.map(v=>[C_(t,7),h,v[0],C_(/^\d+$/.test(v[1])?+v[1]:v[1],7),v[2]])))];
  return[{name:'說明',rows:inf,w:[20,100]},{name:'書面摘要',rows:sm,w:[12,40,24,12,12,12,13,28],merge:['A2:H2'],one:true},{name:'評分結果',rows:res,w:[9,42,8,17,9,12,10,10,8,10,10,7,8,30,10,10,14,10,34],head:{r:1,x:2}},{name:'舊客戶資料',rows:old,w:[9,42,8,17,9,...Array(11).fill(11),18,20,...Array(9).fill(11),18,...Array(4).fill(11)],head:{r:1,x:2}},{name:'新客戶資料',rows:nw,w:[9,42,8,17,9,11,...Array(5).fill(12),9,9,17,8,12,14,12,...Array(5).fill(11),18],head:{r:1,x:2}},{name:'OECD 國家風險',rows:oc,w:[8,26,34,11,20,12,12,38],head:{r:1}},{name:'評分細則',rows:ru,w:[10,32,36,10,70],head:{r:1}}]}
 $$('[data-xls]').forEach(b=>b.onclick=()=>{const a=document.createElement('a'),u=URL.createObjectURL(wbX(simBook()));a.href=u;a.download=`模擬買家與評分結果_${today()}.xlsx`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5e3)});
 
